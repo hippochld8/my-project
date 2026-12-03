@@ -835,15 +835,15 @@ export default function Bouquet3DCanvas({
 
       ctx.clearRect(0, 0, width, height);
 
-      const cx = width * 0.5 + smoothTiltX * 10;
+      const cx = width * 0.5 + smoothTiltX * 8;
       const cy =
-        height * 0.49 +
-        smoothTiltY * 8 +
+        height * 0.53 +
+        smoothTiltY * 7 +
         (reducedMotion ? 0 : Math.sin(tSec * 1.25) * 3);
-      // Even larger, bolder bouquet (~25% bigger again) inside generous unclipped canvas
-      const scaleFactor = (Math.min(width, height) / 222) * zoom;
-      const fov = 580;
-      const camZ = 505;
+      // Sweet-spot bouquet scale: slightly smaller than previous, centered cleanly
+      const scaleFactor = (Math.min(width, height) / 246) * zoom;
+      const fov = 570;
+      const camZ = 500;
 
       const project = (p: Vec3) => {
         const zDepth = camZ - p[2];
@@ -1052,11 +1052,11 @@ export default function Bouquet3DCanvas({
   }, [progressRef, parallaxRef, controllerRef]);
 
   return (
-    <div className="relative flex h-[440px] w-full max-w-[460px] items-center justify-center sm:h-[500px] sm:max-w-[520px]">
+    <div className="relative mx-auto flex h-[410px] w-full max-w-[440px] items-center justify-center sm:h-[470px] sm:max-w-[490px]">
       {/* Visual 3D Canvas: pointer-events-none so outer margins never block page scroll */}
       <canvas
         ref={canvasRef}
-        className="pointer-events-none h-full w-full select-none"
+        className="pointer-events-none block h-full w-full select-none"
         aria-hidden="true"
       />
 
@@ -1065,7 +1065,7 @@ export default function Bouquet3DCanvas({
         ref={hitZoneRef}
         role="application"
         aria-label="Buket bunga 3D interaktif, geser untuk memutar, cubit untuk zoom, atau ketuk untuk hembusan kelopak"
-        className="absolute h-[250px] w-[225px] rounded-full touch-none select-none cursor-grab active:cursor-grabbing sm:h-[290px] sm:w-[265px]"
+        className="absolute translate-y-2 h-[240px] w-[215px] rounded-full touch-none select-none cursor-grab active:cursor-grabbing sm:h-[280px] sm:w-[255px]"
         style={{ pointerEvents: "none" }}
       />
     </div>
