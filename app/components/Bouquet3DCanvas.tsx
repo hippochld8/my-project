@@ -595,6 +595,7 @@ export default function Bouquet3DCanvas({
   onInteract,
 }: Bouquet3DCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const hitZoneRef = useRef<HTMLDivElement | null>(null);
   const onInteractRef = useRef(onInteract);
 
   useEffect(() => {
@@ -603,7 +604,8 @@ export default function Bouquet3DCanvas({
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (!canvas) return;
+    const hitZone = hitZoneRef.current;
+    if (!canvas || !hitZone) return;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
@@ -712,7 +714,7 @@ export default function Bouquet3DCanvas({
     const handlePointerDown = (e: PointerEvent) => {
       if (e.button !== 0 && e.pointerType === "mouse") return;
       e.stopPropagation();
-      canvas.setPointerCapture(e.pointerId);
+      hitZone.setPointerCapture(e.pointerId);
       pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
 
       if (pointers.size === 1) {
@@ -784,10 +786,10 @@ export default function Bouquet3DCanvas({
       }
     };
 
-    canvas.addEventListener("pointerdown", handlePointerDown);
-    canvas.addEventListener("pointermove", handlePointerMove);
-    canvas.addEventListener("pointerup", handlePointerEnd);
-    canvas.addEventListener("pointercancel", handlePointerEnd);
+    hitZone.addEventListener("pointerdown", handlePointerDown);
+    hitZone.addEventListener("pointermove", handlePointerMove);
+    hitZone.addEventListener("pointerup", handlePointerEnd);
+    hitZone.addEventListener("pointercancel", handlePointerEnd);
 
     interface RenderItem {
       z: number;
@@ -826,6 +828,11 @@ export default function Bouquet3DCanvas({
         mulMat3(rotYMat(smoothTiltX * 0.2 + scrollYaw), rotMat)
       );
 
+      // Enable full 360-degree touch rotation only once scrolled near the bouquet
+      // so vertical scrolling down to the message NEVER gets trapped on mobile
+      const canTouchRotate = targetScroll >= 0.78;
+      hitZone.style.pointerEvents = canTouchRotate ? "auto" : "none";
+
       ctx.clearRect(0, 0, width, height);
 
       const cx = width * 0.5 + smoothTiltX * 10;
@@ -833,9 +840,10 @@ export default function Bouquet3DCanvas({
         height * 0.49 +
         smoothTiltY * 8 +
         (reducedMotion ? 0 : Math.sin(tSec * 1.25) * 3);
-      const scaleFactor = (Math.min(width, height) / 345) * zoom;
+      // Larger, bolder bouquet (~28% bigger) inside generous unclipped canvas
+      const scaleFactor = (Math.min(width, height) / 268) * zoom;
       const fov = 560;
-      const camZ = 480;
+      const camZ = 495;
 
       const project = (p: Vec3) => {
         const zDepth = camZ - p[2];
@@ -1036,18 +1044,30 @@ export default function Bouquet3DCanvas({
       controllerRef.current = null;
       window.cancelAnimationFrame(rafId);
       ro.disconnect();
-      canvas.removeEventListener("pointerdown", handlePointerDown);
-      canvas.removeEventListener("pointermove", handlePointerMove);
-      canvas.removeEventListener("pointerup", handlePointerEnd);
-      canvas.removeEventListener("pointercancel", handlePointerEnd);
+      hitZone.removeEventListener("pointerdown", handlePointerDown);
+      hitZone.removeEventListener("pointermove", handlePointerMove);
+      hitZone.removeEventListener("pointerup", handlePointerEnd);
+      hitZone.removeEventListener("pointercancel", handlePointerEnd);
     };
   }, [progressRef, parallaxRef, controllerRef]);
 
   return (
-    <canvas
-      ref={canvasRef}
-      className="h-[360px] w-full max-w-[390px] touch-none select-none cursor-grab active:cursor-grabbing sm:h-[420px] sm:max-w-[440px]"
-      aria-label="Buket bunga 3D interaktif, geser untuk memutar, cubit untuk zoom, atau ketuk untuk hembusan kelopak"
-    />
+    <div className="relative flex h-[396px] w-full max-w-[430px] items-center justify-center sm:h-[456px] sm:max-w-[480px]">
+      {/* Visual 3D Canvas: pointer-events-none so outer margins never block page scroll */}
+      <canvas
+        ref={canvasRef}
+        className="pointer-events-none h-full w-full select-none"
+        aria-hidden="true"
+      />
+
+      {/* Centered compact touch target right over the bouquet; leaves side & bottom scroll lanes free */}
+      <div
+        ref={hitZoneRef}
+        role="application"
+        aria-label="Buket bunga 3D interaktif, geser untuk memutar, cubit untuk zoom, atau ketuk untuk hembusan kelopak"
+        className="absolute h-[230px] w-[210px] rounded-full touch-none select-none cursor-grab active:cursor-grabbing sm:h-[270px] sm:w-[250px]"
+        style={{ pointerEvents: "none" }}
+      />
+    </div>
   );
 }
