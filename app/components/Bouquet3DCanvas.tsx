@@ -840,10 +840,10 @@ export default function Bouquet3DCanvas({
         height * 0.49 +
         smoothTiltY * 8 +
         (reducedMotion ? 0 : Math.sin(tSec * 1.25) * 3);
-      // Larger, bolder bouquet (~28% bigger) inside generous unclipped canvas
-      const scaleFactor = (Math.min(width, height) / 268) * zoom;
-      const fov = 560;
-      const camZ = 495;
+      // Even larger, bolder bouquet (~25% bigger again) inside generous unclipped canvas
+      const scaleFactor = (Math.min(width, height) / 222) * zoom;
+      const fov = 580;
+      const camZ = 505;
 
       const project = (p: Vec3) => {
         const zDepth = camZ - p[2];
@@ -1052,7 +1052,7 @@ export default function Bouquet3DCanvas({
   }, [progressRef, parallaxRef, controllerRef]);
 
   return (
-    <div className="relative flex h-[396px] w-full max-w-[430px] items-center justify-center sm:h-[456px] sm:max-w-[480px]">
+    <div className="relative flex h-[440px] w-full max-w-[460px] items-center justify-center sm:h-[500px] sm:max-w-[520px]">
       {/* Visual 3D Canvas: pointer-events-none so outer margins never block page scroll */}
       <canvas
         ref={canvasRef}
@@ -1065,7 +1065,7 @@ export default function Bouquet3DCanvas({
         ref={hitZoneRef}
         role="application"
         aria-label="Buket bunga 3D interaktif, geser untuk memutar, cubit untuk zoom, atau ketuk untuk hembusan kelopak"
-        className="absolute h-[230px] w-[210px] rounded-full touch-none select-none cursor-grab active:cursor-grabbing sm:h-[270px] sm:w-[250px]"
+        className="absolute h-[250px] w-[225px] rounded-full touch-none select-none cursor-grab active:cursor-grabbing sm:h-[290px] sm:w-[265px]"
         style={{ pointerEvents: "none" }}
       />
     </div>
