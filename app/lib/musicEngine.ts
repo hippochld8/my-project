@@ -1,9 +1,10 @@
 "use client";
 
 /**
- * HTML5 Audio controller that preloads the user's MP3 and begins playback
- * cleanly at a specific timestamp (default 2:48 / 168s) on the first user
- * gesture, with smooth fade-in and clean looping before the outro chatter.
+ * HTML5 Audio controller that preloads the user's MP3, begins playback at a
+ * specific timestamp (default 2:38 / 158s) on the first user gesture with a
+ * smooth fade-in, and reliably pauses/stops whenever the page is minimized,
+ * backgrounded, or closed inside mobile browsers & Instagram WebView.
  */
 export class SurpriseAudioPlayer {
   private audio: HTMLAudioElement | null = null;
@@ -13,6 +14,8 @@ export class SurpriseAudioPlayer {
   private targetVolume = 0.72;
   private isMuted = false;
   private isPlaying = false;
+  private pausedByLifecycle = false;
+  private cleanupLifecycle: (() => void) | null = null;
 
   constructor(url: string, startSeconds = 158, loopEndSeconds = 201) {
     this.startAt = startSeconds;
@@ -32,6 +35,10 @@ export class SurpriseAudioPlayer {
     });
 
     audio.addEventListener("timeupdate", () => {
+      if (document.hidden) {
+        this.pauseForBackground();
+        return;
+      }
       if (this.loopEndAt > this.startAt && audio.currentTime >= this.loopEndAt) {
         audio.currentTime = this.startAt;
         if (!audio.paused) {
@@ -41,11 +48,125 @@ export class SurpriseAudioPlayer {
     });
 
     audio.addEventListener("ended", () => {
+      if (document.hidden || !this.isPlaying) return;
       audio.currentTime = this.startAt;
       void audio.play().catch(() => {});
     });
 
     this.audio = audio;
+    this.attachLifecycleListeners();
+  }
+
+  private attachLifecycleListeners(): void {
+    const onVisibilityChange = () => {
+      if (document.hidden || document.visibilityState !== "visible") {
+        this.pauseForBackground();
+      } else {
+        this.resumeFromForeground();
+      }
+    };
+
+    const onBlur = () => {
+      // Instagram WebView (X close) & mobile app-switcher reliably fire blur
+      this.pauseForBackground();
+    };
+
+    const onFocus = () => {
+      if (!document.hidden && document.visibilityState === "visible") {
+        this.resumeFromForeground();
+      }
+    };
+
+    const onPageHide = () => {
+      this.hardStop();
+    };
+
+    const onPageShow = () => {
+      if (!document.hidden && document.visibilityState === "visible") {
+        this.resumeFromForeground();
+      }
+    };
+
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    document.addEventListener("webkitvisibilitychange", onVisibilityChange);
+    document.addEventListener("freeze", onPageHide);
+    window.addEventListener("blur", onBlur);
+    window.addEventListener("focus", onFocus);
+    window.addEventListener("pagehide", onPageHide);
+    window.addEventListener("pageshow", onPageShow);
+    window.addEventListener("beforeunload", onPageHide);
+    window.addEventListener("unload", onPageHide);
+
+    this.cleanupLifecycle = () => {
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+      document.removeEventListener("webkitvisibilitychange", onVisibilityChange);
+      document.removeEventListener("freeze", onPageHide);
+      window.removeEventListener("blur", onBlur);
+      window.removeEventListener("focus", onFocus);
+      window.removeEventListener("pagehide", onPageHide);
+      window.removeEventListener("pageshow", onPageShow);
+      window.removeEventListener("beforeunload", onPageHide);
+      window.removeEventListener("unload", onPageHide);
+    };
+  }
+
+  private clearFade(): void {
+    if (this.fadeTimer !== null) {
+      window.clearInterval(this.fadeTimer);
+      this.fadeTimer = null;
+    }
+  }
+
+  private pauseForBackground(): void {
+    const audio = this.audio;
+    if (!audio || !this.isPlaying) return;
+
+    this.clearFade();
+    if (!audio.paused) {
+      this.pausedByLifecycle = true;
+    }
+    audio.volume = 0;
+    audio.pause();
+  }
+
+  private hardStop(): void {
+    const audio = this.audio;
+    if (!audio) return;
+
+    this.clearFade();
+    if (this.isPlaying) {
+      this.pausedByLifecycle = true;
+    }
+    audio.volume = 0;
+    audio.muted = true;
+    audio.pause();
+  }
+
+  private resumeFromForeground(): void {
+    const audio = this.audio;
+    if (!audio || !this.isPlaying || !this.pausedByLifecycle) return;
+
+    this.pausedByLifecycle = false;
+    audio.muted = this.isMuted;
+
+    if (this.isMuted) {
+      audio.volume = 0;
+      return;
+    }
+
+    audio.volume = 0;
+    const playPromise = audio.play();
+    if (playPromise) {
+      playPromise
+        .then(() => {
+          if (document.hidden) {
+            this.pauseForBackground();
+            return;
+          }
+          this.fadeTo(this.targetVolume, 650, 0);
+        })
+        .catch(() => {});
+    }
   }
 
   public startFromTimestamp(): void {
@@ -53,8 +174,11 @@ export class SurpriseAudioPlayer {
     if (!audio) return;
 
     this.isPlaying = true;
+    this.pausedByLifecycle = false;
 
     const seekAndPlay = () => {
+      if (document.hidden) return;
+
       try {
         if (
           !Number.isFinite(audio.duration) ||
@@ -73,6 +197,10 @@ export class SurpriseAudioPlayer {
       if (playPromise) {
         playPromise
           .then(() => {
+            if (document.hidden) {
+              this.pauseForBackground();
+              return;
+            }
             if (Math.abs(audio.currentTime - this.startAt) > 2) {
               try {
                 audio.currentTime = this.startAt;
@@ -89,7 +217,6 @@ export class SurpriseAudioPlayer {
     if (audio.readyState >= 1) {
       seekAndPlay();
     } else {
-      // Trigger play synchronously inside user gesture, then seek once metadata arrives
       audio.muted = this.isMuted;
       audio.volume = 0;
       void audio.play().catch(() => {});
@@ -107,10 +234,7 @@ export class SurpriseAudioPlayer {
     const audio = this.audio;
     if (!audio) return;
 
-    if (this.fadeTimer !== null) {
-      window.clearInterval(this.fadeTimer);
-      this.fadeTimer = null;
-    }
+    this.clearFade();
 
     const startVol = fromVolume !== undefined ? fromVolume : audio.volume;
     audio.volume = Math.max(0, Math.min(1, startVol));
@@ -119,15 +243,17 @@ export class SurpriseAudioPlayer {
     let currentStep = 0;
 
     this.fadeTimer = window.setInterval(() => {
+      if (document.hidden || audio.paused) {
+        this.clearFade();
+        return;
+      }
       currentStep += 1;
       const t = Math.min(1, currentStep / steps);
-      // Smooth cubic ease-in-out curve for a gentle musical fade-in
       const eased = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
       const next = startVol + (target - startVol) * eased;
       audio.volume = Math.max(0, Math.min(1, next));
-      if (t >= 1 && this.fadeTimer !== null) {
-        window.clearInterval(this.fadeTimer);
-        this.fadeTimer = null;
+      if (t >= 1) {
+        this.clearFade();
       }
     }, 40);
   }
@@ -139,7 +265,7 @@ export class SurpriseAudioPlayer {
 
     audio.muted = muted;
     if (!muted) {
-      if (audio.paused && this.isPlaying) {
+      if (audio.paused && this.isPlaying && !document.hidden) {
         void audio.play().catch(() => {});
       }
       this.fadeTo(this.targetVolume, 350);
@@ -149,15 +275,15 @@ export class SurpriseAudioPlayer {
   }
 
   public dispose(): void {
-    if (this.fadeTimer !== null) {
-      window.clearInterval(this.fadeTimer);
-      this.fadeTimer = null;
-    }
+    this.clearFade();
+    this.cleanupLifecycle?.();
+    this.cleanupLifecycle = null;
     if (this.audio) {
       this.audio.pause();
       this.audio.src = "";
       this.audio = null;
     }
     this.isPlaying = false;
+    this.pausedByLifecycle = false;
   }
 }
