@@ -24,8 +24,8 @@ export const SURPRISE_CONFIG: SurpriseConfig = {
   audioLoopEndSeconds: 212, // 03:32
   introHeadline: "Udah nggak error lagi kok",
   introSubtext: "Coba scroll ke bawah pelan-pelan ya",
-  bouquetHeadline: "Semangat magang sama penelitiannya ya, Kak!",
+  bouquetHeadline: "u are doin a very good job everyday!",
   bouquetSubtext:
-    "Semoga semuanya lancar terus, jangan lupa istirahat juga.",
+    "Jangan lupa istirahat dan nikmatin waktu luangnya ya, Kak.",
   bouquetClosing: "Happy weekend, Kak!",
 };

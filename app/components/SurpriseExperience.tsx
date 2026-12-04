@@ -21,6 +21,7 @@ const getServerSearchSnapshot = () => "";
 
 export default function SurpriseExperience() {
   const [isMuted, setIsMuted] = useState(false);
+  const [needsTapForAudio, setNeedsTapForAudio] = useState(false);
   const [hasInteractedBouquet, setHasInteractedBouquet] = useState(false);
 
   const playerRef = useRef<SurpriseAudioPlayer | null>(null);
@@ -67,28 +68,39 @@ export default function SurpriseExperience() {
       void player.tryStartFromTimestamp().then((started) => {
         if (started) {
           unlocked = true;
+          setNeedsTapForAudio(false);
           removeGestureListeners();
+        } else {
+          setNeedsTapForAudio(true);
         }
       });
     };
 
     const removeGestureListeners = () => {
       window.removeEventListener("pointerdown", unlockAudio);
+      window.removeEventListener("pointerup", unlockAudio);
       window.removeEventListener("touchstart", unlockAudio);
+      window.removeEventListener("touchend", unlockAudio);
       window.removeEventListener("click", unlockAudio);
+      window.removeEventListener("scroll", unlockAudio);
       window.removeEventListener("keydown", unlockAudio);
     };
 
-    // Try immediate autoplay first (succeeds on some desktop/embedded browsers)
+    // Try immediate autoplay right on page open (works whenever browser permits)
     unlockAudio();
+    const retryTimer = window.setTimeout(unlockAudio, 350);
 
-    // Guaranteed unlock on the very first touch, tap, or swipe on mobile Safari / Chrome / IG WebView
+    // Fallback unlock on the very first touch, tap, click, or scroll on mobile browsers
     window.addEventListener("pointerdown", unlockAudio, { passive: true });
+    window.addEventListener("pointerup", unlockAudio, { passive: true });
     window.addEventListener("touchstart", unlockAudio, { passive: true });
+    window.addEventListener("touchend", unlockAudio, { passive: true });
     window.addEventListener("click", unlockAudio, { passive: true });
+    window.addEventListener("scroll", unlockAudio, { passive: true });
     window.addEventListener("keydown", unlockAudio, { passive: true });
 
     return () => {
+      window.clearTimeout(retryTimer);
       removeGestureListeners();
       player.dispose();
       playerRef.current = null;
@@ -195,7 +207,9 @@ export default function SurpriseExperience() {
     setIsMuted((prev) => {
       const next = !prev;
       if (!next) {
-        void playerRef.current?.tryStartFromTimestamp();
+        void playerRef.current?.tryStartFromTimestamp().then((started) => {
+          if (started) setNeedsTapForAudio(false);
+        });
       }
       playerRef.current?.setMuted(next);
       return next;
@@ -303,7 +317,7 @@ export default function SurpriseExperience() {
             </p>
 
             <div
-              className="mt-12 flex justify-center text-[#8f6676]"
+              className="mt-12 flex flex-col items-center gap-4 text-[#8f6676]"
               aria-hidden="true"
             >
               <svg
@@ -318,6 +332,12 @@ export default function SurpriseExperience() {
                 <path d="M12 5v14" />
                 <path d="m19 12-7 7-7-7" />
               </svg>
+
+              {needsTapForAudio && !isMuted && (
+                <span className="rounded-full border border-[#3b222c]/12 bg-white/65 px-4 py-1.5 text-xs font-medium text-[#6b4a57] backdrop-blur-sm">
+                  Ketuk layar buat nyalain musik
+                </span>
+              )}
             </div>
           </div>
         </section>
