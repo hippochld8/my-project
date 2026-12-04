@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
 :root {
-  --background: #050508;
-  --foreground: #f5f2eb;
+  --background: #fdf7f2;
+  --foreground: #3b222c;
 }
 
 @theme inline {
@@ -24,29 +24,16 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 
-@keyframes spinSlow {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
-}
-
 @keyframes gentleNudge {
   0%,
   100% {
     transform: translateY(0);
-    opacity: 0.45;
+    opacity: 0.5;
   }
   50% {
     transform: translateY(6px);
     opacity: 0.95;
   }
-}
-
-.animate-spin-loader {
-  animation: spinSlow 700ms linear infinite;
 }
 
 .animate-scroll-nudge {
@@ -58,7 +45,6 @@ body {
   body {
     scroll-behavior: auto;
   }
-  .animate-spin-loader,
   .animate-scroll-nudge {
     animation: none;
   }

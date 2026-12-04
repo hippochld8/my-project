@@ -17,7 +17,7 @@ export class SurpriseAudioPlayer {
   private pausedByLifecycle = false;
   private cleanupLifecycle: (() => void) | null = null;
 
-  constructor(url: string, startSeconds = 158, loopEndSeconds = 201) {
+  constructor(url: string, startSeconds = 48, loopEndSeconds = 212) {
     this.startAt = startSeconds;
     this.loopEndAt = loopEndSeconds;
 
@@ -169,16 +169,18 @@ export class SurpriseAudioPlayer {
     }
   }
 
-  public startFromTimestamp(): void {
+  /**
+   * Attempts to start playback from startAt with a smooth fade-in.
+   * Returns true if playback started (or is already playing), false if blocked by browser autoplay.
+   */
+  public async tryStartFromTimestamp(): Promise<boolean> {
     const audio = this.audio;
-    if (!audio) return;
+    if (!audio || document.hidden) return false;
+    if (this.isPlaying && !audio.paused) return true;
 
-    this.isPlaying = true;
     this.pausedByLifecycle = false;
 
-    const seekAndPlay = () => {
-      if (document.hidden) return;
-
+    const applySeek = () => {
       try {
         if (
           !Number.isFinite(audio.duration) ||
@@ -187,47 +189,46 @@ export class SurpriseAudioPlayer {
           audio.currentTime = this.startAt;
         }
       } catch {
-        // Seek will apply on loadedmetadata fallback below
-      }
-
-      audio.muted = this.isMuted;
-      audio.volume = 0;
-
-      const playPromise = audio.play();
-      if (playPromise) {
-        playPromise
-          .then(() => {
-            if (document.hidden) {
-              this.pauseForBackground();
-              return;
-            }
-            if (Math.abs(audio.currentTime - this.startAt) > 2) {
-              try {
-                audio.currentTime = this.startAt;
-              } catch {
-                // Ignore if browser restricts mid-play seek
-              }
-            }
-            this.fadeTo(this.isMuted ? 0 : this.targetVolume, 2400, 0);
-          })
-          .catch(() => {});
+        // Ignore if metadata not yet loaded
       }
     };
 
     if (audio.readyState >= 1) {
-      seekAndPlay();
+      applySeek();
     } else {
-      audio.muted = this.isMuted;
-      audio.volume = 0;
-      void audio.play().catch(() => {});
       audio.addEventListener(
         "loadedmetadata",
         () => {
-          seekAndPlay();
+          applySeek();
         },
         { once: true }
       );
     }
+
+    audio.muted = this.isMuted;
+    audio.volume = 0;
+
+    try {
+      await audio.play();
+      if (document.hidden) {
+        this.isPlaying = true;
+        this.pauseForBackground();
+        return false;
+      }
+      this.isPlaying = true;
+      if (Math.abs(audio.currentTime - this.startAt) > 2) {
+        applySeek();
+      }
+      this.fadeTo(this.isMuted ? 0 : this.targetVolume, 2400, 0);
+      return true;
+    } catch {
+      this.isPlaying = false;
+      return false;
+    }
+  }
+
+  public startFromTimestamp(): void {
+    void this.tryStartFromTimestamp();
   }
 
   private fadeTo(target: number, durationMs: number, fromVolume?: number): void {

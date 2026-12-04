@@ -165,28 +165,29 @@ function shadeRgb(
 }
 
 const BREEZE_PETAL_COLORS: Array<[number, number, number]> = [
-  [242, 156, 180],
-  [245, 191, 160],
-  [247, 237, 226],
-  [217, 79, 112],
-  [234, 134, 158],
+  [242, 152, 178],
+  [234, 114, 148],
+  [252, 234, 224],
+  [246, 178, 168],
+  [222, 92, 130],
 ];
 
-function buildBouquetGeometry(): Primitive[] {
+function buildTulipBouquetGeometry(): Primitive[] {
   const prims: Primitive[] = [];
 
   const coneSegs = 18;
   const bottomY = 102;
   const waistY = 44;
-  const topY = -18;
+  const topY = -16;
   const rBottom = 14;
   const rWaist = 21;
-  const rTop = 64;
+  const rTop = 62;
 
-  const wrapDark: [number, number, number] = [38, 36, 46];
-  const wrapFold: [number, number, number] = [52, 48, 60];
-  const innerLinen: [number, number, number] = [232, 221, 208];
-  const innerBlush: [number, number, number] = [212, 174, 178];
+  // Warm cream-kraft & soft dusty-pink wrapping paper (contrasts cleanly on pink-cream sky)
+  const wrapOuter: [number, number, number] = [234, 211, 196];
+  const wrapFold: [number, number, number] = [220, 194, 178];
+  const innerCream: [number, number, number] = [252, 244, 236];
+  const innerBlush: [number, number, number] = [245, 206, 218];
 
   for (let i = 0; i < coneSegs; i++) {
     const a0 = (Math.PI * 2 * i) / coneSegs;
@@ -211,16 +212,11 @@ function buildBouquetGeometry(): Primitive[] {
       Math.cos(a1) * (rTop + back1 * 0.22),
     ];
 
-    const wrapSpread: Vec3 = [
-      Math.sin(midA) * 14,
-      24,
-      Math.cos(midA) * 14,
-    ];
-
     prims.push({
       kind: "wrap",
       verts: [pBot0, pBot1, pWaist1, pWaist0],
-      color: wrapDark,
+      color: wrapFold,
+      edgeColor: [184, 152, 138],
       spread: [0, 36, 0],
       layer: 0.15,
       enterStart: 0.02,
@@ -230,9 +226,9 @@ function buildBouquetGeometry(): Primitive[] {
     prims.push({
       kind: "wrap",
       verts: [pWaist0, pWaist1, pTop1, pTop0],
-      color: i % 2 === 0 ? wrapFold : wrapDark,
-      edgeColor: [78, 72, 88],
-      spread: wrapSpread,
+      color: i % 2 === 0 ? wrapOuter : wrapFold,
+      edgeColor: [192, 160, 146],
+      spread: [Math.sin(midA) * 14, 24, Math.cos(midA) * 14],
       layer: 0.25,
       enterStart: 0.05,
       enterEnd: 0.26,
@@ -263,7 +259,7 @@ function buildBouquetGeometry(): Primitive[] {
     prims.push({
       kind: "wrap",
       verts: [pMid0, pMid1, pIn1, pIn0],
-      color: i % 3 === 0 ? innerBlush : innerLinen,
+      color: i % 3 === 0 ? innerBlush : innerCream,
       spread: [Math.sin(midA) * 20, 14, Math.cos(midA) * 20],
       layer: 0.35,
       enterStart: 0.08,
@@ -271,8 +267,9 @@ function buildBouquetGeometry(): Primitive[] {
     });
   }
 
-  const ribbonBase: [number, number, number] = [224, 158, 170];
-  const ribbonLight: [number, number, number] = [244, 198, 206];
+  // Warm rose satin ribbon & bow
+  const ribbonBase: [number, number, number] = [212, 102, 134];
+  const ribbonLight: [number, number, number] = [238, 148, 174];
   const bandR = rWaist + 2;
 
   for (let i = 0; i < coneSegs; i++) {
@@ -287,7 +284,7 @@ function buildBouquetGeometry(): Primitive[] {
         [Math.sin(a0) * bandR, waistY + 5, Math.cos(a0) * bandR],
       ],
       color: ribbonBase,
-      emissive: 0.1,
+      emissive: 0.08,
       spread: [0, 26, 0],
       layer: 0.2,
       enterStart: 0.1,
@@ -307,7 +304,7 @@ function buildBouquetGeometry(): Primitive[] {
       ],
       baseColor: ribbonBase,
       tipColor: ribbonLight,
-      emissive: 0.12,
+      emissive: 0.08,
       spread: [side * 26, 22, 16],
       layer: 0.3,
       enterStart: 0.12,
@@ -323,7 +320,7 @@ function buildBouquetGeometry(): Primitive[] {
         [side * 9, waistY + 38, bowZ + 8],
       ],
       color: ribbonBase,
-      emissive: 0.08,
+      emissive: 0.06,
       spread: [side * 14, 34, 14],
       layer: 0.25,
       enterStart: 0.12,
@@ -331,170 +328,139 @@ function buildBouquetGeometry(): Primitive[] {
     });
   }
 
-  const addRose = (
+  // Sculpted Lush 3D Tulip (3 inner cupped petals + 3 wider outer cupped petals)
+  const addSculptedTulip = (
     center: Vec3,
     upDir: Vec3,
     scale: number,
     deepCol: [number, number, number],
     midCol: [number, number, number],
     tipCol: [number, number, number],
-    flowerIdx: number,
-    enterStart: number
-  ) => {
-    const basis = makeFlowerBasis(upDir);
-    const dirNorm = normalize(upDir);
-    const stemEnd = Math.min(0.95, enterStart + 0.18);
-
-    prims.push({
-      kind: "line",
-      a: [center[0] * 0.22, waistY - 8, center[2] * 0.22],
-      b: center,
-      width: 2.3,
-      color: [56, 94, 72],
-      spread: [dirNorm[0] * 18, -36, dirNorm[2] * 18],
-      layer: 0.4,
-      enterStart,
-      enterEnd: stemEnd,
-    });
-
-    const rings = [
-      { count: 7, rBase: 3.5, rMid: 13.5, rTip: 19, hMid: 6.5, hTip: 11.5, w: 9.5, baseC: midCol, tipC: tipCol, layer: 0.92, spreadMult: 54, rotOff: 0.15, delay: 0.03 },
-      { count: 6, rBase: 2.2, rMid: 9.5, rTip: 13.5, hMid: 9.5, hTip: 14.5, w: 7.2, baseC: deepCol, tipC: midCol, layer: 0.72, spreadMult: 40, rotOff: 0.65, delay: 0.015 },
-      { count: 4, rBase: 1.0, rMid: 5.2, rTip: 7.5, hMid: 11.0, hTip: 15.0, w: 4.8, baseC: deepCol, tipC: deepCol, layer: 0.55, spreadMult: 28, rotOff: 1.15, delay: 0 },
-    ];
-
-    rings.forEach((ring, rIdx) => {
-      for (let i = 0; i < ring.count; i++) {
-        const a = (Math.PI * 2 * i) / ring.count + ring.rotOff + flowerIdx * 0.4;
-        const ca = Math.cos(a);
-        const sa = Math.sin(a);
-
-        const pBase = localToWorld(center, basis, ca * ring.rBase * scale, 0, sa * ring.rBase * scale);
-        const pLeft = localToWorld(
-          center,
-          basis,
-          (ca * ring.rMid - sa * ring.w) * scale,
-          ring.hMid * scale,
-          (sa * ring.rMid + ca * ring.w) * scale
-        );
-        const pTip = localToWorld(
-          center,
-          basis,
-          ca * ring.rTip * scale,
-          ring.hTip * scale,
-          sa * ring.rTip * scale
-        );
-        const pRight = localToWorld(
-          center,
-          basis,
-          (ca * ring.rMid + sa * ring.w) * scale,
-          ring.hMid * scale,
-          (sa * ring.rMid - ca * ring.w) * scale
-        );
-
-        const petalOut = localToWorld([0, 0, 0], basis, ca, 0.55, sa);
-        const spread: Vec3 = [
-          petalOut[0] * ring.spreadMult + dirNorm[0] * 22,
-          petalOut[1] * ring.spreadMult - 34 - rIdx * 6,
-          petalOut[2] * ring.spreadMult + dirNorm[2] * 22,
-        ];
-
-        const pStart = Math.min(0.84, enterStart + ring.delay + i * 0.004);
-        const pEnd = Math.min(0.98, pStart + 0.16);
-
-        prims.push({
-          kind: "petal",
-          verts: [pBase, pLeft, pTip, pRight],
-          baseColor: ring.baseC,
-          tipColor: ring.tipC,
-          emissive: 0.14 + rIdx * 0.03,
-          spread,
-          layer: ring.layer,
-          enterStart: pStart,
-          enterEnd: pEnd,
-          phase: flowerIdx * 1.1 + i * 0.7 + rIdx * 0.9,
-        });
-      }
-    });
-  };
-
-  const addTulip = (
-    center: Vec3,
-    upDir: Vec3,
-    scale: number,
-    baseCol: [number, number, number],
-    tipCol: [number, number, number],
     idx: number,
     enterStart: number
   ) => {
     const basis = makeFlowerBasis(upDir);
     const dirNorm = normalize(upDir);
-    const stemEnd = Math.min(0.95, enterStart + 0.18);
+    const stemEnd = Math.min(0.95, enterStart + 0.17);
 
+    // Stem connecting down into the bouquet waist
     prims.push({
       kind: "line",
-      a: [center[0] * 0.22, waistY - 10, center[2] * 0.22],
+      a: [center[0] * 0.2, waistY - 10, center[2] * 0.2],
       b: center,
-      width: 2.0,
-      color: [64, 108, 80],
-      spread: [dirNorm[0] * 20, -32, dirNorm[2] * 20],
-      layer: 0.42,
+      width: 2.5,
+      color: [86, 134, 98],
+      spread: [dirNorm[0] * 18, -34, dirNorm[2] * 18],
+      layer: 0.4,
       enterStart,
       enterEnd: stemEnd,
     });
 
-    const count = 6;
-    for (let i = 0; i < count; i++) {
-      const a = (Math.PI * 2 * i) / count + idx * 0.3;
+    // Inner tulip cup: 3 upright overlapping petals
+    for (let i = 0; i < 3; i++) {
+      const a = (Math.PI * 2 * i) / 3 + idx * 0.55;
       const ca = Math.cos(a);
       const sa = Math.sin(a);
-      const pBase = localToWorld(center, basis, ca * 1.8 * scale, 0, sa * 1.8 * scale);
+
+      const pBase = localToWorld(center, basis, ca * 1.4 * scale, 0, sa * 1.4 * scale);
       const pLeft = localToWorld(
         center,
         basis,
-        (ca * 9.5 - sa * 6.5) * scale,
-        10.5 * scale,
-        (sa * 9.5 + ca * 6.5) * scale
+        (ca * 9.8 - sa * 8.2) * scale,
+        12.5 * scale,
+        (sa * 9.8 + ca * 8.2) * scale
       );
       const pTip = localToWorld(
         center,
         basis,
-        ca * 7.5 * scale,
-        20 * scale,
-        sa * 7.5 * scale
+        ca * 5.2 * scale,
+        24.5 * scale,
+        sa * 5.2 * scale
       );
       const pRight = localToWorld(
         center,
         basis,
-        (ca * 9.5 + sa * 6.5) * scale,
-        10.5 * scale,
-        (sa * 9.5 - ca * 6.5) * scale
+        (ca * 9.8 + sa * 8.2) * scale,
+        12.5 * scale,
+        (sa * 9.8 - ca * 8.2) * scale
       );
 
-      const out = localToWorld([0, 0, 0], basis, ca, 0.45, sa);
-      const pStart = Math.min(0.84, enterStart + 0.015 + i * 0.005);
+      const out = localToWorld([0, 0, 0], basis, ca, 0.5, sa);
+      const pStart = Math.min(0.84, enterStart + 0.01 + i * 0.006);
       const pEnd = Math.min(0.98, pStart + 0.16);
 
       prims.push({
         kind: "petal",
         verts: [pBase, pLeft, pTip, pRight],
-        baseColor: baseCol,
-        tipColor: tipCol,
-        emissive: 0.14,
+        baseColor: deepCol,
+        tipColor: midCol,
+        emissive: 0.1,
         spread: [
-          out[0] * 50 + dirNorm[0] * 24,
-          out[1] * 44 - 30,
-          out[2] * 50 + dirNorm[2] * 24,
+          out[0] * 38 + dirNorm[0] * 20,
+          out[1] * 34 - 30,
+          out[2] * 38 + dirNorm[2] * 20,
         ],
-        layer: 0.85,
+        layer: 0.65,
         enterStart: pStart,
         enterEnd: pEnd,
-        phase: idx * 1.5 + i * 0.8,
+        phase: idx * 1.3 + i * 0.9,
+      });
+    }
+
+    // Outer tulip cup: 3 slightly wider, gently flared petals offset by 60 deg
+    for (let i = 0; i < 3; i++) {
+      const a = (Math.PI * 2 * i) / 3 + Math.PI / 3 + idx * 0.55;
+      const ca = Math.cos(a);
+      const sa = Math.sin(a);
+
+      const pBase = localToWorld(center, basis, ca * 2.2 * scale, -0.5 * scale, sa * 2.2 * scale);
+      const pLeft = localToWorld(
+        center,
+        basis,
+        (ca * 12.6 - sa * 9.2) * scale,
+        11.5 * scale,
+        (sa * 12.6 + ca * 9.2) * scale
+      );
+      const pTip = localToWorld(
+        center,
+        basis,
+        ca * 9.0 * scale,
+        23.5 * scale,
+        sa * 9.0 * scale
+      );
+      const pRight = localToWorld(
+        center,
+        basis,
+        (ca * 12.6 + sa * 9.2) * scale,
+        11.5 * scale,
+        (sa * 12.6 - ca * 9.2) * scale
+      );
+
+      const out = localToWorld([0, 0, 0], basis, ca, 0.45, sa);
+      const pStart = Math.min(0.85, enterStart + 0.025 + i * 0.006);
+      const pEnd = Math.min(0.99, pStart + 0.16);
+
+      prims.push({
+        kind: "petal",
+        verts: [pBase, pLeft, pTip, pRight],
+        baseColor: midCol,
+        tipColor: tipCol,
+        emissive: 0.12,
+        spread: [
+          out[0] * 50 + dirNorm[0] * 24,
+          out[1] * 42 - 34,
+          out[2] * 50 + dirNorm[2] * 24,
+        ],
+        layer: 0.9,
+        enterStart: pStart,
+        enterEnd: pEnd,
+        phase: idx * 1.3 + i * 0.9 + 1.5,
       });
     }
   };
 
-  const addLeaf = (
+  // Long slender arching Tulip Leaves
+  const addTulipLeaf = (
     base: Vec3,
     dir: Vec3,
     length: number,
@@ -507,25 +473,26 @@ function buildBouquetGeometry(): Primitive[] {
     const basis = makeFlowerBasis(dir);
     const dirNorm = normalize(dir);
     const pBase = base;
-    const pLeft = localToWorld(base, basis, leafW, length * 0.48, 3);
-    const pTip = localToWorld(base, basis, 0, length, 5);
-    const pRight = localToWorld(base, basis, -leafW, length * 0.48, 3);
+    const pLeft = localToWorld(base, basis, leafW, length * 0.42, 4);
+    const pTip = localToWorld(base, basis, 0, length, 8);
+    const pRight = localToWorld(base, basis, -leafW, length * 0.42, 4);
 
     prims.push({
       kind: "petal",
       verts: [pBase, pLeft, pTip, pRight],
       baseColor: baseCol,
       tipColor: tipCol,
-      emissive: 0.08,
-      spread: [dirNorm[0] * 58, dirNorm[1] * 38 - 14, dirNorm[2] * 58],
-      layer: 0.96,
+      emissive: 0.06,
+      spread: [dirNorm[0] * 54, dirNorm[1] * 34 - 14, dirNorm[2] * 54],
+      layer: 0.95,
       enterStart,
       enterEnd: Math.min(0.96, enterStart + 0.17),
-      phase: idx * 0.9,
+      phase: idx * 0.85,
     });
   };
 
-  const roses: Array<{
+  // 15 Sculpted Pink & Cream 3D Tulips entering sequentially stem-by-stem
+  const tulipSpecs: Array<{
     pos: Vec3;
     dir: Vec3;
     scale: number;
@@ -533,60 +500,62 @@ function buildBouquetGeometry(): Primitive[] {
     mid: [number, number, number];
     tip: [number, number, number];
   }> = [
-    { pos: [0, -56, 3], dir: [0, -1, 0.12], scale: 1.15, deep: [196, 60, 94], mid: [228, 96, 130], tip: [252, 168, 190] },
-    { pos: [-25, -46, 18], dir: [-0.36, -0.9, 0.3], scale: 1.04, deep: [218, 118, 146], mid: [242, 158, 182], tip: [255, 214, 224] },
-    { pos: [26, -48, 16], dir: [0.36, -0.9, 0.26], scale: 1.06, deep: [222, 132, 102], mid: [246, 174, 142], tip: [255, 222, 200] },
-    { pos: [2, -39, 32], dir: [0.04, -0.78, 0.62], scale: 1.05, deep: [222, 204, 186], mid: [244, 232, 218], tip: [255, 250, 242] },
-    { pos: [-23, -50, -20], dir: [-0.34, -0.88, -0.32], scale: 1.0, deep: [198, 94, 128], mid: [232, 136, 166], tip: [252, 196, 214] },
-    { pos: [23, -51, -19], dir: [0.34, -0.88, -0.3], scale: 1.02, deep: [214, 82, 116], mid: [240, 122, 152], tip: [255, 188, 204] },
-    { pos: [0, -53, -31], dir: [0, -0.86, -0.48], scale: 0.96, deep: [226, 204, 184], mid: [246, 230, 212], tip: [255, 248, 238] },
+    // Center crown tulips
+    { pos: [0, -56, 2], dir: [0, -1, 0.08], scale: 1.15, deep: [204, 72, 112], mid: [232, 114, 148], tip: [255, 184, 204] },
+    { pos: [-22, -52, 15], dir: [-0.28, -0.94, 0.22], scale: 1.08, deep: [224, 118, 148], mid: [244, 162, 186], tip: [255, 218, 228] },
+    { pos: [23, -53, 14], dir: [0.28, -0.94, 0.2], scale: 1.08, deep: [222, 196, 174], mid: [244, 228, 214], tip: [255, 250, 244] },
+    { pos: [1, -44, 30], dir: [0.02, -0.84, 0.54], scale: 1.08, deep: [232, 138, 132], mid: [248, 178, 172], tip: [255, 224, 218] },
+    { pos: [-20, -54, -18], dir: [-0.26, -0.92, -0.28], scale: 1.04, deep: [226, 200, 178], mid: [246, 230, 216], tip: [255, 250, 245] },
+    { pos: [21, -55, -17], dir: [0.26, -0.92, -0.26], scale: 1.05, deep: [212, 86, 122], mid: [238, 132, 162], tip: [255, 196, 212] },
+    { pos: [0, -56, -28], dir: [0, -0.88, -0.46], scale: 1.02, deep: [226, 124, 154], mid: [246, 168, 190], tip: [255, 222, 232] },
+
+    // Outer lush ring of tulips
+    { pos: [-43, -38, 8], dir: [-0.6, -0.78, 0.14], scale: 1.0, deep: [228, 202, 182], mid: [248, 232, 218], tip: [255, 250, 244] },
+    { pos: [43, -39, 7], dir: [0.6, -0.78, 0.12], scale: 1.0, deep: [216, 92, 128], mid: [240, 138, 168], tip: [255, 200, 216] },
+    { pos: [-35, -40, -18], dir: [-0.52, -0.78, -0.32], scale: 0.96, deep: [226, 122, 148], mid: [246, 166, 188], tip: [255, 220, 230] },
+    { pos: [36, -41, -18], dir: [0.52, -0.78, -0.32], scale: 0.96, deep: [232, 148, 136], mid: [248, 186, 174], tip: [255, 228, 220] },
+    { pos: [-22, -33, 35], dir: [-0.34, -0.72, 0.6], scale: 0.96, deep: [210, 82, 118], mid: [236, 128, 158], tip: [255, 194, 212] },
+    { pos: [22, -33, 34], dir: [0.34, -0.72, 0.6], scale: 0.96, deep: [226, 200, 180], mid: [246, 230, 216], tip: [255, 250, 244] },
+    { pos: [-38, -32, 24], dir: [-0.54, -0.7, 0.44], scale: 0.92, deep: [234, 142, 144], mid: [250, 182, 184], tip: [255, 226, 228] },
+    { pos: [38, -32, 22], dir: [0.54, -0.7, 0.42], scale: 0.92, deep: [224, 116, 146], mid: [244, 162, 186], tip: [255, 218, 228] },
   ];
 
-  roses.forEach((r, idx) =>
-    addRose(r.pos, r.dir, r.scale, r.deep, r.mid, r.tip, idx, 0.16 + idx * 0.058)
+  tulipSpecs.forEach((t, idx) =>
+    addSculptedTulip(
+      t.pos,
+      t.dir,
+      t.scale,
+      t.deep,
+      t.mid,
+      t.tip,
+      idx,
+      0.14 + idx * 0.044
+    )
   );
 
-  const tulips: Array<{
-    pos: Vec3;
-    dir: Vec3;
-    scale: number;
-    base: [number, number, number];
-    tip: [number, number, number];
-  }> = [
-    { pos: [-45, -33, 10], dir: [-0.66, -0.72, 0.16], scale: 0.96, base: [236, 156, 108], tip: [255, 214, 162] },
-    { pos: [45, -34, 8], dir: [0.66, -0.72, 0.14], scale: 0.96, base: [226, 104, 140], tip: [255, 178, 202] },
-    { pos: [-38, -36, -18], dir: [-0.56, -0.74, -0.34], scale: 0.92, base: [234, 188, 124], tip: [255, 232, 180] },
-    { pos: [38, -38, -20], dir: [0.56, -0.74, -0.34], scale: 0.92, base: [212, 138, 168], tip: [248, 198, 218] },
-    { pos: [-21, -29, 36], dir: [-0.34, -0.68, 0.64], scale: 0.88, base: [236, 132, 124], tip: [255, 192, 182] },
-    { pos: [21, -29, 34], dir: [0.34, -0.68, 0.64], scale: 0.88, base: [238, 168, 124], tip: [255, 218, 178] },
-  ];
-
-  tulips.forEach((t, idx) =>
-    addTulip(t.pos, t.dir, t.scale, t.base, t.tip, idx, 0.55 + idx * 0.048)
-  );
-
+  // Slender arching tulip leaves around the perimeter
   const leafCount = 14;
   for (let i = 0; i < leafCount; i++) {
-    const a = (Math.PI * 2 * i) / leafCount + 0.14;
-    const base: Vec3 = [Math.sin(a) * 38, -20, Math.cos(a) * 38];
-    const dir: Vec3 = [Math.sin(a) * 0.82, -0.58, Math.cos(a) * 0.82];
+    const a = (Math.PI * 2 * i) / leafCount + 0.12;
+    const base: Vec3 = [Math.sin(a) * 34, -18, Math.cos(a) * 34];
+    const dir: Vec3 = [Math.sin(a) * 0.72, -0.68, Math.cos(a) * 0.72];
     const isLight = i % 2 === 0;
-    addLeaf(
+    addTulipLeaf(
       base,
       dir,
-      32 + (i % 3) * 6,
-      10,
-      isLight ? [58, 102, 76] : [44, 82, 60],
-      isLight ? [96, 152, 118] : [76, 126, 96],
+      40 + (i % 3) * 7,
+      8.5,
+      isLight ? [82, 130, 96] : [68, 112, 82],
+      isLight ? [124, 174, 138] : [102, 152, 116],
       i,
-      0.24 + (i / leafCount) * 0.52
+      0.22 + (i / leafCount) * 0.54
     );
   }
 
   return prims;
 }
 
-const DEFAULT_ROT: Mat3 = mulMat3(rotXMat(0.24), rotYMat(-0.22));
+const DEFAULT_ROT: Mat3 = mulMat3(rotXMat(0.22), rotYMat(-0.2));
 
 export default function Bouquet3DCanvas({
   progressRef,
@@ -613,12 +582,12 @@ export default function Bouquet3DCanvas({
       "(prefers-reduced-motion: reduce)"
     ).matches;
 
-    const geometry = buildBouquetGeometry();
+    const geometry = buildTulipBouquetGeometry();
     const lightDir = normalize([0.36, -0.68, 0.64]);
     const driftingPetals: DriftingPetal3D[] = [];
 
     let width = canvas.clientWidth || 360;
-    let height = canvas.clientHeight || 360;
+    let height = canvas.clientHeight || 410;
     let dpr = Math.min(window.devicePixelRatio || 1, 2);
 
     const resize = () => {
@@ -829,7 +798,6 @@ export default function Bouquet3DCanvas({
       );
 
       // Enable full 360-degree touch rotation only once scrolled near the bouquet
-      // so vertical scrolling down to the message NEVER gets trapped on mobile
       const canTouchRotate = targetScroll >= 0.78;
       hitZone.style.pointerEvents = canTouchRotate ? "auto" : "none";
 
@@ -840,7 +808,6 @@ export default function Bouquet3DCanvas({
         height * 0.53 +
         smoothTiltY * 7 +
         (reducedMotion ? 0 : Math.sin(tSec * 1.25) * 3);
-      // Sweet-spot bouquet scale: slightly smaller than previous, centered cleanly
       const scaleFactor = (Math.min(width, height) / 246) * zoom;
       const fov = 570;
       const camZ = 500;
@@ -901,11 +868,11 @@ export default function Bouquet3DCanvas({
           const e2 = sub(tv[2], tv[0]);
           const n = normalize(cross(e1, e2));
           const ndl = Math.abs(dot(n, lightDir));
-          const shade = Math.min(1.16, 0.5 + ndl * 0.52 + (item.emissive ?? 0));
+          const shade = Math.min(1.08, 0.72 + ndl * 0.34 + (item.emissive ?? 0) * 0.4);
 
-          const [br, bg, bb] = shadeRgb(item.baseColor, shade * 0.92);
-          const [tr, tg, tb] = shadeRgb(item.tipColor, shade * 1.04);
-          const alpha = (item.alpha ?? 0.97) * Math.min(1, localP * 1.45);
+          const [br, bg, bb] = shadeRgb(item.baseColor, shade * 0.94);
+          const [tr, tg, tb] = shadeRgb(item.tipColor, shade * 1.02);
+          const alpha = (item.alpha ?? 0.98) * Math.min(1, localP * 1.45);
 
           const p0 = project(tv[0]);
           const p1 = project(tv[1]);
@@ -926,8 +893,8 @@ export default function Bouquet3DCanvas({
               ctx.closePath();
               ctx.fillStyle = grad;
               ctx.fill();
-              ctx.strokeStyle = `rgba(${Math.min(255, tr + 16)}, ${Math.min(255, tg + 16)}, ${Math.min(255, tb + 16)}, ${(0.16 * alpha).toFixed(3)})`;
-              ctx.lineWidth = 0.55;
+              ctx.strokeStyle = `rgba(${Math.max(0, br - 28)}, ${Math.max(0, bg - 28)}, ${Math.max(0, bb - 24)}, ${(0.18 * alpha).toFixed(3)})`;
+              ctx.lineWidth = 0.6;
               ctx.stroke();
             },
           });
@@ -943,7 +910,7 @@ export default function Bouquet3DCanvas({
           const e2 = sub(tv[2], tv[0]);
           const n = normalize(cross(e1, e2));
           const ndl = Math.abs(dot(n, lightDir));
-          const shade = Math.min(1.14, 0.48 + ndl * 0.54 + (item.emissive ?? 0));
+          const shade = Math.min(1.06, 0.74 + ndl * 0.3 + (item.emissive ?? 0) * 0.3);
           const [r, g, b] = shadeRgb(item.color, shade);
           const alpha = (item.alpha ?? 0.98) * Math.min(1, localP * 1.45);
           const projected = tv.map(project);
@@ -960,8 +927,8 @@ export default function Bouquet3DCanvas({
               ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${alpha})`;
               ctx.fill();
               if (item.edgeColor) {
-                ctx.strokeStyle = `rgba(${item.edgeColor[0]}, ${item.edgeColor[1]}, ${item.edgeColor[2]}, ${(0.22 * alpha).toFixed(3)})`;
-                ctx.lineWidth = 0.6;
+                ctx.strokeStyle = `rgba(${item.edgeColor[0]}, ${item.edgeColor[1]}, ${item.edgeColor[2]}, ${(0.28 * alpha).toFixed(3)})`;
+                ctx.lineWidth = 0.65;
                 ctx.stroke();
               }
             },
@@ -1053,18 +1020,16 @@ export default function Bouquet3DCanvas({
 
   return (
     <div className="relative mx-auto flex h-[410px] w-full max-w-[440px] items-center justify-center sm:h-[470px] sm:max-w-[490px]">
-      {/* Visual 3D Canvas: pointer-events-none so outer margins never block page scroll */}
       <canvas
         ref={canvasRef}
         className="pointer-events-none block h-full w-full select-none"
         aria-hidden="true"
       />
 
-      {/* Centered compact touch target right over the bouquet; leaves side & bottom scroll lanes free */}
       <div
         ref={hitZoneRef}
         role="application"
-        aria-label="Buket bunga 3D interaktif, geser untuk memutar, cubit untuk zoom, atau ketuk untuk hembusan kelopak"
+        aria-label="Buket bunga tulip 3D interaktif, geser untuk memutar, cubit untuk zoom, atau ketuk untuk hembusan kelopak"
         className="absolute translate-y-2 h-[240px] w-[215px] rounded-full touch-none select-none cursor-grab active:cursor-grabbing sm:h-[280px] sm:w-[255px]"
         style={{ pointerEvents: "none" }}
       />
