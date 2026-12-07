@@ -31,6 +31,33 @@ export interface SurpriseConfig {
   presets: Record<TimeOfDay, TimeOfDayPreset>;
 }
 
+const SHARED_CHECK_IN_OPTIONS: CheckInOption[] = [
+  {
+    id: "story",
+    label: "Pengen cerita tentang hari ini",
+    reply:
+      "Boleh banget, langsung chat aja ya, Kak. Mau cerita panjang atau singkat juga aman kok.",
+  },
+  {
+    id: "kdrama",
+    label: "Butuh rekomendasi drakor",
+    reply:
+      "Siap, chat aja lagi pengen genre apa, Kak. Yang ringan buat santai atau yang bikin mikir ada semua.",
+  },
+  {
+    id: "music",
+    label: "Butuh rekomendasi lagu",
+    reply:
+      "Gas, nanti aku kirim beberapa lagu yang enak buat nemenin santai. Lagi pengen vibes yang gimana, Kak?",
+  },
+  {
+    id: "nothing",
+    label: "Ga butuh apa apa sih",
+    reply:
+      "Oke deh, santai aja kalau gitu. Yang penting jangan lupa istirahat ya, Kak.",
+  },
+];
+
 export const SURPRISE_CONFIG: SurpriseConfig = {
   recipientName: "",
   audioUrl: "/music.mp3",
@@ -47,32 +74,7 @@ export const SURPRISE_CONFIG: SurpriseConfig = {
         "Jangan lupa sarapan sama minum air putih dulu ya, Kak.",
       bouquetClosing: "Have a nice day!",
       checkInPrompt: "Pagi ini lagi butuh apa, Kak?",
-      checkInOptions: [
-        {
-          id: "coffee",
-          label: "Es kopi / teh hangat dulu",
-          reply:
-            "Wajib sih biar melek pelan-pelan. Semangat mulai harinya ya, Kak.",
-        },
-        {
-          id: "mood",
-          label: "Mood booster dikit",
-          reply:
-            "Semoga ada hal seru hari ini yang bikin mood naik ya.",
-        },
-        {
-          id: "calm",
-          label: "Hari yang nggak terlalu hectic",
-          reply:
-            "Aamiin paling kenceng. Semoga urusan hari ini lancar semua.",
-        },
-        {
-          id: "sleepy",
-          label: "Sebenarnya masih ngantuk",
-          reply:
-            "Valid banget sih haha. Pelan-pelan aja mulainya ya, Kak.",
-        },
-      ],
+      checkInOptions: SHARED_CHECK_IN_OPTIONS,
     },
     afternoon: {
       id: "afternoon",
@@ -83,33 +85,8 @@ export const SURPRISE_CONFIG: SurpriseConfig = {
       bouquetSubtext:
         "Kalau udah mulai capek, istirahat bentar aja dulu ya, Kak.",
       bouquetClosing: "Semangat dikit lagi!",
-      checkInPrompt: "Sore ini lagi pengen apa, Kak?",
-      checkInOptions: [
-        {
-          id: "treat",
-          label: "Jajan manis / es kopi sore",
-          reply:
-            "Cocok banget sih buat ngusir ngantuk jam segini.",
-        },
-        {
-          id: "break",
-          label: "Rebahan 15 menit aja",
-          reply:
-            "Gas, istirahat bentar biar nggak makin capek ya, Kak.",
-        },
-        {
-          id: "finish",
-          label: "Cepat-cepat beres hari ini",
-          reply:
-            "Dikit lagi kok, habis ini udah bebas dari kerjaan hari ini.",
-        },
-        {
-          id: "vent",
-          label: "Cerita dikit soal hari ini",
-          reply:
-            "Kalau lagi pengen cerita, chat aja ya. Bebas mau singkat atau panjang.",
-        },
-      ],
+      checkInPrompt: "Sore ini lagi butuh apa, Kak?",
+      checkInOptions: SHARED_CHECK_IN_OPTIONS,
     },
     night: {
       id: "night",
@@ -121,32 +98,7 @@ export const SURPRISE_CONFIG: SurpriseConfig = {
         "Udah cukup buat hari ini, sekarang santai dulu dan istirahat ya, Kak.",
       bouquetClosing: "Have a good rest tonight!",
       checkInPrompt: "Lagi butuh apa nih, Kak?",
-      checkInOptions: [
-        {
-          id: "sleep",
-          label: "Tidur 8 jam tanpa alarm",
-          reply:
-            "Setuju banget. HP-nya di-silent dulu aja, lanjut besok pagi.",
-        },
-        {
-          id: "treat",
-          label: "Jajan manis / es kopi",
-          reply:
-            "Deserve banget sih abis hari yang padet. Besok jajan yang enak ya.",
-        },
-        {
-          id: "recharge",
-          label: "Diem dulu, recharge energi",
-          reply:
-            "Santai aja, nggak usah ngapa-ngapain dulu malam ini.",
-        },
-        {
-          id: "vent",
-          label: "Cerita dikit soal hari ini",
-          reply:
-            "Kalau lagi pengen cerita, chat aja ya. Bebas mau singkat atau panjang.",
-        },
-      ],
+      checkInOptions: SHARED_CHECK_IN_OPTIONS,
     },
   },
 };
