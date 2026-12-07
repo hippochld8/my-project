@@ -165,14 +165,14 @@ function shadeRgb(
 }
 
 const BREEZE_PETAL_COLORS: Array<[number, number, number]> = [
-  [242, 152, 178],
-  [234, 114, 148],
-  [252, 234, 224],
-  [246, 178, 168],
-  [222, 92, 130],
+  [255, 252, 244], // Warm chamomile white
+  [244, 236, 222], // Soft cream
+  [198, 178, 236], // Soft lavender
+  [168, 140, 218], // Dusty lilac
+  [248, 212, 118], // Warm chamomile gold
 ];
 
-function buildTulipBouquetGeometry(): Primitive[] {
+function buildChamomileLavenderGeometry(): Primitive[] {
   const prims: Primitive[] = [];
 
   const coneSegs = 18;
@@ -183,11 +183,11 @@ function buildTulipBouquetGeometry(): Primitive[] {
   const rWaist = 21;
   const rTop = 62;
 
-  // Warm cream-kraft & soft dusty-pink wrapping paper (contrasts cleanly on pink-cream sky)
-  const wrapOuter: [number, number, number] = [234, 211, 196];
-  const wrapFold: [number, number, number] = [220, 194, 178];
-  const innerCream: [number, number, number] = [252, 244, 236];
-  const innerBlush: [number, number, number] = [245, 206, 218];
+  // Warm oatmeal-linen wrapping paper with soft ivory & misty-lavender inner lining
+  const wrapOuter: [number, number, number] = [226, 214, 198];
+  const wrapFold: [number, number, number] = [208, 194, 176];
+  const innerCream: [number, number, number] = [248, 242, 232];
+  const innerLavender: [number, number, number] = [196, 186, 220];
 
   for (let i = 0; i < coneSegs; i++) {
     const a0 = (Math.PI * 2 * i) / coneSegs;
@@ -216,7 +216,7 @@ function buildTulipBouquetGeometry(): Primitive[] {
       kind: "wrap",
       verts: [pBot0, pBot1, pWaist1, pWaist0],
       color: wrapFold,
-      edgeColor: [184, 152, 138],
+      edgeColor: [168, 154, 138],
       spread: [0, 36, 0],
       layer: 0.15,
       enterStart: 0.02,
@@ -227,7 +227,7 @@ function buildTulipBouquetGeometry(): Primitive[] {
       kind: "wrap",
       verts: [pWaist0, pWaist1, pTop1, pTop0],
       color: i % 2 === 0 ? wrapOuter : wrapFold,
-      edgeColor: [192, 160, 146],
+      edgeColor: [176, 162, 146],
       spread: [Math.sin(midA) * 14, 24, Math.cos(midA) * 14],
       layer: 0.25,
       enterStart: 0.05,
@@ -259,7 +259,7 @@ function buildTulipBouquetGeometry(): Primitive[] {
     prims.push({
       kind: "wrap",
       verts: [pMid0, pMid1, pIn1, pIn0],
-      color: i % 3 === 0 ? innerBlush : innerCream,
+      color: i % 3 === 0 ? innerLavender : innerCream,
       spread: [Math.sin(midA) * 20, 14, Math.cos(midA) * 20],
       layer: 0.35,
       enterStart: 0.08,
@@ -267,9 +267,9 @@ function buildTulipBouquetGeometry(): Primitive[] {
     });
   }
 
-  // Warm rose satin ribbon & bow
-  const ribbonBase: [number, number, number] = [212, 102, 134];
-  const ribbonLight: [number, number, number] = [238, 148, 174];
+  // Soft dusty-lavender satin ribbon & bow
+  const ribbonBase: [number, number, number] = [156, 134, 194];
+  const ribbonLight: [number, number, number] = [202, 184, 232];
   const bandR = rWaist + 2;
 
   for (let i = 0; i < coneSegs; i++) {
@@ -284,7 +284,7 @@ function buildTulipBouquetGeometry(): Primitive[] {
         [Math.sin(a0) * bandR, waistY + 5, Math.cos(a0) * bandR],
       ],
       color: ribbonBase,
-      emissive: 0.08,
+      emissive: 0.12,
       spread: [0, 26, 0],
       layer: 0.2,
       enterStart: 0.1,
@@ -304,7 +304,7 @@ function buildTulipBouquetGeometry(): Primitive[] {
       ],
       baseColor: ribbonBase,
       tipColor: ribbonLight,
-      emissive: 0.08,
+      emissive: 0.12,
       spread: [side * 26, 22, 16],
       layer: 0.3,
       enterStart: 0.12,
@@ -320,7 +320,7 @@ function buildTulipBouquetGeometry(): Primitive[] {
         [side * 9, waistY + 38, bowZ + 8],
       ],
       color: ribbonBase,
-      emissive: 0.06,
+      emissive: 0.1,
       spread: [side * 14, 34, 14],
       layer: 0.25,
       enterStart: 0.12,
@@ -328,139 +328,220 @@ function buildTulipBouquetGeometry(): Primitive[] {
     });
   }
 
-  // Sculpted Lush 3D Tulip (3 inner cupped petals + 3 wider outer cupped petals)
-  const addSculptedTulip = (
+  // Sculpted 3D Chamomile Daisy (domed golden-yellow center + 10 creamy-white petals)
+  const addChamomile = (
     center: Vec3,
     upDir: Vec3,
     scale: number,
-    deepCol: [number, number, number],
-    midCol: [number, number, number],
-    tipCol: [number, number, number],
     idx: number,
     enterStart: number
   ) => {
     const basis = makeFlowerBasis(upDir);
     const dirNorm = normalize(upDir);
-    const stemEnd = Math.min(0.95, enterStart + 0.17);
+    const stemEnd = Math.min(0.94, enterStart + 0.16);
 
-    // Stem connecting down into the bouquet waist
+    // Slender sage stem
     prims.push({
       kind: "line",
       a: [center[0] * 0.2, waistY - 10, center[2] * 0.2],
       b: center,
-      width: 2.5,
-      color: [86, 134, 98],
-      spread: [dirNorm[0] * 18, -34, dirNorm[2] * 18],
+      width: 2.0,
+      color: [104, 146, 114],
+      spread: [dirNorm[0] * 18, -32, dirNorm[2] * 18],
       layer: 0.4,
       enterStart,
       enterEnd: stemEnd,
     });
 
-    // Inner tulip cup: 3 upright overlapping petals
-    for (let i = 0; i < 3; i++) {
-      const a = (Math.PI * 2 * i) / 3 + idx * 0.55;
+    // 10 delicate creamy-white chamomile petals radiating around the golden disk
+    const petalCount = 10;
+    for (let i = 0; i < petalCount; i++) {
+      const a = (Math.PI * 2 * i) / petalCount + idx * 0.42;
       const ca = Math.cos(a);
       const sa = Math.sin(a);
+      const droop = -2.2 - (i % 2) * 1.2;
 
-      const pBase = localToWorld(center, basis, ca * 1.4 * scale, 0, sa * 1.4 * scale);
+      const pBase = localToWorld(center, basis, ca * 4.4 * scale, 1.0 * scale, sa * 4.4 * scale);
       const pLeft = localToWorld(
         center,
         basis,
-        (ca * 9.8 - sa * 8.2) * scale,
-        12.5 * scale,
-        (sa * 9.8 + ca * 8.2) * scale
+        (ca * 11.5 - sa * 3.2) * scale,
+        (1.6 + droop * 0.35) * scale,
+        (sa * 11.5 + ca * 3.2) * scale
       );
       const pTip = localToWorld(
         center,
         basis,
-        ca * 5.2 * scale,
-        24.5 * scale,
-        sa * 5.2 * scale
+        ca * 18.8 * scale,
+        droop * scale,
+        sa * 18.8 * scale
       );
       const pRight = localToWorld(
         center,
         basis,
-        (ca * 9.8 + sa * 8.2) * scale,
-        12.5 * scale,
-        (sa * 9.8 - ca * 8.2) * scale
+        (ca * 11.5 + sa * 3.2) * scale,
+        (1.6 + droop * 0.35) * scale,
+        (sa * 11.5 - ca * 3.2) * scale
       );
 
-      const out = localToWorld([0, 0, 0], basis, ca, 0.5, sa);
-      const pStart = Math.min(0.84, enterStart + 0.01 + i * 0.006);
-      const pEnd = Math.min(0.98, pStart + 0.16);
+      const out = localToWorld([0, 0, 0], basis, ca, 0.25, sa);
+      const pStart = Math.min(0.84, enterStart + 0.015 + i * 0.004);
+      const pEnd = Math.min(0.98, pStart + 0.15);
 
       prims.push({
         kind: "petal",
         verts: [pBase, pLeft, pTip, pRight],
-        baseColor: deepCol,
-        tipColor: midCol,
-        emissive: 0.1,
+        baseColor: [236, 230, 218],
+        tipColor: [255, 253, 248],
+        emissive: 0.18,
         spread: [
-          out[0] * 38 + dirNorm[0] * 20,
-          out[1] * 34 - 30,
-          out[2] * 38 + dirNorm[2] * 20,
+          out[0] * 42 + dirNorm[0] * 18,
+          out[1] * 30 - 26,
+          out[2] * 42 + dirNorm[2] * 18,
         ],
-        layer: 0.65,
+        layer: 0.78,
         enterStart: pStart,
         enterEnd: pEnd,
-        phase: idx * 1.3 + i * 0.9,
+        phase: idx * 1.1 + i * 0.65,
       });
     }
 
-    // Outer tulip cup: 3 slightly wider, gently flared petals offset by 60 deg
-    for (let i = 0; i < 3; i++) {
-      const a = (Math.PI * 2 * i) / 3 + Math.PI / 3 + idx * 0.55;
-      const ca = Math.cos(a);
-      const sa = Math.sin(a);
+    // Domed warm golden-yellow chamomile center (6 overlapping 3D dome segments)
+    const domeSegs = 6;
+    for (let i = 0; i < domeSegs; i++) {
+      const a0 = (Math.PI * 2 * i) / domeSegs + idx * 0.3;
+      const a1 = (Math.PI * 2 * (i + 1)) / domeSegs + idx * 0.3;
+      const midA = (a0 + a1) * 0.5;
 
-      const pBase = localToWorld(center, basis, ca * 2.2 * scale, -0.5 * scale, sa * 2.2 * scale);
+      const pApex = localToWorld(center, basis, 0, 7.6 * scale, 0);
       const pLeft = localToWorld(
         center,
         basis,
-        (ca * 12.6 - sa * 9.2) * scale,
-        11.5 * scale,
-        (sa * 12.6 + ca * 9.2) * scale
+        Math.cos(a0) * 5.6 * scale,
+        3.2 * scale,
+        Math.sin(a0) * 5.6 * scale
       );
-      const pTip = localToWorld(
+      const pEdge = localToWorld(
         center,
         basis,
-        ca * 9.0 * scale,
-        23.5 * scale,
-        sa * 9.0 * scale
+        Math.cos(midA) * 6.2 * scale,
+        0.6 * scale,
+        Math.sin(midA) * 6.2 * scale
       );
       const pRight = localToWorld(
         center,
         basis,
-        (ca * 12.6 + sa * 9.2) * scale,
-        11.5 * scale,
-        (sa * 12.6 - ca * 9.2) * scale
+        Math.cos(a1) * 5.6 * scale,
+        3.2 * scale,
+        Math.sin(a1) * 5.6 * scale
       );
-
-      const out = localToWorld([0, 0, 0], basis, ca, 0.45, sa);
-      const pStart = Math.min(0.85, enterStart + 0.025 + i * 0.006);
-      const pEnd = Math.min(0.99, pStart + 0.16);
 
       prims.push({
         kind: "petal",
-        verts: [pBase, pLeft, pTip, pRight],
-        baseColor: midCol,
-        tipColor: tipCol,
-        emissive: 0.12,
-        spread: [
-          out[0] * 50 + dirNorm[0] * 24,
-          out[1] * 42 - 34,
-          out[2] * 50 + dirNorm[2] * 24,
-        ],
-        layer: 0.9,
-        enterStart: pStart,
-        enterEnd: pEnd,
-        phase: idx * 1.3 + i * 0.9 + 1.5,
+        verts: [pEdge, pLeft, pApex, pRight],
+        baseColor: [218, 158, 42],
+        tipColor: [254, 218, 102],
+        emissive: 0.24,
+        spread: [dirNorm[0] * 22, -28, dirNorm[2] * 22],
+        layer: 0.88,
+        enterStart: Math.min(0.86, enterStart + 0.03),
+        enterEnd: Math.min(0.99, enterStart + 0.17),
+        phase: idx * 1.4 + i,
       });
     }
   };
 
-  // Long slender arching Tulip Leaves
-  const addTulipLeaf = (
+  // Sculpted 3D Lavender Spike (slender stem + stacked tiers of lilac-purple florets)
+  const addLavenderSpike = (
+    base: Vec3,
+    upDir: Vec3,
+    length: number,
+    scale: number,
+    idx: number,
+    enterStart: number
+  ) => {
+    const basis = makeFlowerBasis(upDir);
+    const dirNorm = normalize(upDir);
+    const tipPos = localToWorld(base, basis, 0, length, 0);
+    const stemEnd = Math.min(0.94, enterStart + 0.16);
+
+    prims.push({
+      kind: "line",
+      a: [base[0] * 0.22, waistY - 10, base[2] * 0.22],
+      b: tipPos,
+      width: 1.7,
+      color: [110, 144, 124],
+      spread: [dirNorm[0] * 16, -34, dirNorm[2] * 16],
+      layer: 0.45,
+      enterStart,
+      enterEnd: stemEnd,
+    });
+
+    // 6 spiraling tiers of lavender florets along the upper half of the spike
+    const tiers = 6;
+    for (let t = 0; t < tiers; t++) {
+      const frac = 0.22 + (t / (tiers - 1)) * 0.78;
+      const yPos = length * frac;
+      const tierTaper = 1 - (t / tiers) * 0.42;
+      const floretsInTier = t === tiers - 1 ? 2 : 3;
+
+      for (let f = 0; f < floretsInTier; f++) {
+        const a = (Math.PI * 2 * f) / floretsInTier + t * 0.95 + idx * 0.7;
+        const ca = Math.cos(a);
+        const sa = Math.sin(a);
+        const reach = 7.4 * scale * tierTaper;
+        const widthF = 3.2 * scale * tierTaper;
+        const heightF = 6.6 * scale * tierTaper;
+
+        const pBase = localToWorld(base, basis, ca * 1.1, yPos - 1.0, sa * 1.1);
+        const pLeft = localToWorld(
+          base,
+          basis,
+          ca * (reach * 0.6) - sa * widthF,
+          yPos + heightF * 0.45,
+          sa * (reach * 0.6) + ca * widthF
+        );
+        const pTip = localToWorld(
+          base,
+          basis,
+          ca * reach,
+          yPos + heightF,
+          sa * reach
+        );
+        const pRight = localToWorld(
+          base,
+          basis,
+          ca * (reach * 0.6) + sa * widthF,
+          yPos + heightF * 0.45,
+          sa * (reach * 0.6) - ca * widthF
+        );
+
+        const isLight = (t + f) % 2 === 0;
+        const pStart = Math.min(0.85, enterStart + 0.015 + t * 0.008);
+        const pEnd = Math.min(0.99, pStart + 0.14);
+
+        prims.push({
+          kind: "petal",
+          verts: [pBase, pLeft, pTip, pRight],
+          baseColor: isLight ? [136, 108, 192] : [118, 90, 174],
+          tipColor: isLight ? [208, 190, 244] : [182, 160, 228],
+          emissive: 0.2,
+          spread: [
+            dirNorm[0] * 26 + ca * 18,
+            -32,
+            dirNorm[2] * 26 + sa * 18,
+          ],
+          layer: 0.85,
+          enterStart: pStart,
+          enterEnd: pEnd,
+          phase: idx * 1.2 + t * 0.5 + f,
+        });
+      }
+    }
+  };
+
+  // Slender sage-eucalyptus foliage leaves
+  const addSageLeaf = (
     base: Vec3,
     dir: Vec3,
     length: number,
@@ -474,7 +555,7 @@ function buildTulipBouquetGeometry(): Primitive[] {
     const dirNorm = normalize(dir);
     const pBase = base;
     const pLeft = localToWorld(base, basis, leafW, length * 0.42, 4);
-    const pTip = localToWorld(base, basis, 0, length, 8);
+    const pTip = localToWorld(base, basis, 0, length, 7);
     const pRight = localToWorld(base, basis, -leafW, length * 0.42, 4);
 
     prims.push({
@@ -482,73 +563,84 @@ function buildTulipBouquetGeometry(): Primitive[] {
       verts: [pBase, pLeft, pTip, pRight],
       baseColor: baseCol,
       tipColor: tipCol,
-      emissive: 0.06,
-      spread: [dirNorm[0] * 54, dirNorm[1] * 34 - 14, dirNorm[2] * 54],
-      layer: 0.95,
+      emissive: 0.1,
+      spread: [dirNorm[0] * 50, dirNorm[1] * 32 - 14, dirNorm[2] * 50],
+      layer: 0.92,
       enterStart,
-      enterEnd: Math.min(0.96, enterStart + 0.17),
+      enterEnd: Math.min(0.96, enterStart + 0.16),
       phase: idx * 0.85,
     });
   };
 
-  // 15 Sculpted Pink & Cream 3D Tulips entering sequentially stem-by-stem
-  const tulipSpecs: Array<{
-    pos: Vec3;
-    dir: Vec3;
-    scale: number;
-    deep: [number, number, number];
-    mid: [number, number, number];
-    tip: [number, number, number];
-  }> = [
-    // Center crown tulips
-    { pos: [0, -56, 2], dir: [0, -1, 0.08], scale: 1.15, deep: [204, 72, 112], mid: [232, 114, 148], tip: [255, 184, 204] },
-    { pos: [-22, -52, 15], dir: [-0.28, -0.94, 0.22], scale: 1.08, deep: [224, 118, 148], mid: [244, 162, 186], tip: [255, 218, 228] },
-    { pos: [23, -53, 14], dir: [0.28, -0.94, 0.2], scale: 1.08, deep: [222, 196, 174], mid: [244, 228, 214], tip: [255, 250, 244] },
-    { pos: [1, -44, 30], dir: [0.02, -0.84, 0.54], scale: 1.08, deep: [232, 138, 132], mid: [248, 178, 172], tip: [255, 224, 218] },
-    { pos: [-20, -54, -18], dir: [-0.26, -0.92, -0.28], scale: 1.04, deep: [226, 200, 178], mid: [246, 230, 216], tip: [255, 250, 245] },
-    { pos: [21, -55, -17], dir: [0.26, -0.92, -0.26], scale: 1.05, deep: [212, 86, 122], mid: [238, 132, 162], tip: [255, 196, 212] },
-    { pos: [0, -56, -28], dir: [0, -0.88, -0.46], scale: 1.02, deep: [226, 124, 154], mid: [246, 168, 190], tip: [255, 222, 232] },
-
-    // Outer lush ring of tulips
-    { pos: [-43, -38, 8], dir: [-0.6, -0.78, 0.14], scale: 1.0, deep: [228, 202, 182], mid: [248, 232, 218], tip: [255, 250, 244] },
-    { pos: [43, -39, 7], dir: [0.6, -0.78, 0.12], scale: 1.0, deep: [216, 92, 128], mid: [240, 138, 168], tip: [255, 200, 216] },
-    { pos: [-35, -40, -18], dir: [-0.52, -0.78, -0.32], scale: 0.96, deep: [226, 122, 148], mid: [246, 166, 188], tip: [255, 220, 230] },
-    { pos: [36, -41, -18], dir: [0.52, -0.78, -0.32], scale: 0.96, deep: [232, 148, 136], mid: [248, 186, 174], tip: [255, 228, 220] },
-    { pos: [-22, -33, 35], dir: [-0.34, -0.72, 0.6], scale: 0.96, deep: [210, 82, 118], mid: [236, 128, 158], tip: [255, 194, 212] },
-    { pos: [22, -33, 34], dir: [0.34, -0.72, 0.6], scale: 0.96, deep: [226, 200, 180], mid: [246, 230, 216], tip: [255, 250, 244] },
-    { pos: [-38, -32, 24], dir: [-0.54, -0.7, 0.44], scale: 0.92, deep: [234, 142, 144], mid: [250, 182, 184], tip: [255, 226, 228] },
-    { pos: [38, -32, 22], dir: [0.54, -0.7, 0.42], scale: 0.92, deep: [224, 116, 146], mid: [244, 162, 186], tip: [255, 218, 228] },
+  // 13 Chamomile blooms clustered naturally at varied heights and angles
+  const chamomileSpecs: Array<{ pos: Vec3; dir: Vec3; scale: number }> = [
+    { pos: [0, -54, 4], dir: [0, -1, 0.12], scale: 1.08 },
+    { pos: [-22, -48, 16], dir: [-0.28, -0.92, 0.26], scale: 1.02 },
+    { pos: [23, -49, 15], dir: [0.3, -0.92, 0.24], scale: 1.02 },
+    { pos: [2, -38, 32], dir: [0.04, -0.78, 0.62], scale: 1.0 },
+    { pos: [-18, -52, -16], dir: [-0.24, -0.92, -0.28], scale: 0.96 },
+    { pos: [20, -51, -17], dir: [0.26, -0.92, -0.28], scale: 0.96 },
+    { pos: [-40, -34, 6], dir: [-0.58, -0.8, 0.14], scale: 0.92 },
+    { pos: [41, -35, 6], dir: [0.58, -0.8, 0.12], scale: 0.92 },
+    { pos: [-24, -28, 34], dir: [-0.36, -0.68, 0.62], scale: 0.9 },
+    { pos: [24, -29, 33], dir: [0.36, -0.68, 0.62], scale: 0.9 },
+    { pos: [-34, -36, -20], dir: [-0.5, -0.78, -0.36], scale: 0.88 },
+    { pos: [35, -37, -19], dir: [0.5, -0.78, -0.34], scale: 0.88 },
+    { pos: [0, -52, -28], dir: [0, -0.86, -0.5], scale: 0.92 },
   ];
 
-  tulipSpecs.forEach((t, idx) =>
-    addSculptedTulip(
-      t.pos,
-      t.dir,
-      t.scale,
-      t.deep,
-      t.mid,
-      t.tip,
+  chamomileSpecs.forEach((c, idx) =>
+    addChamomile(c.pos, c.dir, c.scale, idx, 0.14 + idx * 0.045)
+  );
+
+  // 12 tall graceful Lavender spikes rising gently through & behind the chamomiles
+  const lavenderSpecs: Array<{
+    base: Vec3;
+    dir: Vec3;
+    length: number;
+    scale: number;
+  }> = [
+    { base: [-10, -44, -6], dir: [-0.14, -0.98, -0.1], length: 44, scale: 1.05 },
+    { base: [12, -45, -8], dir: [0.16, -0.97, -0.12], length: 46, scale: 1.06 },
+    { base: [0, -42, -20], dir: [0, -0.94, -0.34], length: 44, scale: 1.02 },
+    { base: [-30, -36, -6], dir: [-0.42, -0.9, -0.12], length: 40, scale: 0.98 },
+    { base: [31, -37, -5], dir: [0.42, -0.9, -0.1], length: 40, scale: 0.98 },
+    { base: [-14, -34, 22], dir: [-0.22, -0.86, 0.44], length: 34, scale: 0.92 },
+    { base: [15, -34, 21], dir: [0.24, -0.86, 0.44], length: 34, scale: 0.92 },
+    { base: [-44, -26, 16], dir: [-0.62, -0.72, 0.3], length: 34, scale: 0.9 },
+    { base: [44, -27, 15], dir: [0.62, -0.72, 0.28], length: 34, scale: 0.9 },
+    { base: [-26, -38, -24], dir: [-0.38, -0.84, -0.38], length: 38, scale: 0.94 },
+    { base: [26, -38, -24], dir: [0.38, -0.84, -0.38], length: 38, scale: 0.94 },
+    { base: [0, -28, 36], dir: [0, -0.68, 0.72], length: 30, scale: 0.88 },
+  ];
+
+  lavenderSpecs.forEach((l, idx) =>
+    addLavenderSpike(
+      l.base,
+      l.dir,
+      l.length,
+      l.scale,
       idx,
-      0.14 + idx * 0.044
+      0.18 + idx * 0.048
     )
   );
 
-  // Slender arching tulip leaves around the perimeter
+  // Soft sage-eucalyptus leaves framing the bouquet
   const leafCount = 14;
   for (let i = 0; i < leafCount; i++) {
-    const a = (Math.PI * 2 * i) / leafCount + 0.12;
+    const a = (Math.PI * 2 * i) / leafCount + 0.14;
     const base: Vec3 = [Math.sin(a) * 34, -18, Math.cos(a) * 34];
     const dir: Vec3 = [Math.sin(a) * 0.72, -0.68, Math.cos(a) * 0.72];
     const isLight = i % 2 === 0;
-    addTulipLeaf(
+    addSageLeaf(
       base,
       dir,
-      40 + (i % 3) * 7,
-      8.5,
-      isLight ? [82, 130, 96] : [68, 112, 82],
-      isLight ? [124, 174, 138] : [102, 152, 116],
+      38 + (i % 3) * 6,
+      7.2,
+      isLight ? [88, 128, 106] : [74, 112, 92],
+      isLight ? [132, 170, 148] : [112, 150, 128],
       i,
-      0.22 + (i / leafCount) * 0.54
+      0.22 + (i / leafCount) * 0.52
     );
   }
 
@@ -582,7 +674,7 @@ export default function Bouquet3DCanvas({
       "(prefers-reduced-motion: reduce)"
     ).matches;
 
-    const geometry = buildTulipBouquetGeometry();
+    const geometry = buildChamomileLavenderGeometry();
     const lightDir = normalize([0.36, -0.68, 0.64]);
     const driftingPetals: DriftingPetal3D[] = [];
 
@@ -1029,7 +1121,7 @@ export default function Bouquet3DCanvas({
       <div
         ref={hitZoneRef}
         role="application"
-        aria-label="Buket bunga tulip 3D interaktif, geser untuk memutar, cubit untuk zoom, atau ketuk untuk hembusan kelopak"
+        aria-label="Buket bunga chamomile dan lavender 3D interaktif, geser untuk memutar, cubit untuk zoom, atau ketuk untuk hembusan kelopak"
         className="absolute translate-y-2 h-[240px] w-[215px] rounded-full touch-none select-none cursor-grab active:cursor-grabbing sm:h-[280px] sm:w-[255px]"
         style={{ pointerEvents: "none" }}
       />

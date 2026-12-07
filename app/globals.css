@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
 :root {
-  --background: #fdf7f2;
-  --foreground: #3b222c;
+  --background: #121826;
+  --foreground: #f4efe6;
 }
 
 @theme inline {
@@ -28,16 +28,16 @@ body {
   0%,
   100% {
     transform: translateY(0);
-    opacity: 0.5;
+    opacity: 0.45;
   }
   50% {
     transform: translateY(6px);
-    opacity: 0.95;
+    opacity: 0.92;
   }
 }
 
 .animate-scroll-nudge {
-  animation: gentleNudge 2.1s ease-in-out infinite;
+  animation: gentleNudge 2.3s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {

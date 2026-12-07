@@ -2,22 +2,24 @@
 
 /**
  * HTML5 Audio controller that preloads the user's MP3, begins playback at a
- * specific timestamp (default 2:38 / 158s) on the first user gesture with a
- * smooth fade-in, and reliably pauses/stops whenever the page is minimized,
- * backgrounded, or closed inside mobile browsers & Instagram WebView.
+ * specific timestamp (1:29 / 89s) with a smooth fade-in, gently fades out
+ * before the loop end (1:57 / 117s), and reliably pauses/stops whenever the
+ * page is minimized, backgrounded, or closed inside mobile browsers & Instagram WebView.
  */
 export class SurpriseAudioPlayer {
   private audio: HTMLAudioElement | null = null;
   private fadeTimer: number | null = null;
   private startAt: number;
   private loopEndAt: number;
+  private fadeOutSeconds = 2.6;
   private targetVolume = 0.72;
   private isMuted = false;
   private isPlaying = false;
+  private isFadingOut = false;
   private pausedByLifecycle = false;
   private cleanupLifecycle: (() => void) | null = null;
 
-  constructor(url: string, startSeconds = 48, loopEndSeconds = 212) {
+  constructor(url: string, startSeconds = 89, loopEndSeconds = 117) {
     this.startAt = startSeconds;
     this.loopEndAt = loopEndSeconds;
 
@@ -39,10 +41,25 @@ export class SurpriseAudioPlayer {
         this.pauseForBackground();
         return;
       }
-      if (this.loopEndAt > this.startAt && audio.currentTime >= this.loopEndAt) {
-        audio.currentTime = this.startAt;
-        if (!audio.paused) {
-          this.fadeTo(this.isMuted ? 0 : this.targetVolume, 1400, 0.08);
+      if (this.loopEndAt > this.startAt) {
+        if (audio.currentTime >= this.loopEndAt) {
+          this.isFadingOut = false;
+          audio.currentTime = this.startAt;
+          if (!audio.paused && !this.isMuted) {
+            this.fadeTo(this.targetVolume, 2200, 0);
+          }
+        } else if (
+          !this.isFadingOut &&
+          !this.isMuted &&
+          !audio.paused &&
+          audio.currentTime >= this.loopEndAt - this.fadeOutSeconds
+        ) {
+          this.isFadingOut = true;
+          const remainingMs = Math.max(
+            250,
+            (this.loopEndAt - audio.currentTime) * 1000
+          );
+          this.fadeTo(0, remainingMs);
         }
       }
     });
@@ -122,6 +139,7 @@ export class SurpriseAudioPlayer {
     if (!audio || !this.isPlaying) return;
 
     this.clearFade();
+    this.isFadingOut = false;
     if (!audio.paused) {
       this.pausedByLifecycle = true;
     }
@@ -134,6 +152,7 @@ export class SurpriseAudioPlayer {
     if (!audio) return;
 
     this.clearFade();
+    this.isFadingOut = false;
     if (this.isPlaying) {
       this.pausedByLifecycle = true;
     }
@@ -147,7 +166,15 @@ export class SurpriseAudioPlayer {
     if (!audio || !this.isPlaying || !this.pausedByLifecycle) return;
 
     this.pausedByLifecycle = false;
+    this.isFadingOut = false;
     audio.muted = this.isMuted;
+
+    if (
+      audio.currentTime < this.startAt ||
+      (this.loopEndAt > this.startAt && audio.currentTime >= this.loopEndAt - 1)
+    ) {
+      audio.currentTime = this.startAt;
+    }
 
     if (this.isMuted) {
       audio.volume = 0;
@@ -179,6 +206,7 @@ export class SurpriseAudioPlayer {
     if (this.isPlaying && !audio.paused) return true;
 
     this.pausedByLifecycle = false;
+    this.isFadingOut = false;
 
     const applySeek = () => {
       try {
@@ -261,6 +289,7 @@ export class SurpriseAudioPlayer {
 
   public setMuted(muted: boolean): void {
     this.isMuted = muted;
+    this.isFadingOut = false;
     const audio = this.audio;
     if (!audio) return;
 

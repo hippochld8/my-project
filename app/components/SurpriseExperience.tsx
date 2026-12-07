@@ -21,8 +21,10 @@ const getServerSearchSnapshot = () => "";
 
 export default function SurpriseExperience() {
   const [isMuted, setIsMuted] = useState(false);
-  const [needsTapForAudio, setNeedsTapForAudio] = useState(false);
   const [hasInteractedBouquet, setHasInteractedBouquet] = useState(false);
+  const [selectedCheckInId, setSelectedCheckInId] = useState<string | null>(
+    null
+  );
 
   const playerRef = useRef<SurpriseAudioPlayer | null>(null);
   const progressRef = useRef(0);
@@ -36,6 +38,7 @@ export default function SurpriseExperience() {
   const msgLine2Ref = useRef<HTMLParagraphElement | null>(null);
   const msgLine3Ref = useRef<HTMLParagraphElement | null>(null);
   const msgSignRef = useRef<HTMLParagraphElement | null>(null);
+  const checkInRef = useRef<HTMLDivElement | null>(null);
 
   const search = useSyncExternalStore(
     subscribeNoop,
@@ -53,7 +56,15 @@ export default function SurpriseExperience() {
     return SURPRISE_CONFIG.recipientName;
   }, [search]);
 
-  // Preload audio & start from 0:48 with fade-in immediately or on first mobile touch/scroll gesture
+  const selectedOption = useMemo(
+    () =>
+      SURPRISE_CONFIG.checkInOptions.find(
+        (opt) => opt.id === selectedCheckInId
+      ) ?? null,
+    [selectedCheckInId]
+  );
+
+  // Preload audio & start immediately from 1:29 with fade-in (and silent unlock on first gesture if browser blocks autoplay)
   useEffect(() => {
     const player = new SurpriseAudioPlayer(
       SURPRISE_CONFIG.audioUrl,
@@ -68,10 +79,7 @@ export default function SurpriseExperience() {
       void player.tryStartFromTimestamp().then((started) => {
         if (started) {
           unlocked = true;
-          setNeedsTapForAudio(false);
           removeGestureListeners();
-        } else {
-          setNeedsTapForAudio(true);
         }
       });
     };
@@ -86,11 +94,11 @@ export default function SurpriseExperience() {
       window.removeEventListener("keydown", unlockAudio);
     };
 
-    // Try immediate autoplay right on page open (works whenever browser permits)
+    // Attempt immediate autoplay right on page open
     unlockAudio();
-    const retryTimer = window.setTimeout(unlockAudio, 350);
+    const retryTimer = window.setTimeout(unlockAudio, 260);
 
-    // Fallback unlock on the very first touch, tap, click, or scroll on mobile browsers
+    // Silent fallback unlock on first interaction for mobile browsers with strict autoplay rules
     window.addEventListener("pointerdown", unlockAudio, { passive: true });
     window.addEventListener("pointerup", unlockAudio, { passive: true });
     window.addEventListener("touchstart", unlockAudio, { passive: true });
@@ -152,16 +160,30 @@ export default function SurpriseExperience() {
       slideLine(msgLine1Ref.current, p, 0.42, 0.78, -42);
       slideLine(msgLine2Ref.current, p, 0.52, 0.86, 42);
       slideLine(msgLine3Ref.current, p, 0.62, 0.94, -36);
-      slideLine(msgSignRef.current, p, 0.72, 0.98, 30);
+      slideLine(msgSignRef.current, p, 0.7, 0.96, 30);
+
+      if (checkInRef.current) {
+        const rawCheck = Math.max(0, Math.min(1, (p - 0.74) / 0.26));
+        const eCheck = easeOut(rawCheck);
+        const yCheck = (1 - eCheck) * 20;
+        checkInRef.current.style.opacity = eCheck.toFixed(3);
+        checkInRef.current.style.transform = `translate3d(0, ${yCheck.toFixed(1)}px, 0)`;
+      }
     };
 
     let ticking = false;
     const updateScroll = () => {
-      const maxScroll = Math.max(
-        window.innerHeight * 0.85,
+      // Base the 0..1 bouquet reveal on the first viewport transition so the bouquet
+      // finishes blooming cleanly before the user scrolls down to the Mini Check-in.
+      const totalScrollable = Math.max(
+        1,
         document.documentElement.scrollHeight - window.innerHeight
       );
-      const p = Math.max(0, Math.min(1, window.scrollY / maxScroll));
+      const bouquetScrollSpan = Math.min(
+        totalScrollable,
+        Math.max(window.innerHeight * 0.92, 540)
+      );
+      const p = Math.max(0, Math.min(1, window.scrollY / bouquetScrollSpan));
       progressRef.current = p;
       applyParallaxDom(p);
       ticking = false;
@@ -190,6 +212,7 @@ export default function SurpriseExperience() {
     };
 
     window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
     window.addEventListener("mousemove", onMouseMove, { passive: true });
     window.addEventListener("deviceorientation", onDeviceOrientation, {
       passive: true,
@@ -198,6 +221,7 @@ export default function SurpriseExperience() {
 
     return () => {
       window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
       window.removeEventListener("mousemove", onMouseMove);
       window.removeEventListener("deviceorientation", onDeviceOrientation);
     };
@@ -207,9 +231,7 @@ export default function SurpriseExperience() {
     setIsMuted((prev) => {
       const next = !prev;
       if (!next) {
-        void playerRef.current?.tryStartFromTimestamp().then((started) => {
-          if (started) setNeedsTapForAudio(false);
-        });
+        void playerRef.current?.tryStartFromTimestamp();
       }
       playerRef.current?.setMuted(next);
       return next;
@@ -227,22 +249,22 @@ export default function SurpriseExperience() {
   const displayName = recipientName.trim();
 
   return (
-    <main className="relative min-h-[100dvh] w-full bg-[#fdf7f2] text-[#3b222c]">
-      {/* Ambient Pink & Cream Sky, Drifting Petals, and Colorful Fireworks */}
+    <main className="relative min-h-[100dvh] w-full bg-[#121826] text-[#f4efe6]">
+      {/* Calm Midnight Navy-Slate Night Sky, Warm Fireflies & Slow Shooting Stars */}
       <FireworksCanvas
         active={true}
         progressRef={progressRef}
         parallaxRef={parallaxRef}
       />
 
-      {/* Top-right Quiet Cream-Glass Controls */}
+      {/* Top-right Quiet Dark-Glass Controls */}
       <div className="fixed top-[max(1rem,env(safe-area-inset-top))] right-[max(1rem,env(safe-area-inset-right))] z-20 flex items-center gap-2">
         {hasInteractedBouquet && (
           <button
             type="button"
             onClick={handleResetBouquet}
             aria-label="Kembalikan posisi buket"
-            className="flex h-11 w-11 items-center justify-center rounded-full border border-[#3b222c]/12 bg-white/70 text-[#5c3a47] backdrop-blur-md transition-colors duration-200 hover:bg-white/90 active:scale-95"
+            className="flex h-11 w-11 items-center justify-center rounded-full border border-white/12 bg-white/[0.08] text-[#d5dce8] backdrop-blur-md transition-colors duration-200 hover:bg-white/[0.15] active:scale-95"
           >
             <svg
               width="18"
@@ -266,7 +288,7 @@ export default function SurpriseExperience() {
           onClick={handleToggleMute}
           aria-label={isMuted ? "Nyalakan musik" : "Matikan musik"}
           aria-pressed={isMuted}
-          className="flex h-11 w-11 items-center justify-center rounded-full border border-[#3b222c]/12 bg-white/70 text-[#3b222c] backdrop-blur-md transition-colors duration-200 hover:bg-white/90 active:scale-95"
+          className="flex h-11 w-11 items-center justify-center rounded-full border border-white/12 bg-white/[0.08] text-[#f4efe6] backdrop-blur-md transition-colors duration-200 hover:bg-white/[0.15] active:scale-95"
         >
           {isMuted ? (
             <svg
@@ -306,18 +328,18 @@ export default function SurpriseExperience() {
 
       {/* Scrollable Parallax Content */}
       <div className="relative z-10">
-        {/* Section 1: Opening Pink & Cream Screen */}
+        {/* Section 1: Calm Evening Opening Screen */}
         <section className="flex min-h-[100svh] flex-col items-center justify-center px-6 text-center">
           <div ref={introElRef} className="max-w-sm will-change-transform">
-            <h1 className="font-serif text-[clamp(2.5rem,9vw,4.25rem)] leading-[1.06] tracking-[-0.02em] text-[#3b222c]">
+            <h1 className="font-serif text-[clamp(2.5rem,9vw,4.25rem)] leading-[1.06] tracking-[-0.02em] text-[#f4efe6]">
               {SURPRISE_CONFIG.introHeadline}
             </h1>
-            <p className="mt-4 text-base leading-relaxed text-[#73515e] sm:text-lg">
+            <p className="mt-4 text-base leading-relaxed text-[#b7bfd1] sm:text-lg">
               {SURPRISE_CONFIG.introSubtext}
             </p>
 
             <div
-              className="mt-12 flex flex-col items-center gap-4 text-[#8f6676]"
+              className="mt-12 flex flex-col items-center text-[#9ba5bc]"
               aria-hidden="true"
             >
               <svg
@@ -332,18 +354,12 @@ export default function SurpriseExperience() {
                 <path d="M12 5v14" />
                 <path d="m19 12-7 7-7-7" />
               </svg>
-
-              {needsTapForAudio && !isMuted && (
-                <span className="rounded-full border border-[#3b222c]/12 bg-white/65 px-4 py-1.5 text-xs font-medium text-[#6b4a57] backdrop-blur-sm">
-                  Ketuk layar buat nyalain musik
-                </span>
-              )}
             </div>
           </div>
         </section>
 
-        {/* Section 2: 3D Tulip Bouquet + Alternating Left-Right Message */}
-        <section className="flex min-h-[100svh] flex-col items-center justify-center px-4 pt-6 pb-[max(3rem,env(safe-area-inset-bottom))] text-center sm:px-6">
+        {/* Section 2: 3D Chamomile & Lavender Bouquet + Message + Mini Check-in */}
+        <section className="flex min-h-[100svh] flex-col items-center justify-center px-4 pt-6 pb-[max(4rem,env(safe-area-inset-bottom))] text-center sm:px-6">
           <div
             ref={bouquetWrapRef}
             className="flex w-full max-w-[440px] flex-col items-center will-change-transform"
@@ -357,7 +373,7 @@ export default function SurpriseExperience() {
             />
 
             <p
-              className="mt-1 text-sm text-[#7d5a68]"
+              className="mt-1 text-sm text-[#98a3ba]"
               style={{
                 opacity: hasInteractedBouquet ? 0 : 0.85,
                 transitionProperty: "opacity",
@@ -371,21 +387,21 @@ export default function SurpriseExperience() {
           <div className="mt-5 max-w-sm overflow-x-clip px-2 sm:mt-6 sm:max-w-md">
             <h2
               ref={msgLine1Ref}
-              className="font-serif text-[clamp(2rem,7.2vw,3.25rem)] leading-[1.12] tracking-[-0.02em] text-[#3b222c] will-change-transform"
+              className="font-serif text-[clamp(2rem,7.2vw,3.25rem)] leading-[1.12] tracking-[-0.02em] text-[#f4efe6] will-change-transform"
               style={{ opacity: 0 }}
             >
               {SURPRISE_CONFIG.bouquetHeadline}
             </h2>
             <p
               ref={msgLine2Ref}
-              className="mt-4 text-base leading-relaxed text-[#6b4a57] will-change-transform sm:text-lg"
+              className="mt-4 text-base leading-relaxed text-[#b7bfd1] will-change-transform sm:text-lg"
               style={{ opacity: 0 }}
             >
               {SURPRISE_CONFIG.bouquetSubtext}
             </p>
             <p
               ref={msgLine3Ref}
-              className="mt-3 font-serif text-xl italic leading-relaxed text-[#b34a6c] will-change-transform sm:text-2xl"
+              className="mt-3 font-serif text-xl italic leading-relaxed text-[#f5d599] will-change-transform sm:text-2xl"
               style={{ opacity: 0 }}
             >
               {SURPRISE_CONFIG.bouquetClosing}
@@ -394,12 +410,62 @@ export default function SurpriseExperience() {
             {displayName && (
               <p
                 ref={msgSignRef}
-                className="mt-5 font-serif text-xl italic text-[#9e3f5f] will-change-transform sm:text-2xl"
+                className="mt-5 font-serif text-xl italic text-[#d8c4f0] will-change-transform sm:text-2xl"
                 style={{ opacity: 0 }}
               >
                 Buat Kak {displayName}
               </p>
             )}
+          </div>
+
+          {/* Mini Check-in */}
+          <div
+            ref={checkInRef}
+            className="mt-10 w-full max-w-sm rounded-2xl border border-white/10 bg-white/[0.04] px-5 py-6 text-left backdrop-blur-md will-change-transform sm:mt-12 sm:max-w-md sm:px-6"
+            style={{ opacity: 0 }}
+          >
+            <p className="text-center font-serif text-2xl tracking-[-0.01em] text-[#f4efe6]">
+              {SURPRISE_CONFIG.checkInPrompt}
+            </p>
+
+            <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+              {SURPRISE_CONFIG.checkInOptions.map((option) => {
+                const isSelected = selectedCheckInId === option.id;
+                return (
+                  <button
+                    key={option.id}
+                    type="button"
+                    onClick={() => setSelectedCheckInId(option.id)}
+                    aria-pressed={isSelected}
+                    className={`min-h-[44px] rounded-xl border px-3.5 py-2.5 text-left text-sm leading-snug transition-colors duration-200 active:scale-[0.98] ${
+                      isSelected
+                        ? "border-[#f5d599]/55 bg-[#f5d599]/14 text-[#f4efe6]"
+                        : "border-white/10 bg-white/[0.03] text-[#ccd3e3] hover:border-white/22 hover:bg-white/[0.08]"
+                    }`}
+                  >
+                    {option.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div
+              aria-live="polite"
+              className="mt-4 min-h-[2.75rem] border-t border-white/8 pt-3.5 text-center"
+            >
+              {selectedOption ? (
+                <p
+                  key={selectedOption.id}
+                  className="text-sm leading-relaxed text-[#f5d599]"
+                >
+                  {selectedOption.reply}
+                </p>
+              ) : (
+                <p className="text-xs leading-relaxed text-[#8d98b0]">
+                  Pilih salah satu aja buat tutup hari ini
+                </p>
+              )}
+            </div>
           </div>
         </section>
       </div>
