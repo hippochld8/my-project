@@ -40,74 +40,74 @@ export const SURPRISE_CONFIG: SurpriseConfig = {
     morning: {
       id: "morning",
       themeColor: "#dcecf8",
-      introHeadline: "Pagi, Kak! Udah siap mulai hari ini?",
-      introSubtext: "Pelan-pelan aja dulu, scroll ke bawah ya",
-      bouquetHeadline: "Semoga hari ini berjalan lebih ringan.",
+      introHeadline: "Pagi, Kak! Udah bangun?",
+      introSubtext: "Scroll pelan-pelan ke bawah dulu ya",
+      bouquetHeadline: "Semoga hari ini santai dan lancar.",
       bouquetSubtext:
-        "Jangan lupa sarapan dan minum air putih dulu sebelum mulai aktivitas ya, Kak.",
-      bouquetClosing: "Have a gentle morning!",
+        "Jangan lupa sarapan sama minum air putih dulu ya, Kak.",
+      bouquetClosing: "Have a nice day!",
       checkInPrompt: "Pagi ini lagi butuh apa, Kak?",
       checkInOptions: [
         {
           id: "coffee",
           label: "Es kopi / teh hangat dulu",
           reply:
-            "Biar melek pelan-pelan. Pelan-pelan aja mulainya, nggak usah buru-buru ya, Kak.",
+            "Wajib sih biar melek pelan-pelan. Semangat mulai harinya ya, Kak.",
         },
         {
           id: "mood",
           label: "Mood booster dikit",
           reply:
-            "Semoga ada satu hal kecil hari ini yang bikin Kak senyum tanpa sadar ya.",
+            "Semoga ada hal seru hari ini yang bikin mood naik ya.",
         },
         {
           id: "calm",
           label: "Hari yang nggak terlalu hectic",
           reply:
-            "Aamiin paling kenceng. Semoga semua urusan hari ini lancar tanpa drama.",
+            "Aamiin paling kenceng. Semoga urusan hari ini lancar semua.",
         },
         {
           id: "sleepy",
-          label: "Sebenarnya masih pengen tidur",
+          label: "Sebenarnya masih ngantuk",
           reply:
-            "Valid banget sih. Pelan-pelan aja kumpulin nyawanya, semangat mulai harinya ya, Kak!",
+            "Valid banget sih haha. Pelan-pelan aja mulainya ya, Kak.",
         },
       ],
     },
     afternoon: {
       id: "afternoon",
-      themeColor: "#2b2338",
-      introHeadline: "Gimana hari ini sejauh ini, Kak?",
-      introSubtext: "Istirahat sebentar yuk, scroll pelan-pelan ya",
-      bouquetHeadline: "Udah setengah jalan lebih, keren banget.",
+      themeColor: "#241e33",
+      introHeadline: "Gimana hari ini, Kak?",
+      introSubtext: "Break bentar yuk, scroll ke bawah ya",
+      bouquetHeadline: "Bentaran lagi hari ini kelar kok.",
       bouquetSubtext:
-        "Kalau mulai capek, nggak apa-apa banget kok buat pause sebentar dan tarik napas.",
-      bouquetClosing: "Take it easy this afternoon!",
+        "Kalau udah mulai capek, istirahat bentar aja dulu ya, Kak.",
+      bouquetClosing: "Semangat dikit lagi!",
       checkInPrompt: "Sore ini lagi pengen apa, Kak?",
       checkInOptions: [
         {
           id: "treat",
           label: "Jajan manis / es kopi sore",
           reply:
-            "Wajib banget sih buat nge-charge mood di jam-jam rawan ngantuk kayak gini.",
+            "Cocok banget sih buat ngusir ngantuk jam segini.",
         },
         {
           id: "break",
           label: "Rebahan 15 menit aja",
           reply:
-            "Ambil break bentar nggak bikin dunia runtuh kok. Istirahat dulu ya, Kak.",
+            "Gas, istirahat bentar biar nggak makin capek ya, Kak.",
         },
         {
           id: "finish",
           label: "Cepat-cepat beres hari ini",
           reply:
-            "Tinggal dikit lagi kok, habis ini waktunya lepas dari semua urusan hari ini.",
+            "Dikit lagi kok, habis ini udah bebas dari kerjaan hari ini.",
         },
         {
           id: "vent",
           label: "Cerita dikit soal hari ini",
           reply:
-            "Kapan pun lagi pengen cerita — mau panjang atau cuma keluh kesah singkat — aku selalu siap dengerin kok.",
+            "Kalau lagi pengen cerita, chat aja ya. Bebas mau singkat atau panjang.",
         },
       ],
     },
@@ -115,10 +115,10 @@ export const SURPRISE_CONFIG: SurpriseConfig = {
       id: "night",
       themeColor: "#121826",
       introHeadline: "Capek ya hari ini, Kak?",
-      introSubtext: "Tarik napas bentar, terus scroll pelan-pelan ya",
-      bouquetHeadline: "Hari yang hectic akhirnya selesai juga.",
+      introSubtext: "Scroll pelan-pelan ke bawah ya",
+      bouquetHeadline: "Akhirnya hari ini kelar juga.",
       bouquetSubtext:
-        "Makasih udah bertahan sampai malam ini. Sekarang waktunya istirahat ya, Kak.",
+        "Udah cukup buat hari ini, sekarang santai dulu dan istirahat ya, Kak.",
       bouquetClosing: "Have a good rest tonight!",
       checkInPrompt: "Lagi butuh apa nih, Kak?",
       checkInOptions: [
@@ -126,25 +126,25 @@ export const SURPRISE_CONFIG: SurpriseConfig = {
           id: "sleep",
           label: "Tidur 8 jam tanpa alarm",
           reply:
-            "Setuju banget. HP-nya di-silent dulu ya, dunia bisa nunggu sampai besok pagi.",
+            "Setuju banget. HP-nya di-silent dulu aja, lanjut besok pagi.",
         },
         {
           id: "treat",
           label: "Jajan manis / es kopi",
           reply:
-            "Deserve banget sih setelah hari yang padat. Besok jangan lupa jajan yang bikin mood naik ya.",
+            "Deserve banget sih abis hari yang padet. Besok jajan yang enak ya.",
         },
         {
           id: "recharge",
           label: "Diem dulu, recharge energi",
           reply:
-            "Nggak apa-apa banget kok buat pause sebentar. Take all the quiet time you need malam ini.",
+            "Santai aja, nggak usah ngapa-ngapain dulu malam ini.",
         },
         {
           id: "vent",
           label: "Cerita dikit soal hari ini",
           reply:
-            "Kapan pun lagi pengen cerita — mau panjang atau cuma keluh kesah singkat — aku selalu siap dengerin kok.",
+            "Kalau lagi pengen cerita, chat aja ya. Bebas mau singkat atau panjang.",
         },
       ],
     },

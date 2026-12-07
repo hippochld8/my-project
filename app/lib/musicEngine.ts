@@ -1,14 +1,16 @@
 "use client";
 
 /**
- * HTML5 Audio controller that preloads the user's MP3, begins playback at a
- * specific timestamp (1:29 / 89s) with a smooth fade-in, gently fades out
- * before the loop end (1:57 / 117s), and reliably pauses/stops whenever the
- * page is minimized, backgrounded, or closed inside mobile browsers & Instagram WebView.
+ * HTML5 Audio controller that preloads the user's MP3, attempts immediate
+ * autoplay from 1:29 (89s) with a smooth fade-in (retrying on loadedmetadata
+ * and canplay without race conditions), gently fades out before 1:57 (117s),
+ * and reliably pauses/stops whenever the page is minimized, backgrounded, or
+ * closed inside mobile browsers & Instagram WebView.
  */
 export class SurpriseAudioPlayer {
   private audio: HTMLAudioElement | null = null;
   private fadeTimer: number | null = null;
+  private startingPromise: Promise<boolean> | null = null;
   private startAt: number;
   private loopEndAt: number;
   private fadeOutSeconds = 2.6;
@@ -27,12 +29,24 @@ export class SurpriseAudioPlayer {
 
     const audio = new Audio(url);
     audio.preload = "auto";
+    audio.autoplay = true;
+    audio.setAttribute("playsinline", "");
+    audio.setAttribute("webkit-playsinline", "");
     audio.volume = 0;
 
     audio.addEventListener("loadedmetadata", () => {
       if (!this.isPlaying && Number.isFinite(audio.duration)) {
         const clamped = Math.min(this.startAt, Math.max(0, audio.duration - 5));
         audio.currentTime = clamped;
+      }
+      if (!this.isPlaying && !document.hidden) {
+        void this.tryStartFromTimestamp();
+      }
+    });
+
+    audio.addEventListener("canplay", () => {
+      if (!this.isPlaying && !document.hidden) {
+        void this.tryStartFromTimestamp();
       }
     });
 
@@ -197,13 +211,14 @@ export class SurpriseAudioPlayer {
   }
 
   /**
-   * Attempts to start playback from startAt with a smooth fade-in.
-   * Returns true if playback started (or is already playing), false if blocked by browser autoplay.
+   * Synchronously invokes audio.play() (preserving browser user-gesture
+   * activation) and seeks to startAt with a smooth fade-in.
    */
-  public async tryStartFromTimestamp(): Promise<boolean> {
+  public tryStartFromTimestamp(): Promise<boolean> {
     const audio = this.audio;
-    if (!audio || document.hidden) return false;
-    if (this.isPlaying && !audio.paused) return true;
+    if (!audio || document.hidden) return Promise.resolve(false);
+    if (this.isPlaying && !audio.paused) return Promise.resolve(true);
+    if (this.startingPromise) return this.startingPromise;
 
     this.pausedByLifecycle = false;
     this.isFadingOut = false;
@@ -224,35 +239,38 @@ export class SurpriseAudioPlayer {
     if (audio.readyState >= 1) {
       applySeek();
     } else {
-      audio.addEventListener(
-        "loadedmetadata",
-        () => {
-          applySeek();
-        },
-        { once: true }
-      );
+      audio.addEventListener("loadedmetadata", applySeek, { once: true });
     }
 
     audio.muted = this.isMuted;
     audio.volume = 0;
 
-    try {
-      await audio.play();
-      if (document.hidden) {
+    // Call play() synchronously before any await so browser gesture tokens remain valid
+    const playPromise = audio.play();
+    const attempt = Promise.resolve(playPromise)
+      .then(() => {
+        if (document.hidden) {
+          this.isPlaying = true;
+          this.pauseForBackground();
+          return false;
+        }
         this.isPlaying = true;
-        this.pauseForBackground();
+        if (Math.abs(audio.currentTime - this.startAt) > 2) {
+          applySeek();
+        }
+        this.fadeTo(this.isMuted ? 0 : this.targetVolume, 2200, 0);
+        return true;
+      })
+      .catch(() => {
+        this.isPlaying = false;
         return false;
-      }
-      this.isPlaying = true;
-      if (Math.abs(audio.currentTime - this.startAt) > 2) {
-        applySeek();
-      }
-      this.fadeTo(this.isMuted ? 0 : this.targetVolume, 2400, 0);
-      return true;
-    } catch {
-      this.isPlaying = false;
-      return false;
-    }
+      })
+      .finally(() => {
+        this.startingPromise = null;
+      });
+
+    this.startingPromise = attempt;
+    return attempt;
   }
 
   public startFromTimestamp(): void {
@@ -306,6 +324,7 @@ export class SurpriseAudioPlayer {
 
   public dispose(): void {
     this.clearFade();
+    this.startingPromise = null;
     this.cleanupLifecycle?.();
     this.cleanupLifecycle = null;
     if (this.audio) {

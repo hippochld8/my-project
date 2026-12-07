@@ -189,25 +189,25 @@ export default function SurpriseExperience() {
       window.removeEventListener("touchstart", unlockAudio);
       window.removeEventListener("touchend", unlockAudio);
       window.removeEventListener("click", unlockAudio);
+      window.removeEventListener("wheel", unlockAudio);
       window.removeEventListener("scroll", unlockAudio);
       window.removeEventListener("keydown", unlockAudio);
     };
 
     // Attempt immediate autoplay right on page open
     unlockAudio();
-    const retryTimer = window.setTimeout(unlockAudio, 260);
 
-    // Silent fallback unlock on first interaction for mobile browsers with strict autoplay rules
+    // Silent fallback unlock on first touch, scroll, wheel, or key press
     window.addEventListener("pointerdown", unlockAudio, { passive: true });
     window.addEventListener("pointerup", unlockAudio, { passive: true });
     window.addEventListener("touchstart", unlockAudio, { passive: true });
     window.addEventListener("touchend", unlockAudio, { passive: true });
     window.addEventListener("click", unlockAudio, { passive: true });
+    window.addEventListener("wheel", unlockAudio, { passive: true });
     window.addEventListener("scroll", unlockAudio, { passive: true });
     window.addEventListener("keydown", unlockAudio, { passive: true });
 
     return () => {
-      window.clearTimeout(retryTimer);
       removeGestureListeners();
       player.dispose();
       playerRef.current = null;
