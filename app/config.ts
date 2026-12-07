@@ -36,25 +36,25 @@ const SHARED_CHECK_IN_OPTIONS: CheckInOption[] = [
     id: "story",
     label: "Pengen cerita tentang hari ini",
     reply:
-      "Boleh banget, langsung chat aja ya, Kak. Mau cerita panjang atau singkat juga aman kok.",
+      "Gas, langsung tumpahin aja di chat. Mau sambat soal kerjaan, orang random, atau hal ga penting juga siap dengerin kok.",
   },
   {
     id: "kdrama",
     label: "Butuh rekomendasi drakor",
     reply:
-      "Siap, chat aja lagi pengen genre apa, Kak. Yang ringan buat santai atau yang bikin mikir ada semua.",
+      "Wah kebetulan, stok rekomendasi masih banyak. Tinggal bilang aja mau yang bikin ketawa, baper, atau yang bikin emosi.",
   },
   {
     id: "music",
     label: "Butuh rekomendasi lagu",
     reply:
-      "Gas, nanti aku kirim beberapa lagu yang enak buat nemenin santai. Lagi pengen vibes yang gimana, Kak?",
+      "Boleh, langsung chat aja lagi pengen vibes yang gimana. Yang galau ada, yang adem buat pengantar tidur juga ada.",
   },
   {
     id: "nothing",
     label: "Ga butuh apa apa sih",
     reply:
-      "Oke deh, santai aja kalau gitu. Yang penting jangan lupa istirahat ya, Kak.",
+      "Yaudah deh kalau gitu, lumayan kan dapet bunga gratis hari ini. Jangan lupa istirahat ya, Kak.",
   },
 ];
 
