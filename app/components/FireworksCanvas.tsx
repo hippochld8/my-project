@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import type { TimeOfDay } from "../config";
 
 interface Star {
   x: number;
@@ -32,13 +33,26 @@ interface ShootingStar {
   vx: number;
   vy: number;
   length: number;
-  alpha: number;
   life: number;
   maxLife: number;
 }
 
+interface MorningPetal {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  size: number;
+  rot: number;
+  vRot: number;
+  phase: number;
+  alpha: number;
+  warm: boolean;
+}
+
 interface FireworksCanvasProps {
   active: boolean;
+  timeOfDay: TimeOfDay;
   /** 0..1 scroll reveal progress */
   progressRef: React.MutableRefObject<number>;
   /** Normalized -1..1 tilt/pointer parallax offset */
@@ -53,6 +67,7 @@ const FIREFLY_COLORS: Record<Firefly["hue"], [number, number, number]> = {
 
 export default function FireworksCanvas({
   active,
+  timeOfDay,
   progressRef,
   parallaxRef,
 }: FireworksCanvasProps) {
@@ -88,12 +103,25 @@ export default function FireworksCanvas({
     resize();
     window.addEventListener("resize", resize);
 
-    const starCount = width < 640 ? 44 : 68;
+    const starCount =
+      timeOfDay === "night"
+        ? width < 640
+          ? 44
+          : 68
+        : timeOfDay === "afternoon"
+          ? width < 640
+            ? 18
+            : 28
+          : 0;
+
     const stars: Star[] = Array.from({ length: starCount }, () => ({
       x: Math.random() * width,
-      y: Math.random() * height,
+      y: Math.random() * (timeOfDay === "afternoon" ? height * 0.55 : height),
       size: 0.7 + Math.random() * 1.4,
-      baseAlpha: 0.16 + Math.random() * 0.42,
+      baseAlpha:
+        timeOfDay === "afternoon"
+          ? 0.12 + Math.random() * 0.24
+          : 0.16 + Math.random() * 0.42,
       twinkleSpeed: 0.45 + Math.random() * 1.15,
       phase: Math.random() * Math.PI * 2,
       depth: 0.3 + Math.random() * 0.7,
@@ -101,7 +129,15 @@ export default function FireworksCanvas({
     }));
 
     const hues: Firefly["hue"][] = ["cream", "amber", "gold"];
-    const fireflyCount = width < 640 ? 20 : 32;
+    const fireflyCount =
+      timeOfDay === "morning"
+        ? width < 640
+          ? 14
+          : 22
+        : width < 640
+          ? 20
+          : 32;
+
     const fireflies: Firefly[] = Array.from({ length: fireflyCount }, (_, i) => ({
       x: Math.random() * width,
       y: Math.random() * height,
@@ -114,6 +150,22 @@ export default function FireworksCanvas({
       depth: 0.45 + Math.random() * 0.85,
       hue: hues[i % hues.length],
     }));
+
+    const morningPetals: MorningPetal[] =
+      timeOfDay === "morning"
+        ? Array.from({ length: width < 640 ? 12 : 18 }, () => ({
+            x: Math.random() * width,
+            y: Math.random() * height,
+            vx: 0.18 + Math.random() * 0.32,
+            vy: 0.24 + Math.random() * 0.38,
+            size: 3.5 + Math.random() * 3.5,
+            rot: Math.random() * Math.PI * 2,
+            vRot: (Math.random() - 0.5) * 0.02,
+            phase: Math.random() * Math.PI * 2,
+            alpha: 0.28 + Math.random() * 0.32,
+            warm: Math.random() > 0.4,
+          }))
+        : [];
 
     const shootingStars: ShootingStar[] = [];
     let nextShootAt = performance.now() + 2600;
@@ -135,7 +187,6 @@ export default function FireworksCanvas({
         vx: Math.cos(angle) * speed,
         vy: Math.sin(angle) * speed,
         length: 62 + Math.random() * 48,
-        alpha: 0,
         life: 0,
         maxLife: 54 + Math.random() * 26,
       });
@@ -149,31 +200,79 @@ export default function FireworksCanvas({
       const px = parallaxRef.current.x;
       const py = parallaxRef.current.y;
 
-      // Calm Midnight Navy-Slate night sky
       ctx.globalCompositeOperation = "source-over";
       const bgGrad = ctx.createLinearGradient(0, 0, 0, height);
-      bgGrad.addColorStop(0, "#0f1523");
-      bgGrad.addColorStop(0.52, "#161d2e");
-      bgGrad.addColorStop(1, "#1e2436");
+
+      if (timeOfDay === "morning") {
+        // Soft sunlit morning blue-cream sky
+        bgGrad.addColorStop(0, "#cfe4f6");
+        bgGrad.addColorStop(0.54, "#e7f1fa");
+        bgGrad.addColorStop(1, "#fbf4e8");
+      } else if (timeOfDay === "afternoon") {
+        // Cozy golden-hour dusk twilight sky
+        bgGrad.addColorStop(0, "#241e33");
+        bgGrad.addColorStop(0.5, "#4a374e");
+        bgGrad.addColorStop(1, "#845861");
+      } else {
+        // Calm Midnight Navy-Slate night sky
+        bgGrad.addColorStop(0, "#0f1523");
+        bgGrad.addColorStop(0.52, "#161d2e");
+        bgGrad.addColorStop(1, "#1e2436");
+      }
+
       ctx.fillStyle = bgGrad;
       ctx.fillRect(0, 0, width, height);
 
-      // Subtle warm moonlight aura behind the lower-center viewport
-      const moonGrad = ctx.createRadialGradient(
-        width * 0.5 - px * 14,
-        height * (0.34 + progress * 0.16) - py * 10,
-        12,
-        width * 0.5 - px * 14,
-        height * (0.34 + progress * 0.16) - py * 10,
-        Math.max(width, height) * 0.58
-      );
-      moonGrad.addColorStop(0, "rgba(245, 213, 153, 0.065)");
-      moonGrad.addColorStop(0.5, "rgba(167, 154, 214, 0.03)");
-      moonGrad.addColorStop(1, "rgba(18, 24, 38, 0)");
-      ctx.fillStyle = moonGrad;
-      ctx.fillRect(0, 0, width, height);
+      // Soft ambient sun / sunset / moonlight aura
+      if (timeOfDay === "morning") {
+        const sunX = width * 0.76 - px * 16;
+        const sunY = height * (0.16 - progress * 0.04) - py * 12;
+        const sunGrad = ctx.createRadialGradient(
+          sunX,
+          sunY,
+          8,
+          sunX,
+          sunY,
+          Math.max(width, height) * 0.56
+        );
+        sunGrad.addColorStop(0, "rgba(255, 246, 214, 0.72)");
+        sunGrad.addColorStop(0.38, "rgba(253, 232, 184, 0.24)");
+        sunGrad.addColorStop(1, "rgba(251, 244, 232, 0)");
+        ctx.fillStyle = sunGrad;
+        ctx.fillRect(0, 0, width, height);
+      } else if (timeOfDay === "afternoon") {
+        const duskX = width * 0.5 - px * 16;
+        const duskY = height * (0.78 - progress * 0.08) - py * 10;
+        const duskGrad = ctx.createRadialGradient(
+          duskX,
+          duskY,
+          12,
+          duskX,
+          duskY,
+          Math.max(width, height) * 0.68
+        );
+        duskGrad.addColorStop(0, "rgba(248, 186, 134, 0.28)");
+        duskGrad.addColorStop(0.45, "rgba(218, 136, 122, 0.12)");
+        duskGrad.addColorStop(1, "rgba(36, 30, 51, 0)");
+        ctx.fillStyle = duskGrad;
+        ctx.fillRect(0, 0, width, height);
+      } else {
+        const moonGrad = ctx.createRadialGradient(
+          width * 0.5 - px * 14,
+          height * (0.34 + progress * 0.16) - py * 10,
+          12,
+          width * 0.5 - px * 14,
+          height * (0.34 + progress * 0.16) - py * 10,
+          Math.max(width, height) * 0.58
+        );
+        moonGrad.addColorStop(0, "rgba(245, 213, 153, 0.065)");
+        moonGrad.addColorStop(0.5, "rgba(167, 154, 214, 0.03)");
+        moonGrad.addColorStop(1, "rgba(18, 24, 38, 0)");
+        ctx.fillStyle = moonGrad;
+        ctx.fillRect(0, 0, width, height);
+      }
 
-      // Quiet distant stars
+      // Quiet stars (night + faint upper-sky stars at dusk)
       for (let i = 0; i < stars.length; i++) {
         const s = stars[i];
         const twinkle = reducedMotion
@@ -192,8 +291,34 @@ export default function FireworksCanvas({
         ctx.fill();
       }
 
-      // Occasional slow shooting stars
-      if (!reducedMotion && now >= nextShootAt) {
+      // Morning drifting breeze petals
+      if (timeOfDay === "morning") {
+        for (let i = 0; i < morningPetals.length; i++) {
+          const p = morningPetals[i];
+          if (!reducedMotion) {
+            p.x += p.vx + Math.sin(elapsedSec * 1.0 + p.phase) * 0.25;
+            p.y += p.vy;
+            p.rot += p.vRot;
+            if (p.y > height + 16 || p.x > width + 20) {
+              p.y = -14;
+              p.x = Math.random() * width;
+            }
+          }
+          ctx.save();
+          ctx.translate(p.x - px * 10, p.y - py * 8);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.warm
+            ? `rgba(255, 250, 238, ${p.alpha.toFixed(3)})`
+            : `rgba(214, 200, 238, ${(p.alpha * 0.85).toFixed(3)})`;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, p.size, p.size * 0.52, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      // Occasional slow shooting stars (night only)
+      if (timeOfDay === "night" && !reducedMotion && now >= nextShootAt) {
         spawnShootingStar();
         nextShootAt = now + 3800 + Math.random() * 4400;
       }
@@ -210,7 +335,6 @@ export default function FireworksCanvas({
           continue;
         }
 
-        // Smooth fade-in then long gentle fade-out
         const env = t < 0.2 ? t / 0.2 : Math.pow(1 - (t - 0.2) / 0.8, 1.5);
         const alpha = env * 0.72;
         const speed = Math.hypot(st.vx, st.vy) || 1;
@@ -219,7 +343,10 @@ export default function FireworksCanvas({
 
         const grad = ctx.createLinearGradient(st.x, st.y, tailX, tailY);
         grad.addColorStop(0, `rgba(255, 245, 224, ${alpha.toFixed(3)})`);
-        grad.addColorStop(0.35, `rgba(245, 213, 153, ${(alpha * 0.45).toFixed(3)})`);
+        grad.addColorStop(
+          0.35,
+          `rgba(245, 213, 153, ${(alpha * 0.45).toFixed(3)})`
+        );
         grad.addColorStop(1, "rgba(245, 213, 153, 0)");
 
         ctx.strokeStyle = grad;
@@ -236,7 +363,7 @@ export default function FireworksCanvas({
         ctx.fill();
       }
 
-      // Warm drifting fireflies (kunang-kunang hangat)
+      // Warm drifting fireflies (night & dusk) / sunlit pollen motes (morning)
       for (let i = 0; i < fireflies.length; i++) {
         const f = fireflies[i];
         if (!reducedMotion) {
@@ -253,16 +380,24 @@ export default function FireworksCanvas({
 
         const pulse = reducedMotion
           ? 0.65
-          : 0.22 + 0.78 * (0.5 + 0.5 * Math.sin(elapsedSec * f.pulseSpeed + f.phase));
+          : 0.22 +
+            0.78 * (0.5 + 0.5 * Math.sin(elapsedSec * f.pulseSpeed + f.phase));
 
         const fx = f.x - px * 16 * f.depth;
         const fy = f.y - py * 12 * f.depth - progress * 24 * f.depth;
         const [r, g, b] = FIREFLY_COLORS[f.hue];
+        const intensity = timeOfDay === "morning" ? 0.55 : 1;
         const glowRadius = f.radius * (5.2 + pulse * 2.4);
 
         const glow = ctx.createRadialGradient(fx, fy, 0, fx, fy, glowRadius);
-        glow.addColorStop(0, `rgba(${r}, ${g}, ${b}, ${(0.42 * pulse).toFixed(3)})`);
-        glow.addColorStop(0.45, `rgba(${r}, ${g}, ${b}, ${(0.14 * pulse).toFixed(3)})`);
+        glow.addColorStop(
+          0,
+          `rgba(${r}, ${g}, ${b}, ${(0.42 * pulse * intensity).toFixed(3)})`
+        );
+        glow.addColorStop(
+          0.45,
+          `rgba(${r}, ${g}, ${b}, ${(0.14 * pulse * intensity).toFixed(3)})`
+        );
         glow.addColorStop(1, `rgba(${r}, ${g}, ${b}, 0)`);
 
         ctx.fillStyle = glow;
@@ -270,7 +405,10 @@ export default function FireworksCanvas({
         ctx.arc(fx, fy, glowRadius, 0, Math.PI * 2);
         ctx.fill();
 
-        ctx.fillStyle = `rgba(255, 250, 234, ${(0.82 * pulse).toFixed(3)})`;
+        ctx.fillStyle =
+          timeOfDay === "morning"
+            ? `rgba(255, 250, 232, ${(0.68 * pulse).toFixed(3)})`
+            : `rgba(255, 250, 234, ${(0.82 * pulse).toFixed(3)})`;
         ctx.beginPath();
         ctx.arc(fx, fy, f.radius * 0.78, 0, Math.PI * 2);
         ctx.fill();
@@ -285,7 +423,7 @@ export default function FireworksCanvas({
       window.cancelAnimationFrame(rafId);
       window.removeEventListener("resize", resize);
     };
-  }, [active, progressRef, parallaxRef]);
+  }, [active, timeOfDay, progressRef, parallaxRef]);
 
   return (
     <canvas

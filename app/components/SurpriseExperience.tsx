@@ -8,7 +8,11 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
-import { SURPRISE_CONFIG } from "../config";
+import {
+  resolveTimeOfDay,
+  SURPRISE_CONFIG,
+  type TimeOfDay,
+} from "../config";
 import { SurpriseAudioPlayer } from "../lib/musicEngine";
 import Bouquet3DCanvas, {
   type Bouquet3DController,
@@ -18,6 +22,85 @@ import FireworksCanvas from "./FireworksCanvas";
 const subscribeNoop = () => () => {};
 const getSearchSnapshot = () => window.location.search;
 const getServerSearchSnapshot = () => "";
+const getTimeOfDaySnapshot = (): TimeOfDay =>
+  resolveTimeOfDay(window.location.search, new Date().getHours());
+const getServerTimeOfDaySnapshot = (): TimeOfDay => "night";
+
+interface ThemeStyleTokens {
+  mainBg: string;
+  heading: string;
+  subtext: string;
+  mutedText: string;
+  closingText: string;
+  signText: string;
+  controlBtn: string;
+  resetBtn: string;
+  cardBg: string;
+  optionIdle: string;
+  optionSelected: string;
+  divider: string;
+  replyText: string;
+}
+
+const THEME_STYLES: Record<TimeOfDay, ThemeStyleTokens> = {
+  morning: {
+    mainBg: "bg-[#dcecf8] text-[#1d2c42]",
+    heading: "text-[#1d2c42]",
+    subtext: "text-[#475d78]",
+    mutedText: "text-[#5b718c]",
+    closingText: "text-[#9c6222]",
+    signText: "text-[#6e5694]",
+    controlBtn:
+      "border-[#1d2c42]/12 bg-white/65 text-[#1d2c42] hover:bg-white/85",
+    resetBtn:
+      "border-[#1d2c42]/12 bg-white/65 text-[#475d78] hover:bg-white/85",
+    cardBg: "border-[#1d2c42]/10 bg-white/60",
+    optionIdle:
+      "border-[#1d2c42]/10 bg-white/55 text-[#2d415c] hover:border-[#1d2c42]/22 hover:bg-white/85",
+    optionSelected:
+      "border-[#b8732a]/50 bg-[#f6e4c6]/70 text-[#1d2c42]",
+    divider: "border-[#1d2c42]/10",
+    replyText: "text-[#8a551c]",
+  },
+  afternoon: {
+    mainBg: "bg-[#241e33] text-[#fbf3ea]",
+    heading: "text-[#fbf3ea]",
+    subtext: "text-[#e3d2d5]",
+    mutedText: "text-[#cbb6bc]",
+    closingText: "text-[#fbd09d]",
+    signText: "text-[#e6cbf8]",
+    controlBtn:
+      "border-white/15 bg-white/[0.10] text-[#fbf3ea] hover:bg-white/[0.18]",
+    resetBtn:
+      "border-white/15 bg-white/[0.10] text-[#e3d2d5] hover:bg-white/[0.18]",
+    cardBg: "border-white/14 bg-white/[0.07]",
+    optionIdle:
+      "border-white/12 bg-white/[0.05] text-[#eee0e2] hover:border-white/26 hover:bg-white/[0.11]",
+    optionSelected:
+      "border-[#fbd09d]/60 bg-[#fbd09d]/16 text-[#fbf3ea]",
+    divider: "border-white/12",
+    replyText: "text-[#fbd09d]",
+  },
+  night: {
+    mainBg: "bg-[#121826] text-[#f4efe6]",
+    heading: "text-[#f4efe6]",
+    subtext: "text-[#b7bfd1]",
+    mutedText: "text-[#98a3ba]",
+    closingText: "text-[#f5d599]",
+    signText: "text-[#d8c4f0]",
+    controlBtn:
+      "border-white/12 bg-white/[0.08] text-[#f4efe6] hover:bg-white/[0.15]",
+    resetBtn:
+      "border-white/12 bg-white/[0.08] text-[#d5dce8] hover:bg-white/[0.15]",
+    cardBg: "border-white/10 bg-white/[0.04]",
+    optionIdle:
+      "border-white/10 bg-white/[0.03] text-[#ccd3e3] hover:border-white/22 hover:bg-white/[0.08]",
+    optionSelected:
+      "border-[#f5d599]/55 bg-[#f5d599]/14 text-[#f4efe6]",
+    divider: "border-white/8",
+    replyText: "text-[#f5d599]",
+  },
+};
 
 export default function SurpriseExperience() {
   const [isMuted, setIsMuted] = useState(false);
@@ -46,6 +129,15 @@ export default function SurpriseExperience() {
     getServerSearchSnapshot
   );
 
+  const timeOfDay = useSyncExternalStore(
+    subscribeNoop,
+    getTimeOfDaySnapshot,
+    getServerTimeOfDaySnapshot
+  );
+
+  const preset = SURPRISE_CONFIG.presets[timeOfDay];
+  const theme = THEME_STYLES[timeOfDay];
+
   const recipientName = useMemo(() => {
     const params = new URLSearchParams(search);
     const nameParam =
@@ -58,11 +150,18 @@ export default function SurpriseExperience() {
 
   const selectedOption = useMemo(
     () =>
-      SURPRISE_CONFIG.checkInOptions.find(
-        (opt) => opt.id === selectedCheckInId
-      ) ?? null,
-    [selectedCheckInId]
+      preset.checkInOptions.find((opt) => opt.id === selectedCheckInId) ?? null,
+    [preset.checkInOptions, selectedCheckInId]
   );
+
+  // Sync browser chrome theme-color & body background with active time of day
+  useEffect(() => {
+    document.body.style.backgroundColor = preset.themeColor;
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) {
+      metaTheme.setAttribute("content", preset.themeColor);
+    }
+  }, [preset.themeColor]);
 
   // Preload audio & start immediately from 1:29 with fade-in (and silent unlock on first gesture if browser blocks autoplay)
   useEffect(() => {
@@ -173,8 +272,6 @@ export default function SurpriseExperience() {
 
     let ticking = false;
     const updateScroll = () => {
-      // Base the 0..1 bouquet reveal on the first viewport transition so the bouquet
-      // finishes blooming cleanly before the user scrolls down to the Mini Check-in.
       const totalScrollable = Math.max(
         1,
         document.documentElement.scrollHeight - window.innerHeight
@@ -249,22 +346,23 @@ export default function SurpriseExperience() {
   const displayName = recipientName.trim();
 
   return (
-    <main className="relative min-h-[100dvh] w-full bg-[#121826] text-[#f4efe6]">
-      {/* Calm Midnight Navy-Slate Night Sky, Warm Fireflies & Slow Shooting Stars */}
+    <main className={`relative min-h-[100dvh] w-full ${theme.mainBg}`}>
+      {/* Adaptive Morning / Sunset / Night Sky Canvas */}
       <FireworksCanvas
         active={true}
+        timeOfDay={timeOfDay}
         progressRef={progressRef}
         parallaxRef={parallaxRef}
       />
 
-      {/* Top-right Quiet Dark-Glass Controls */}
+      {/* Top-right Quiet Adaptive Controls */}
       <div className="fixed top-[max(1rem,env(safe-area-inset-top))] right-[max(1rem,env(safe-area-inset-right))] z-20 flex items-center gap-2">
         {hasInteractedBouquet && (
           <button
             type="button"
             onClick={handleResetBouquet}
             aria-label="Kembalikan posisi buket"
-            className="flex h-11 w-11 items-center justify-center rounded-full border border-white/12 bg-white/[0.08] text-[#d5dce8] backdrop-blur-md transition-colors duration-200 hover:bg-white/[0.15] active:scale-95"
+            className={`flex h-11 w-11 items-center justify-center rounded-full border backdrop-blur-md transition-colors duration-200 active:scale-95 ${theme.resetBtn}`}
           >
             <svg
               width="18"
@@ -288,7 +386,7 @@ export default function SurpriseExperience() {
           onClick={handleToggleMute}
           aria-label={isMuted ? "Nyalakan musik" : "Matikan musik"}
           aria-pressed={isMuted}
-          className="flex h-11 w-11 items-center justify-center rounded-full border border-white/12 bg-white/[0.08] text-[#f4efe6] backdrop-blur-md transition-colors duration-200 hover:bg-white/[0.15] active:scale-95"
+          className={`flex h-11 w-11 items-center justify-center rounded-full border backdrop-blur-md transition-colors duration-200 active:scale-95 ${theme.controlBtn}`}
         >
           {isMuted ? (
             <svg
@@ -328,18 +426,22 @@ export default function SurpriseExperience() {
 
       {/* Scrollable Parallax Content */}
       <div className="relative z-10">
-        {/* Section 1: Calm Evening Opening Screen */}
+        {/* Section 1: Time-Aware Opening Screen */}
         <section className="flex min-h-[100svh] flex-col items-center justify-center px-6 text-center">
           <div ref={introElRef} className="max-w-sm will-change-transform">
-            <h1 className="font-serif text-[clamp(2.5rem,9vw,4.25rem)] leading-[1.06] tracking-[-0.02em] text-[#f4efe6]">
-              {SURPRISE_CONFIG.introHeadline}
+            <h1
+              className={`font-serif text-[clamp(2.5rem,9vw,4.25rem)] leading-[1.06] tracking-[-0.02em] ${theme.heading}`}
+            >
+              {preset.introHeadline}
             </h1>
-            <p className="mt-4 text-base leading-relaxed text-[#b7bfd1] sm:text-lg">
-              {SURPRISE_CONFIG.introSubtext}
+            <p
+              className={`mt-4 text-base leading-relaxed sm:text-lg ${theme.subtext}`}
+            >
+              {preset.introSubtext}
             </p>
 
             <div
-              className="mt-12 flex flex-col items-center text-[#9ba5bc]"
+              className={`mt-12 flex flex-col items-center ${theme.mutedText}`}
               aria-hidden="true"
             >
               <svg
@@ -373,7 +475,7 @@ export default function SurpriseExperience() {
             />
 
             <p
-              className="mt-1 text-sm text-[#98a3ba]"
+              className={`mt-1 text-sm ${theme.mutedText}`}
               style={{
                 opacity: hasInteractedBouquet ? 0 : 0.85,
                 transitionProperty: "opacity",
@@ -387,30 +489,30 @@ export default function SurpriseExperience() {
           <div className="mt-5 max-w-sm overflow-x-clip px-2 sm:mt-6 sm:max-w-md">
             <h2
               ref={msgLine1Ref}
-              className="font-serif text-[clamp(2rem,7.2vw,3.25rem)] leading-[1.12] tracking-[-0.02em] text-[#f4efe6] will-change-transform"
+              className={`font-serif text-[clamp(2rem,7.2vw,3.25rem)] leading-[1.12] tracking-[-0.02em] will-change-transform ${theme.heading}`}
               style={{ opacity: 0 }}
             >
-              {SURPRISE_CONFIG.bouquetHeadline}
+              {preset.bouquetHeadline}
             </h2>
             <p
               ref={msgLine2Ref}
-              className="mt-4 text-base leading-relaxed text-[#b7bfd1] will-change-transform sm:text-lg"
+              className={`mt-4 text-base leading-relaxed will-change-transform sm:text-lg ${theme.subtext}`}
               style={{ opacity: 0 }}
             >
-              {SURPRISE_CONFIG.bouquetSubtext}
+              {preset.bouquetSubtext}
             </p>
             <p
               ref={msgLine3Ref}
-              className="mt-3 font-serif text-xl italic leading-relaxed text-[#f5d599] will-change-transform sm:text-2xl"
+              className={`mt-3 font-serif text-xl italic leading-relaxed will-change-transform sm:text-2xl ${theme.closingText}`}
               style={{ opacity: 0 }}
             >
-              {SURPRISE_CONFIG.bouquetClosing}
+              {preset.bouquetClosing}
             </p>
 
             {displayName && (
               <p
                 ref={msgSignRef}
-                className="mt-5 font-serif text-xl italic text-[#d8c4f0] will-change-transform sm:text-2xl"
+                className={`mt-5 font-serif text-xl italic will-change-transform sm:text-2xl ${theme.signText}`}
                 style={{ opacity: 0 }}
               >
                 Buat Kak {displayName}
@@ -421,15 +523,17 @@ export default function SurpriseExperience() {
           {/* Mini Check-in */}
           <div
             ref={checkInRef}
-            className="mt-10 w-full max-w-sm rounded-2xl border border-white/10 bg-white/[0.04] px-5 py-6 text-left backdrop-blur-md will-change-transform sm:mt-12 sm:max-w-md sm:px-6"
+            className={`mt-10 w-full max-w-sm rounded-2xl border px-5 py-6 text-left backdrop-blur-md will-change-transform sm:mt-12 sm:max-w-md sm:px-6 ${theme.cardBg}`}
             style={{ opacity: 0 }}
           >
-            <p className="text-center font-serif text-2xl tracking-[-0.01em] text-[#f4efe6]">
-              {SURPRISE_CONFIG.checkInPrompt}
+            <p
+              className={`text-center font-serif text-2xl tracking-[-0.01em] ${theme.heading}`}
+            >
+              {preset.checkInPrompt}
             </p>
 
             <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-              {SURPRISE_CONFIG.checkInOptions.map((option) => {
+              {preset.checkInOptions.map((option) => {
                 const isSelected = selectedCheckInId === option.id;
                 return (
                   <button
@@ -438,9 +542,7 @@ export default function SurpriseExperience() {
                     onClick={() => setSelectedCheckInId(option.id)}
                     aria-pressed={isSelected}
                     className={`min-h-[44px] rounded-xl border px-3.5 py-2.5 text-left text-sm leading-snug transition-colors duration-200 active:scale-[0.98] ${
-                      isSelected
-                        ? "border-[#f5d599]/55 bg-[#f5d599]/14 text-[#f4efe6]"
-                        : "border-white/10 bg-white/[0.03] text-[#ccd3e3] hover:border-white/22 hover:bg-white/[0.08]"
+                      isSelected ? theme.optionSelected : theme.optionIdle
                     }`}
                   >
                     {option.label}
@@ -451,18 +553,18 @@ export default function SurpriseExperience() {
 
             <div
               aria-live="polite"
-              className="mt-4 min-h-[2.75rem] border-t border-white/8 pt-3.5 text-center"
+              className={`mt-4 min-h-[2.75rem] border-t pt-3.5 text-center ${theme.divider}`}
             >
               {selectedOption ? (
                 <p
                   key={selectedOption.id}
-                  className="text-sm leading-relaxed text-[#f5d599]"
+                  className={`text-sm leading-relaxed ${theme.replyText}`}
                 >
                   {selectedOption.reply}
                 </p>
               ) : (
-                <p className="text-xs leading-relaxed text-[#8d98b0]">
-                  Pilih salah satu aja buat tutup hari ini
+                <p className={`text-xs leading-relaxed ${theme.mutedText}`}>
+                  Pilih salah satu aja ya, Kak
                 </p>
               )}
             </div>
