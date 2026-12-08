@@ -20,6 +20,7 @@ import Bouquet3DCanvas, {
   type Bouquet3DController,
 } from "./Bouquet3DCanvas";
 import FireworksCanvas from "./FireworksCanvas";
+import WeatherWidget from "./WeatherWidget";
 
 const subscribeNoop = () => () => {};
 const getSearchSnapshot = () => window.location.search;
@@ -48,65 +49,65 @@ interface ThemeStyleTokens {
 
 const THEME_STYLES: Record<TimeOfDay, ThemeStyleTokens> = {
   morning: {
-    mainBg: "bg-[#e8efe3] text-[#1f2e24]",
-    heading: "text-[#1f2e24]",
-    subtext: "text-[#495f4e]",
-    mutedText: "text-[#5f7463]",
-    closingText: "text-[#a46920]",
-    signText: "text-[#517254]",
+    mainBg: "bg-[#cfe5f7] text-[#132238]",
+    heading: "text-[#132238]",
+    subtext: "text-[#3b526e]",
+    mutedText: "text-[#546d8a]",
+    closingText: "text-[#c45a3c]",
+    signText: "text-[#2c5c8f]",
     controlBtn:
-      "border-[#1f2e24]/12 bg-white/65 text-[#1f2e24] hover:bg-white/85",
+      "border-[#132238]/12 bg-white/65 text-[#132238] hover:bg-white/85",
     resetBtn:
-      "border-[#1f2e24]/12 bg-white/65 text-[#495f4e] hover:bg-white/85",
-    cardBg: "border-[#1f2e24]/10 bg-white/62",
+      "border-[#132238]/12 bg-white/65 text-[#3b526e] hover:bg-white/85",
+    cardBg: "border-[#132238]/10 bg-white/60",
     optionIdle:
-      "border-[#1f2e24]/10 bg-white/55 text-[#2b3f31] hover:border-[#1f2e24]/24 hover:bg-white/85",
+      "border-[#132238]/10 bg-white/55 text-[#1e3450] hover:border-[#132238]/24 hover:bg-white/85",
     optionSelected:
-      "border-[#c48b28]/55 bg-[#f7e7bf]/75 text-[#1f2e24]",
-    divider: "border-[#1f2e24]/10",
-    replyText: "text-[#8e5816]",
-    batteryFrame: "border-[#1f2e24]/22 bg-white/55",
-    sliderTrackBg: "rgba(31, 46, 36, 0.14)",
+      "border-[#e06d4f]/55 bg-[#ffe4d6]/80 text-[#132238]",
+    divider: "border-[#132238]/10",
+    replyText: "text-[#b84c30]",
+    batteryFrame: "border-[#132238]/22 bg-white/55",
+    sliderTrackBg: "rgba(19, 34, 56, 0.14)",
   },
   afternoon: {
-    mainBg: "bg-[#f3e7cf] text-[#2e2418]",
-    heading: "text-[#2e2418]",
-    subtext: "text-[#5f4d39]",
-    mutedText: "text-[#78634c]",
-    closingText: "text-[#a85f1e]",
-    signText: "text-[#5b7048]",
+    mainBg: "bg-[#1e1c38] text-[#fff6ec]",
+    heading: "text-[#fff6ec]",
+    subtext: "text-[#e5d2d6]",
+    mutedText: "text-[#ccb4be]",
+    closingText: "text-[#ffbe85]",
+    signText: "text-[#9ec5ff]",
     controlBtn:
-      "border-[#2e2418]/12 bg-white/62 text-[#2e2418] hover:bg-white/85",
+      "border-white/15 bg-white/[0.10] text-[#fff6ec] hover:bg-white/[0.18]",
     resetBtn:
-      "border-[#2e2418]/12 bg-white/62 text-[#5f4d39] hover:bg-white/85",
-    cardBg: "border-[#2e2418]/10 bg-white/58",
+      "border-white/15 bg-white/[0.10] text-[#e5d2d6] hover:bg-white/[0.18]",
+    cardBg: "border-white/14 bg-white/[0.07]",
     optionIdle:
-      "border-[#2e2418]/10 bg-white/52 text-[#3c2f20] hover:border-[#2e2418]/24 hover:bg-white/82",
+      "border-white/12 bg-white/[0.05] text-[#f2e2e4] hover:border-white/26 hover:bg-white/[0.11]",
     optionSelected:
-      "border-[#c27b26]/55 bg-[#f6dfb0]/80 text-[#2e2418]",
-    divider: "border-[#2e2418]/10",
-    replyText: "text-[#944f15]",
-    batteryFrame: "border-[#2e2418]/22 bg-white/55",
-    sliderTrackBg: "rgba(46, 36, 24, 0.15)",
+      "border-[#ffaa72]/65 bg-[#ff9b6a]/20 text-[#fff6ec]",
+    divider: "border-white/12",
+    replyText: "text-[#ffbe85]",
+    batteryFrame: "border-white/24 bg-white/[0.06]",
+    sliderTrackBg: "rgba(255, 255, 255, 0.16)",
   },
   night: {
-    mainBg: "bg-[#14201c] text-[#f5f0e1]",
-    heading: "text-[#f5f0e1]",
-    subtext: "text-[#bdd0c2]",
-    mutedText: "text-[#95ae9d]",
-    closingText: "text-[#f4cf72]",
-    signText: "text-[#bad8b8]",
+    mainBg: "bg-[#0a1020] text-[#f5f3ee]",
+    heading: "text-[#f5f3ee]",
+    subtext: "text-[#b6c4dc]",
+    mutedText: "text-[#8e9fba]",
+    closingText: "text-[#ffb074]",
+    signText: "text-[#8dc2ff]",
     controlBtn:
-      "border-white/12 bg-white/[0.08] text-[#f5f0e1] hover:bg-white/[0.15]",
+      "border-white/12 bg-white/[0.08] text-[#f5f3ee] hover:bg-white/[0.15]",
     resetBtn:
-      "border-white/12 bg-white/[0.08] text-[#cfe0d3] hover:bg-white/[0.15]",
+      "border-white/12 bg-white/[0.08] text-[#c8d5ea] hover:bg-white/[0.15]",
     cardBg: "border-white/10 bg-white/[0.045]",
     optionIdle:
-      "border-white/10 bg-white/[0.03] text-[#d5e3d8] hover:border-white/22 hover:bg-white/[0.08]",
+      "border-white/10 bg-white/[0.03] text-[#d2dcf0] hover:border-white/22 hover:bg-white/[0.08]",
     optionSelected:
-      "border-[#f4cf72]/55 bg-[#f4cf72]/15 text-[#f5f0e1]",
+      "border-[#ff9f68]/60 bg-[#ff9f68]/16 text-[#f5f3ee]",
     divider: "border-white/10",
-    replyText: "text-[#f4cf72]",
+    replyText: "text-[#ffb87c]",
     batteryFrame: "border-white/22 bg-white/[0.05]",
     sliderTrackBg: "rgba(255, 255, 255, 0.14)",
   },
@@ -691,6 +692,9 @@ export default function SurpriseExperience() {
                 )}
               </div>
             </div>
+
+            {/* Weather Forecast & Advice */}
+            <WeatherWidget theme={theme} />
 
             {/* Mini Check-in */}
             <div

@@ -62,12 +62,12 @@ const SHARED_CHECK_IN_OPTIONS: CheckInOption[] = [
 export const SURPRISE_CONFIG: SurpriseConfig = {
   recipientName: "",
   audioUrl: "/music.mp3",
-  audioStartSeconds: 89,
-  audioLoopEndSeconds: 117,
+  audioStartSeconds: 47, // 00:47 (Reff Joyride - Cortis)
+  audioLoopEndSeconds: 144, // 02:24 (Akhir reff kedua sebelum outro)
   presets: {
     morning: {
       id: "morning",
-      themeColor: "#e8efe3",
+      themeColor: "#cfe5f7",
       introHeadline: "Halo Kak, pagi ini aman?",
       introSubtext: "Scroll pelan-pelan dulu ya",
       bouquetHeadline: "Semoga hari ini lebih santai dari kemarin.",
@@ -80,7 +80,7 @@ export const SURPRISE_CONFIG: SurpriseConfig = {
     },
     afternoon: {
       id: "afternoon",
-      themeColor: "#f3e7cf",
+      themeColor: "#1e1c38",
       introHeadline: "Halo Kak, hari ini aman?",
       introSubtext: "Break bentar yuk, scroll ke bawah ya",
       bouquetHeadline: "Semoga sisa hari ini lancar terus.",
@@ -93,7 +93,7 @@ export const SURPRISE_CONFIG: SurpriseConfig = {
     },
     night: {
       id: "night",
-      themeColor: "#14201c",
+      themeColor: "#0a1020",
       introHeadline: "Halo Kak, hari ini gimana?",
       introSubtext: "Tarik napas dulu, scroll pelan-pelan ya",
       bouquetHeadline: "Akhirnya hari ini kelar juga.",

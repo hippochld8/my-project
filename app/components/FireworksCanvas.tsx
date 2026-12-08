@@ -14,7 +14,7 @@ interface Star {
   warm: boolean;
 }
 
-interface LightMote {
+interface CityBokeh {
   x: number;
   y: number;
   vx: number;
@@ -22,32 +22,18 @@ interface LightMote {
   radius: number;
   phase: number;
   pulseSpeed: number;
-  driftPhase: number;
   depth: number;
-  hue: "butter" | "amber" | "sage";
+  color: [number, number, number];
 }
 
-interface FloatingLeaf {
+interface LightStreak {
   x: number;
   y: number;
-  vx: number;
-  vy: number;
-  size: number;
-  rot: number;
-  vRot: number;
-  phase: number;
-  alpha: number;
-  isYellow: boolean;
-}
-
-interface ShootingStar {
-  x: number;
-  y: number;
-  vx: number;
-  vy: number;
+  speed: number;
   length: number;
-  life: number;
-  maxLife: number;
+  alpha: number;
+  width: number;
+  color: [number, number, number];
 }
 
 interface FireworksCanvasProps {
@@ -59,11 +45,25 @@ interface FireworksCanvasProps {
   parallaxRef: React.MutableRefObject<{ x: number; y: number }>;
 }
 
-const MOTE_COLORS: Record<LightMote["hue"], [number, number, number]> = {
-  butter: [255, 236, 176],
-  amber: [244, 198, 102],
-  sage: [198, 224, 186],
-};
+const NIGHT_BOKEH_COLORS: Array<[number, number, number]> = [
+  [255, 184, 96], // Warm streetlamp amber
+  [255, 126, 108], // Sunset taillight coral
+  [112, 182, 255], // Cool highway cobalt-sky
+  [255, 224, 168], // Soft headlight cream
+];
+
+const SUNSET_BOKEH_COLORS: Array<[number, number, number]> = [
+  [255, 198, 132], // Golden hour amber
+  [255, 146, 118], // Sunset coral
+  [255, 234, 196], // Warm horizon cream
+  [168, 184, 244], // Twilight periwinkle
+];
+
+const MORNING_BOKEH_COLORS: Array<[number, number, number]> = [
+  [255, 244, 214], // Sunlit cream
+  [255, 192, 146], // Soft coastal peach
+  [158, 208, 252], // Crisp sky blue
+];
 
 export default function FireworksCanvas({
   active,
@@ -103,79 +103,63 @@ export default function FireworksCanvas({
     resize();
     window.addEventListener("resize", resize);
 
-    const starCount = timeOfDay === "night" ? (width < 640 ? 40 : 62) : 0;
-    const stars: Star[] = Array.from({ length: starCount }, () => ({
-      x: Math.random() * width,
-      y: Math.random() * height,
-      size: 0.7 + Math.random() * 1.35,
-      baseAlpha: 0.16 + Math.random() * 0.4,
-      twinkleSpeed: 0.45 + Math.random() * 1.1,
-      phase: Math.random() * Math.PI * 2,
-      depth: 0.3 + Math.random() * 0.7,
-      warm: Math.random() > 0.35,
-    }));
-
-    const hues: LightMote["hue"][] = ["butter", "amber", "sage"];
-    const moteCount =
+    const starCount =
       timeOfDay === "night"
         ? width < 640
-          ? 22
-          : 34
-        : width < 640
-          ? 16
-          : 26;
+          ? 44
+          : 68
+        : timeOfDay === "afternoon"
+          ? width < 640
+            ? 18
+            : 28
+          : 0;
 
-    const motes: LightMote[] = Array.from({ length: moteCount }, (_, i) => ({
+    const stars: Star[] = Array.from({ length: starCount }, () => ({
       x: Math.random() * width,
-      y: Math.random() * height,
-      vx: (Math.random() - 0.5) * 0.24,
-      vy: -0.14 - Math.random() * 0.22,
-      radius: 1.5 + Math.random() * 2.2,
+      y: Math.random() * (timeOfDay === "afternoon" ? height * 0.45 : height),
+      size: 0.7 + Math.random() * 1.35,
+      baseAlpha:
+        timeOfDay === "afternoon"
+          ? 0.14 + Math.random() * 0.24
+          : 0.18 + Math.random() * 0.42,
+      twinkleSpeed: 0.5 + Math.random() * 1.15,
       phase: Math.random() * Math.PI * 2,
-      pulseSpeed: 0.7 + Math.random() * 1.05,
-      driftPhase: Math.random() * Math.PI * 2,
-      depth: 0.45 + Math.random() * 0.85,
-      hue: hues[i % hues.length],
+      depth: 0.3 + Math.random() * 0.7,
+      warm: Math.random() > 0.45,
     }));
 
-    const leafCount = timeOfDay === "night" ? 0 : width < 640 ? 12 : 20;
-    const leaves: FloatingLeaf[] = Array.from({ length: leafCount }, () => ({
+    const bokehPalette =
+      timeOfDay === "morning"
+        ? MORNING_BOKEH_COLORS
+        : timeOfDay === "afternoon"
+          ? SUNSET_BOKEH_COLORS
+          : NIGHT_BOKEH_COLORS;
+
+    // Soft drifting city-light / coastal bokeh orbs (Joyride window-view vibe)
+    const bokehCount = width < 640 ? 16 : 26;
+    const bokehOrbs: CityBokeh[] = Array.from({ length: bokehCount }, (_, i) => ({
       x: Math.random() * width,
       y: Math.random() * height,
-      vx: 0.18 + Math.random() * 0.32,
-      vy: 0.22 + Math.random() * 0.34,
-      size: 4 + Math.random() * 3.8,
-      rot: Math.random() * Math.PI * 2,
-      vRot: (Math.random() - 0.5) * 0.022,
+      vx: -0.35 - Math.random() * 0.55,
+      vy: (Math.random() - 0.5) * 0.14,
+      radius: 10 + Math.random() * 24,
       phase: Math.random() * Math.PI * 2,
-      alpha: 0.24 + Math.random() * 0.26,
-      isYellow: Math.random() > 0.58,
+      pulseSpeed: 0.55 + Math.random() * 0.8,
+      depth: 0.4 + Math.random() * 0.9,
+      color: bokehPalette[i % bokehPalette.length],
     }));
 
-    const shootingStars: ShootingStar[] = [];
-    let nextShootAt = performance.now() + 3000;
-
-    const spawnShootingStar = () => {
-      const fromRight = Math.random() > 0.35;
-      const startX = fromRight
-        ? width * (0.45 + Math.random() * 0.5)
-        : width * (0.05 + Math.random() * 0.45);
-      const startY = height * (0.05 + Math.random() * 0.34);
-      const speed = 4.4 + Math.random() * 2.2;
-      const angle = fromRight
-        ? Math.PI * (0.76 + Math.random() * 0.08)
-        : Math.PI * (0.16 + Math.random() * 0.08);
-
-      shootingStars.push({
-        x: startX,
-        y: startY,
-        vx: Math.cos(angle) * speed,
-        vy: Math.sin(angle) * speed,
-        length: 58 + Math.random() * 44,
-        life: 0,
-        maxLife: 54 + Math.random() * 26,
-      });
-    };
+    // Subtle horizontal/angled cruising light streaks ("driving so fast")
+    const streakCount = width < 640 ? 7 : 12;
+    const streaks: LightStreak[] = Array.from({ length: streakCount }, (_, i) => ({
+      x: Math.random() * width,
+      y: height * (0.12 + Math.random() * 0.78),
+      speed: 1.6 + Math.random() * 2.4,
+      length: 55 + Math.random() * 95,
+      alpha: timeOfDay === "morning" ? 0.16 + Math.random() * 0.14 : 0.12 + Math.random() * 0.18,
+      width: 1 + Math.random() * 1.2,
+      color: bokehPalette[i % bokehPalette.length],
+    }));
 
     let rafId = 0;
 
@@ -189,74 +173,78 @@ export default function FireworksCanvas({
       const bgGrad = ctx.createLinearGradient(0, 0, 0, height);
 
       if (timeOfDay === "morning") {
-        // Fresh Sage Matcha & Butter Cream morning sky
-        bgGrad.addColorStop(0, "#dfeadb");
-        bgGrad.addColorStop(0.52, "#edf3e8");
-        bgGrad.addColorStop(1, "#faf5e6");
+        // Crisp Coastal Highway Morning Sky
+        bgGrad.addColorStop(0, "#c2dff6");
+        bgGrad.addColorStop(0.55, "#e2effa");
+        bgGrad.addColorStop(1, "#f7ece2");
       } else if (timeOfDay === "afternoon") {
-        // Warm Honey Butter & Soft Terracotta afternoon cafe glow
-        bgGrad.addColorStop(0, "#efe1c4");
-        bgGrad.addColorStop(0.52, "#f6ebd4");
-        bgGrad.addColorStop(1, "#e7d3b4");
+        // Golden Highway Sunset Cruise
+        bgGrad.addColorStop(0, "#1c1a36");
+        bgGrad.addColorStop(0.48, "#4b2e52");
+        bgGrad.addColorStop(0.82, "#9c4d5b");
+        bgGrad.addColorStop(1, "#cc715b");
       } else {
-        // Deep Forest Pine & Warm Butter night sky
-        bgGrad.addColorStop(0, "#0f1916");
-        bgGrad.addColorStop(0.52, "#16241f");
-        bgGrad.addColorStop(1, "#1e3028");
+        // Midnight Highway Joyride (deep electric midnight-cobalt)
+        bgGrad.addColorStop(0, "#080d1a");
+        bgGrad.addColorStop(0.52, "#0f1933");
+        bgGrad.addColorStop(1, "#182445");
       }
 
       ctx.fillStyle = bgGrad;
       ctx.fillRect(0, 0, width, height);
 
-      // Diagonal soft sunbeams in morning & afternoon
-      if (timeOfDay !== "night") {
-        const beamAlpha = timeOfDay === "morning" ? 0.24 : 0.3;
-        const beamColor =
-          timeOfDay === "morning" ? "255, 250, 232" : "255, 236, 190";
-        const sway = reducedMotion ? 0 : Math.sin(elapsedSec * 0.35) * 18;
-
-        for (let b = 0; b < 3; b++) {
-          const originX = width * (0.2 + b * 0.32) - px * 22 + sway;
-          const beamWidth = Math.max(110, width * 0.18);
-          const grad = ctx.createLinearGradient(
-            originX,
-            0,
-            originX - height * 0.28,
-            height * 0.92
-          );
-          grad.addColorStop(0, `rgba(${beamColor}, ${beamAlpha})`);
-          grad.addColorStop(0.65, `rgba(${beamColor}, ${(beamAlpha * 0.3).toFixed(3)})`);
-          grad.addColorStop(1, `rgba(${beamColor}, 0)`);
-
-          ctx.fillStyle = grad;
-          ctx.beginPath();
-          ctx.moveTo(originX - beamWidth * 0.4, 0);
-          ctx.lineTo(originX + beamWidth * 0.5, 0);
-          ctx.lineTo(originX - height * 0.22 + beamWidth * 0.9, height);
-          ctx.lineTo(originX - height * 0.34 - beamWidth * 0.3, height);
-          ctx.closePath();
-          ctx.fill();
-        }
-      } else {
-        // Soft warm butter-lantern glow in night mode
-        const glowX = width * 0.5 - px * 14;
-        const glowY = height * (0.36 + progress * 0.14) - py * 10;
-        const nightGlow = ctx.createRadialGradient(
+      // Ambient horizon glow (coastal sun / sunset glow / midnight city horizon)
+      if (timeOfDay === "morning") {
+        const sunX = width * 0.78 - px * 16;
+        const sunY = height * 0.2 - py * 12;
+        const sunGrad = ctx.createRadialGradient(
+          sunX,
+          sunY,
+          8,
+          sunX,
+          sunY,
+          Math.max(width, height) * 0.54
+        );
+        sunGrad.addColorStop(0, "rgba(255, 245, 220, 0.72)");
+        sunGrad.addColorStop(0.45, "rgba(255, 214, 178, 0.22)");
+        sunGrad.addColorStop(1, "rgba(247, 236, 226, 0)");
+        ctx.fillStyle = sunGrad;
+        ctx.fillRect(0, 0, width, height);
+      } else if (timeOfDay === "afternoon") {
+        const glowX = width * 0.5 - px * 18;
+        const glowY = height * (0.86 - progress * 0.08) - py * 10;
+        const duskGrad = ctx.createRadialGradient(
           glowX,
           glowY,
           12,
           glowX,
           glowY,
-          Math.max(width, height) * 0.58
+          Math.max(width, height) * 0.7
         );
-        nightGlow.addColorStop(0, "rgba(244, 212, 134, 0.08)");
-        nightGlow.addColorStop(0.5, "rgba(132, 174, 146, 0.04)");
-        nightGlow.addColorStop(1, "rgba(15, 25, 22, 0)");
+        duskGrad.addColorStop(0, "rgba(255, 178, 114, 0.34)");
+        duskGrad.addColorStop(0.45, "rgba(232, 114, 108, 0.14)");
+        duskGrad.addColorStop(1, "rgba(28, 26, 54, 0)");
+        ctx.fillStyle = duskGrad;
+        ctx.fillRect(0, 0, width, height);
+      } else {
+        const cityGlowX = width * 0.5 - px * 16;
+        const cityGlowY = height * (0.76 - progress * 0.1) - py * 10;
+        const nightGlow = ctx.createRadialGradient(
+          cityGlowX,
+          cityGlowY,
+          12,
+          cityGlowX,
+          cityGlowY,
+          Math.max(width, height) * 0.65
+        );
+        nightGlow.addColorStop(0, "rgba(255, 152, 106, 0.11)");
+        nightGlow.addColorStop(0.42, "rgba(96, 152, 245, 0.07)");
+        nightGlow.addColorStop(1, "rgba(8, 13, 26, 0)");
         ctx.fillStyle = nightGlow;
         ctx.fillRect(0, 0, width, height);
       }
 
-      // Quiet stars (night)
+      // Stars (night & upper twilight sky)
       for (let i = 0; i < stars.length; i++) {
         const s = stars[i];
         const twinkle = reducedMotion
@@ -264,124 +252,75 @@ export default function FireworksCanvas({
           : 0.55 + 0.45 * Math.sin(elapsedSec * s.twinkleSpeed + s.phase);
         const sx = s.x - px * 8 * s.depth;
         const sy =
-          ((s.y - progress * 26 * s.depth) % height + height) % height -
+          ((s.y - progress * 24 * s.depth) % height + height) % height -
           py * 6 * s.depth;
 
         ctx.fillStyle = s.warm
-          ? `rgba(252, 242, 214, ${(s.baseAlpha * twinkle).toFixed(3)})`
-          : `rgba(218, 238, 226, ${(s.baseAlpha * twinkle).toFixed(3)})`;
+          ? `rgba(255, 240, 218, ${(s.baseAlpha * twinkle).toFixed(3)})`
+          : `rgba(196, 222, 255, ${(s.baseAlpha * twinkle).toFixed(3)})`;
         ctx.beginPath();
         ctx.arc(sx, sy, s.size, 0, Math.PI * 2);
         ctx.fill();
       }
 
-      // Floating sage leaves & tiny yellow petals (morning & afternoon)
-      for (let i = 0; i < leaves.length; i++) {
-        const lf = leaves[i];
+      // Gliding light streaks (subtle motion-cruising feel)
+      for (let i = 0; i < streaks.length; i++) {
+        const st = streaks[i];
         if (!reducedMotion) {
-          lf.x += lf.vx + Math.sin(elapsedSec * 0.95 + lf.phase) * 0.28;
-          lf.y += lf.vy;
-          lf.rot += lf.vRot;
-          if (lf.y > height + 16 || lf.x > width + 20) {
-            lf.y = -14;
-            lf.x = Math.random() * width;
+          st.x -= st.speed;
+          if (st.x + st.length < -20) {
+            st.x = width + 40 + Math.random() * 120;
+            st.y = height * (0.1 + Math.random() * 0.82);
           }
         }
-
-        ctx.save();
-        ctx.translate(lf.x - px * 12, lf.y - py * 8);
-        ctx.rotate(lf.rot);
-        ctx.fillStyle = lf.isYellow
-          ? `rgba(244, 200, 82, ${lf.alpha.toFixed(3)})`
-          : `rgba(132, 168, 128, ${lf.alpha.toFixed(3)})`;
-        ctx.beginPath();
-        ctx.ellipse(0, 0, lf.size, lf.size * 0.46, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-      }
-
-      // Occasional shooting stars (night)
-      if (timeOfDay === "night" && !reducedMotion && now >= nextShootAt) {
-        spawnShootingStar();
-        nextShootAt = now + 4000 + Math.random() * 4400;
-      }
-
-      for (let i = shootingStars.length - 1; i >= 0; i--) {
-        const st = shootingStars[i];
-        st.life += 1;
-        st.x += st.vx;
-        st.y += st.vy;
-
-        const t = st.life / st.maxLife;
-        if (t >= 1) {
-          shootingStars.splice(i, 1);
-          continue;
-        }
-
-        const env = t < 0.2 ? t / 0.2 : Math.pow(1 - (t - 0.2) / 0.8, 1.5);
-        const alpha = env * 0.68;
-        const speed = Math.hypot(st.vx, st.vy) || 1;
-        const tailX = st.x - (st.vx / speed) * st.length;
-        const tailY = st.y - (st.vy / speed) * st.length;
-
-        const grad = ctx.createLinearGradient(st.x, st.y, tailX, tailY);
-        grad.addColorStop(0, `rgba(255, 246, 218, ${alpha.toFixed(3)})`);
-        grad.addColorStop(0.4, `rgba(242, 204, 118, ${(alpha * 0.42).toFixed(3)})`);
-        grad.addColorStop(1, "rgba(242, 204, 118, 0)");
+        const [r, g, b] = st.color;
+        const sy = st.y - py * 10 - progress * 18;
+        const grad = ctx.createLinearGradient(st.x, sy, st.x + st.length, sy);
+        grad.addColorStop(0, `rgba(${r}, ${g}, ${b}, 0)`);
+        grad.addColorStop(0.35, `rgba(${r}, ${g}, ${b}, ${st.alpha.toFixed(3)})`);
+        grad.addColorStop(1, `rgba(${r}, ${g}, ${b}, 0)`);
 
         ctx.strokeStyle = grad;
-        ctx.lineWidth = 1.5;
+        ctx.lineWidth = st.width;
         ctx.lineCap = "round";
         ctx.beginPath();
-        ctx.moveTo(st.x, st.y);
-        ctx.lineTo(tailX, tailY);
+        ctx.moveTo(st.x, sy);
+        ctx.lineTo(st.x + st.length, sy);
         ctx.stroke();
       }
 
-      // Warm floating light motes / fireflies
-      for (let i = 0; i < motes.length; i++) {
-        const m = motes[i];
+      // Soft out-of-focus city / sunset bokeh orbs gliding past
+      for (let i = 0; i < bokehOrbs.length; i++) {
+        const b = bokehOrbs[i];
         if (!reducedMotion) {
-          m.x += m.vx + Math.sin(elapsedSec * 0.65 + m.driftPhase) * 0.24;
-          m.y += m.vy + Math.cos(elapsedSec * 0.5 + m.phase) * 0.12;
-          if (m.y < -20) {
-            m.y = height + 18;
-            m.x = Math.random() * width;
+          b.x += b.vx * b.depth;
+          b.y += b.vy + Math.sin(elapsedSec * 0.5 + b.phase) * 0.14;
+          if (b.x < -b.radius * 2) {
+            b.x = width + b.radius * 2;
+            b.y = Math.random() * height;
           }
-          if (m.x < -20) m.x = width + 18;
-          if (m.x > width + 20) m.x = -18;
+          if (b.y < -b.radius * 2) b.y = height + b.radius * 2;
+          if (b.y > height + b.radius * 2) b.y = -b.radius * 2;
         }
 
         const pulse = reducedMotion
-          ? 0.65
-          : 0.24 +
-            0.76 * (0.5 + 0.5 * Math.sin(elapsedSec * m.pulseSpeed + m.phase));
+          ? 0.7
+          : 0.45 + 0.55 * (0.5 + 0.5 * Math.sin(elapsedSec * b.pulseSpeed + b.phase));
 
-        const fx = m.x - px * 16 * m.depth;
-        const fy = m.y - py * 12 * m.depth - progress * 24 * m.depth;
-        const [r, g, b] = MOTE_COLORS[m.hue];
-        const intensity = timeOfDay === "night" ? 1 : 0.65;
-        const glowRadius = m.radius * (4.8 + pulse * 2.2);
+        const bx = b.x - px * 18 * b.depth;
+        const by = b.y - py * 12 * b.depth - progress * 22 * b.depth;
+        const [r, g, bl] = b.color;
+        const peakAlpha =
+          (timeOfDay === "morning" ? 0.18 : 0.16) * pulse;
 
-        const glow = ctx.createRadialGradient(fx, fy, 0, fx, fy, glowRadius);
-        glow.addColorStop(
-          0,
-          `rgba(${r}, ${g}, ${b}, ${(0.42 * pulse * intensity).toFixed(3)})`
-        );
-        glow.addColorStop(
-          0.45,
-          `rgba(${r}, ${g}, ${b}, ${(0.14 * pulse * intensity).toFixed(3)})`
-        );
-        glow.addColorStop(1, `rgba(${r}, ${g}, ${b}, 0)`);
+        const orbGrad = ctx.createRadialGradient(bx, by, 0, bx, by, b.radius);
+        orbGrad.addColorStop(0, `rgba(${r}, ${g}, ${bl}, ${peakAlpha.toFixed(3)})`);
+        orbGrad.addColorStop(0.55, `rgba(${r}, ${g}, ${bl}, ${(peakAlpha * 0.45).toFixed(3)})`);
+        orbGrad.addColorStop(1, `rgba(${r}, ${g}, ${bl}, 0)`);
 
-        ctx.fillStyle = glow;
+        ctx.fillStyle = orbGrad;
         ctx.beginPath();
-        ctx.arc(fx, fy, glowRadius, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.fillStyle = `rgba(255, 250, 232, ${(0.76 * pulse * intensity).toFixed(3)})`;
-        ctx.beginPath();
-        ctx.arc(fx, fy, m.radius * 0.72, 0, Math.PI * 2);
+        ctx.arc(bx, by, b.radius, 0, Math.PI * 2);
         ctx.fill();
       }
 

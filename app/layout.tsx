@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#14201c",
+  themeColor: "#0a1020",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -31,7 +31,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           rel="stylesheet"
         />
       </head>
-      <body className="min-h-full bg-[#14201c] text-[#f5f0e1] font-sans selection:bg-[#e9c46a]/30">
+      <body className="min-h-full bg-[#0a1020] text-[#f5f3ee] font-sans selection:bg-[#ff9f68]/30">
         {children}
       </body>
     </html>

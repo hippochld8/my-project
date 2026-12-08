@@ -183,11 +183,11 @@ function buildSunflowerBouquetGeometry(): Primitive[] {
   const rWaist = 21;
   const rTop = 62;
 
-  // Warm kraft-linen wrapping paper with soft butter-cream & sage inner lining
-  const wrapOuter: [number, number, number] = [218, 194, 162];
-  const wrapFold: [number, number, number] = [198, 172, 140];
-  const innerCream: [number, number, number] = [252, 245, 228];
-  const innerSage: [number, number, number] = [206, 220, 198];
+  // Sleek pearl-ivory wrapping paper with twilight-slate inner lining (Joyride contrast)
+  const wrapOuter: [number, number, number] = [232, 228, 222];
+  const wrapFold: [number, number, number] = [212, 208, 206];
+  const innerCream: [number, number, number] = [252, 249, 244];
+  const innerSage: [number, number, number] = [176, 194, 224];
 
   for (let i = 0; i < coneSegs; i++) {
     const a0 = (Math.PI * 2 * i) / coneSegs;
@@ -267,9 +267,9 @@ function buildSunflowerBouquetGeometry(): Primitive[] {
     });
   }
 
-  // Warm honey-butter satin ribbon & bow
-  const ribbonBase: [number, number, number] = [212, 152, 58];
-  const ribbonLight: [number, number, number] = [248, 210, 124];
+  // Sunset coral-amber satin ribbon & bow (Joyride accent)
+  const ribbonBase: [number, number, number] = [228, 114, 88];
+  const ribbonLight: [number, number, number] = [255, 178, 134];
   const bandR = rWaist + 2;
 
   for (let i = 0; i < coneSegs; i++) {
