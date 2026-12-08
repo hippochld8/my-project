@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
 :root {
-  --background: #121826;
-  --foreground: #f4efe6;
+  --background: #14201c;
+  --foreground: #f5f0e1;
 }
 
 @theme inline {
@@ -22,6 +22,45 @@ body {
   color: var(--foreground);
   scroll-behavior: smooth;
   -webkit-tap-highlight-color: transparent;
+}
+
+/* Custom tactile battery range slider */
+input[type="range"].battery-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+input[type="range"].battery-slider::-webkit-slider-runnable-track {
+  height: 10px;
+  border-radius: 9999px;
+}
+
+input[type="range"].battery-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 9999px;
+  background: #fffdf8;
+  border: 2px solid currentColor;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
+  margin-top: -7px;
+  transition: transform 150ms ease;
+}
+
+input[type="range"].battery-slider:active::-webkit-slider-thumb {
+  transform: scale(1.12);
+}
+
+input[type="range"].battery-slider::-moz-range-thumb {
+  width: 24px;
+  height: 24px;
+  border-radius: 9999px;
+  background: #fffdf8;
+  border: 2px solid currentColor;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
 }
 
 @keyframes gentleNudge {

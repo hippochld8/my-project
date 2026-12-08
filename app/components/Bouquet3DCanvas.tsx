@@ -165,14 +165,14 @@ function shadeRgb(
 }
 
 const BREEZE_PETAL_COLORS: Array<[number, number, number]> = [
-  [255, 252, 244], // Warm chamomile white
-  [244, 236, 222], // Soft cream
-  [198, 178, 236], // Soft lavender
-  [168, 140, 218], // Dusty lilac
-  [248, 212, 118], // Warm chamomile gold
+  [255, 214, 72], // Sunlit sunflower yellow
+  [244, 178, 44], // Warm honey gold
+  [255, 252, 242], // Baby's breath white
+  [238, 224, 188], // Soft dandelion seed cream
+  [144, 178, 134], // Soft sage leaf
 ];
 
-function buildChamomileLavenderGeometry(): Primitive[] {
+function buildSunflowerBouquetGeometry(): Primitive[] {
   const prims: Primitive[] = [];
 
   const coneSegs = 18;
@@ -183,11 +183,11 @@ function buildChamomileLavenderGeometry(): Primitive[] {
   const rWaist = 21;
   const rTop = 62;
 
-  // Warm oatmeal-linen wrapping paper with soft ivory & misty-lavender inner lining
-  const wrapOuter: [number, number, number] = [226, 214, 198];
-  const wrapFold: [number, number, number] = [208, 194, 176];
-  const innerCream: [number, number, number] = [248, 242, 232];
-  const innerLavender: [number, number, number] = [196, 186, 220];
+  // Warm kraft-linen wrapping paper with soft butter-cream & sage inner lining
+  const wrapOuter: [number, number, number] = [218, 194, 162];
+  const wrapFold: [number, number, number] = [198, 172, 140];
+  const innerCream: [number, number, number] = [252, 245, 228];
+  const innerSage: [number, number, number] = [206, 220, 198];
 
   for (let i = 0; i < coneSegs; i++) {
     const a0 = (Math.PI * 2 * i) / coneSegs;
@@ -216,7 +216,7 @@ function buildChamomileLavenderGeometry(): Primitive[] {
       kind: "wrap",
       verts: [pBot0, pBot1, pWaist1, pWaist0],
       color: wrapFold,
-      edgeColor: [168, 154, 138],
+      edgeColor: [158, 134, 108],
       spread: [0, 36, 0],
       layer: 0.15,
       enterStart: 0.02,
@@ -227,7 +227,7 @@ function buildChamomileLavenderGeometry(): Primitive[] {
       kind: "wrap",
       verts: [pWaist0, pWaist1, pTop1, pTop0],
       color: i % 2 === 0 ? wrapOuter : wrapFold,
-      edgeColor: [176, 162, 146],
+      edgeColor: [168, 144, 118],
       spread: [Math.sin(midA) * 14, 24, Math.cos(midA) * 14],
       layer: 0.25,
       enterStart: 0.05,
@@ -259,7 +259,7 @@ function buildChamomileLavenderGeometry(): Primitive[] {
     prims.push({
       kind: "wrap",
       verts: [pMid0, pMid1, pIn1, pIn0],
-      color: i % 3 === 0 ? innerLavender : innerCream,
+      color: i % 3 === 0 ? innerSage : innerCream,
       spread: [Math.sin(midA) * 20, 14, Math.cos(midA) * 20],
       layer: 0.35,
       enterStart: 0.08,
@@ -267,9 +267,9 @@ function buildChamomileLavenderGeometry(): Primitive[] {
     });
   }
 
-  // Soft dusty-lavender satin ribbon & bow
-  const ribbonBase: [number, number, number] = [156, 134, 194];
-  const ribbonLight: [number, number, number] = [202, 184, 232];
+  // Warm honey-butter satin ribbon & bow
+  const ribbonBase: [number, number, number] = [212, 152, 58];
+  const ribbonLight: [number, number, number] = [248, 210, 124];
   const bandR = rWaist + 2;
 
   for (let i = 0; i < coneSegs; i++) {
@@ -328,8 +328,8 @@ function buildChamomileLavenderGeometry(): Primitive[] {
     });
   }
 
-  // Sculpted 3D Chamomile Daisy (domed golden-yellow center + 10 creamy-white petals)
-  const addChamomile = (
+  // Sculpted 3D Mini Sunflower (dark cocoa-espresso domed disk + 2 layered rings of golden petals)
+  const addMiniSunflower = (
     center: Vec3,
     upDir: Vec3,
     scale: number,
@@ -340,48 +340,46 @@ function buildChamomileLavenderGeometry(): Primitive[] {
     const dirNorm = normalize(upDir);
     const stemEnd = Math.min(0.94, enterStart + 0.16);
 
-    // Slender sage stem
     prims.push({
       kind: "line",
       a: [center[0] * 0.2, waistY - 10, center[2] * 0.2],
       b: center,
-      width: 2.0,
-      color: [104, 146, 114],
+      width: 2.6,
+      color: [94, 134, 86],
       spread: [dirNorm[0] * 18, -32, dirNorm[2] * 18],
       layer: 0.4,
       enterStart,
       enterEnd: stemEnd,
     });
 
-    // 10 delicate creamy-white chamomile petals radiating around the golden disk
-    const petalCount = 10;
-    for (let i = 0; i < petalCount; i++) {
-      const a = (Math.PI * 2 * i) / petalCount + idx * 0.42;
+    // Outer golden petal ring (8 slightly wider sunlit petals)
+    const outerCount = 8;
+    for (let i = 0; i < outerCount; i++) {
+      const a = (Math.PI * 2 * i) / outerCount + idx * 0.4;
       const ca = Math.cos(a);
       const sa = Math.sin(a);
-      const droop = -2.2 - (i % 2) * 1.2;
 
-      const pBase = localToWorld(center, basis, ca * 4.4 * scale, 1.0 * scale, sa * 4.4 * scale);
+      const pBase = localToWorld(center, basis, ca * 6.5 * scale, 0.2 * scale, sa * 6.5 * scale);
       const pLeft = localToWorld(
         center,
         basis,
-        (ca * 11.5 - sa * 3.2) * scale,
-        (1.6 + droop * 0.35) * scale,
-        (sa * 11.5 + ca * 3.2) * scale
+        (ca * 14.5 - sa * 4.2) * scale,
+        1.0 * scale,
+        (sa * 14.5 + ca * 4.2) * scale
       );
       const pTip = localToWorld(
         center,
         basis,
-        ca * 18.8 * scale,
-        droop * scale,
-        sa * 18.8 * scale
+        ca * 22.8 * scale,
+        -1.6 * scale,
+        sa * 22.8 * scale
       );
       const pRight = localToWorld(
         center,
         basis,
-        (ca * 11.5 + sa * 3.2) * scale,
-        (1.6 + droop * 0.35) * scale,
-        (sa * 11.5 - ca * 3.2) * scale
+        (ca * 14.5 + sa * 4.2) * scale,
+        1.0 * scale,
+        (sa * 14.5 - ca * 4.2) * scale
       );
 
       const out = localToWorld([0, 0, 0], basis, ca, 0.25, sa);
@@ -391,72 +389,122 @@ function buildChamomileLavenderGeometry(): Primitive[] {
       prims.push({
         kind: "petal",
         verts: [pBase, pLeft, pTip, pRight],
-        baseColor: [236, 230, 218],
-        tipColor: [255, 253, 248],
-        emissive: 0.18,
+        baseColor: [224, 146, 22],
+        tipColor: [255, 214, 68],
+        emissive: 0.16,
         spread: [
           out[0] * 42 + dirNorm[0] * 18,
           out[1] * 30 - 26,
           out[2] * 42 + dirNorm[2] * 18,
         ],
-        layer: 0.78,
+        layer: 0.76,
         enterStart: pStart,
         enterEnd: pEnd,
-        phase: idx * 1.1 + i * 0.65,
+        phase: idx * 1.1 + i * 0.7,
       });
     }
 
-    // Domed warm golden-yellow chamomile center (6 overlapping 3D dome segments)
+    // Inner bright golden petal ring (8 offset petals angled slightly upward)
+    for (let i = 0; i < outerCount; i++) {
+      const a = (Math.PI * 2 * i) / outerCount + Math.PI / outerCount + idx * 0.4;
+      const ca = Math.cos(a);
+      const sa = Math.sin(a);
+
+      const pBase = localToWorld(center, basis, ca * 6.2 * scale, 1.4 * scale, sa * 6.2 * scale);
+      const pLeft = localToWorld(
+        center,
+        basis,
+        (ca * 13.0 - sa * 3.6) * scale,
+        3.2 * scale,
+        (sa * 13.0 + ca * 3.6) * scale
+      );
+      const pTip = localToWorld(
+        center,
+        basis,
+        ca * 20.2 * scale,
+        1.8 * scale,
+        sa * 20.2 * scale
+      );
+      const pRight = localToWorld(
+        center,
+        basis,
+        (ca * 13.0 + sa * 3.6) * scale,
+        3.2 * scale,
+        (sa * 13.0 - ca * 3.6) * scale
+      );
+
+      const out = localToWorld([0, 0, 0], basis, ca, 0.35, sa);
+      const pStart = Math.min(0.85, enterStart + 0.025 + i * 0.004);
+      const pEnd = Math.min(0.99, pStart + 0.15);
+
+      prims.push({
+        kind: "petal",
+        verts: [pBase, pLeft, pTip, pRight],
+        baseColor: [238, 168, 30],
+        tipColor: [255, 226, 98],
+        emissive: 0.2,
+        spread: [
+          out[0] * 36 + dirNorm[0] * 18,
+          out[1] * 28 - 28,
+          out[2] * 36 + dirNorm[2] * 18,
+        ],
+        layer: 0.82,
+        enterStart: pStart,
+        enterEnd: pEnd,
+        phase: idx * 1.1 + i * 0.7 + 1.2,
+      });
+    }
+
+    // Domed warm espresso-cocoa center disk (6 3D facets)
     const domeSegs = 6;
     for (let i = 0; i < domeSegs; i++) {
       const a0 = (Math.PI * 2 * i) / domeSegs + idx * 0.3;
       const a1 = (Math.PI * 2 * (i + 1)) / domeSegs + idx * 0.3;
       const midA = (a0 + a1) * 0.5;
 
-      const pApex = localToWorld(center, basis, 0, 7.6 * scale, 0);
+      const pApex = localToWorld(center, basis, 0, 6.2 * scale, 0);
       const pLeft = localToWorld(
         center,
         basis,
-        Math.cos(a0) * 5.6 * scale,
+        Math.cos(a0) * 7.6 * scale,
         3.2 * scale,
-        Math.sin(a0) * 5.6 * scale
+        Math.sin(a0) * 7.6 * scale
       );
       const pEdge = localToWorld(
         center,
         basis,
-        Math.cos(midA) * 6.2 * scale,
-        0.6 * scale,
-        Math.sin(midA) * 6.2 * scale
+        Math.cos(midA) * 8.4 * scale,
+        1.0 * scale,
+        Math.sin(midA) * 8.4 * scale
       );
       const pRight = localToWorld(
         center,
         basis,
-        Math.cos(a1) * 5.6 * scale,
+        Math.cos(a1) * 7.6 * scale,
         3.2 * scale,
-        Math.sin(a1) * 5.6 * scale
+        Math.sin(a1) * 7.6 * scale
       );
 
       prims.push({
         kind: "petal",
         verts: [pEdge, pLeft, pApex, pRight],
-        baseColor: [218, 158, 42],
-        tipColor: [254, 218, 102],
-        emissive: 0.24,
+        baseColor: [74, 46, 26],
+        tipColor: [118, 76, 40],
+        emissive: 0.08,
         spread: [dirNorm[0] * 22, -28, dirNorm[2] * 22],
-        layer: 0.88,
-        enterStart: Math.min(0.86, enterStart + 0.03),
+        layer: 0.9,
+        enterStart: Math.min(0.86, enterStart + 0.032),
         enterEnd: Math.min(0.99, enterStart + 0.17),
-        phase: idx * 1.4 + i,
+        phase: idx * 1.3 + i,
       });
     }
   };
 
-  // Sculpted 3D Lavender Spike (slender stem + stacked tiers of lilac-purple florets)
-  const addLavenderSpike = (
+  // Delicate airy Baby's Breath (Gypsophila) sprigs with tiny creamy-white florets
+  const addBabysBreath = (
     base: Vec3,
     upDir: Vec3,
     length: number,
-    scale: number,
     idx: number,
     enterStart: number
   ) => {
@@ -469,79 +517,73 @@ function buildChamomileLavenderGeometry(): Primitive[] {
       kind: "line",
       a: [base[0] * 0.22, waistY - 10, base[2] * 0.22],
       b: tipPos,
-      width: 1.7,
-      color: [110, 144, 124],
+      width: 1.3,
+      color: [118, 150, 114],
       spread: [dirNorm[0] * 16, -34, dirNorm[2] * 16],
       layer: 0.45,
       enterStart,
       enterEnd: stemEnd,
     });
 
-    // 6 spiraling tiers of lavender florets along the upper half of the spike
-    const tiers = 6;
-    for (let t = 0; t < tiers; t++) {
-      const frac = 0.22 + (t / (tiers - 1)) * 0.78;
-      const yPos = length * frac;
-      const tierTaper = 1 - (t / tiers) * 0.42;
-      const floretsInTier = t === tiers - 1 ? 2 : 3;
+    // 5 dainty starry white clusters branching off the upper sprig
+    for (let b = 0; b < 5; b++) {
+      const a = (Math.PI * 2 * b) / 5 + idx * 0.85;
+      const frac = 0.58 + (b / 5) * 0.42;
+      const rad = b === 4 ? 1.5 : 8.5 + (b % 2) * 3.5;
+      const budCenter = localToWorld(
+        base,
+        basis,
+        Math.cos(a) * rad,
+        length * frac,
+        Math.sin(a) * rad
+      );
 
-      for (let f = 0; f < floretsInTier; f++) {
-        const a = (Math.PI * 2 * f) / floretsInTier + t * 0.95 + idx * 0.7;
-        const ca = Math.cos(a);
-        const sa = Math.sin(a);
-        const reach = 7.4 * scale * tierTaper;
-        const widthF = 3.2 * scale * tierTaper;
-        const heightF = 6.6 * scale * tierTaper;
+      // Fine twig to the bud
+      const branchBase = localToWorld(base, basis, 0, length * (frac - 0.18), 0);
+      prims.push({
+        kind: "line",
+        a: branchBase,
+        b: budCenter,
+        width: 1.0,
+        color: [126, 158, 122],
+        spread: [dirNorm[0] * 20, -32, dirNorm[2] * 20],
+        layer: 0.6,
+        enterStart: Math.min(0.84, enterStart + 0.02),
+        enterEnd: Math.min(0.98, enterStart + 0.16),
+      });
 
-        const pBase = localToWorld(base, basis, ca * 1.1, yPos - 1.0, sa * 1.1);
-        const pLeft = localToWorld(
-          base,
-          basis,
-          ca * (reach * 0.6) - sa * widthF,
-          yPos + heightF * 0.45,
-          sa * (reach * 0.6) + ca * widthF
-        );
-        const pTip = localToWorld(
-          base,
-          basis,
-          ca * reach,
-          yPos + heightF,
-          sa * reach
-        );
-        const pRight = localToWorld(
-          base,
-          basis,
-          ca * (reach * 0.6) + sa * widthF,
-          yPos + heightF * 0.45,
-          sa * (reach * 0.6) - ca * widthF
-        );
-
-        const isLight = (t + f) % 2 === 0;
-        const pStart = Math.min(0.85, enterStart + 0.015 + t * 0.008);
-        const pEnd = Math.min(0.99, pStart + 0.14);
+      // Tiny 3-petal starry white puff
+      for (let p = 0; p < 3; p++) {
+        const pa = (Math.PI * 2 * p) / 3 + a;
+        const pca = Math.cos(pa);
+        const psa = Math.sin(pa);
+        const pBase = budCenter;
+        const pLeft = localToWorld(budCenter, basis, (pca * 3.0 - psa * 2.2), 1.6, (psa * 3.0 + pca * 2.2));
+        const pTip = localToWorld(budCenter, basis, pca * 5.2, 1.0, psa * 5.2);
+        const pRight = localToWorld(budCenter, basis, (pca * 3.0 + psa * 2.2), 1.6, (psa * 3.0 - pca * 2.2));
 
         prims.push({
           kind: "petal",
           verts: [pBase, pLeft, pTip, pRight],
-          baseColor: isLight ? [136, 108, 192] : [118, 90, 174],
-          tipColor: isLight ? [208, 190, 244] : [182, 160, 228],
-          emissive: 0.2,
+          baseColor: [242, 238, 226],
+          tipColor: [255, 255, 252],
+          emissive: 0.24,
           spread: [
-            dirNorm[0] * 26 + ca * 18,
-            -32,
-            dirNorm[2] * 26 + sa * 18,
+            dirNorm[0] * 24 + pca * 14,
+            -30,
+            dirNorm[2] * 24 + psa * 14,
           ],
-          layer: 0.85,
-          enterStart: pStart,
-          enterEnd: pEnd,
-          phase: idx * 1.2 + t * 0.5 + f,
+          layer: 0.88,
+          enterStart: Math.min(0.85, enterStart + 0.025 + b * 0.006),
+          enterEnd: Math.min(0.99, enterStart + 0.16 + b * 0.006),
+          phase: idx * 1.1 + b * 0.6 + p,
         });
       }
     }
   };
 
-  // Slender sage-eucalyptus foliage leaves
-  const addSageLeaf = (
+  // Broad sage-green sunflower foliage leaves
+  const addSunflowerLeaf = (
     base: Vec3,
     dir: Vec3,
     length: number,
@@ -555,7 +597,7 @@ function buildChamomileLavenderGeometry(): Primitive[] {
     const dirNorm = normalize(dir);
     const pBase = base;
     const pLeft = localToWorld(base, basis, leafW, length * 0.42, 4);
-    const pTip = localToWorld(base, basis, 0, length, 7);
+    const pTip = localToWorld(base, basis, 0, length, 8);
     const pRight = localToWorld(base, basis, -leafW, length * 0.42, 4);
 
     prims.push({
@@ -563,7 +605,7 @@ function buildChamomileLavenderGeometry(): Primitive[] {
       verts: [pBase, pLeft, pTip, pRight],
       baseColor: baseCol,
       tipColor: tipCol,
-      emissive: 0.1,
+      emissive: 0.08,
       spread: [dirNorm[0] * 50, dirNorm[1] * 32 - 14, dirNorm[2] * 50],
       layer: 0.92,
       enterStart,
@@ -572,73 +614,61 @@ function buildChamomileLavenderGeometry(): Primitive[] {
     });
   };
 
-  // 13 Chamomile blooms clustered naturally at varied heights and angles
-  const chamomileSpecs: Array<{ pos: Vec3; dir: Vec3; scale: number }> = [
-    { pos: [0, -54, 4], dir: [0, -1, 0.12], scale: 1.08 },
-    { pos: [-22, -48, 16], dir: [-0.28, -0.92, 0.26], scale: 1.02 },
-    { pos: [23, -49, 15], dir: [0.3, -0.92, 0.24], scale: 1.02 },
-    { pos: [2, -38, 32], dir: [0.04, -0.78, 0.62], scale: 1.0 },
-    { pos: [-18, -52, -16], dir: [-0.24, -0.92, -0.28], scale: 0.96 },
-    { pos: [20, -51, -17], dir: [0.26, -0.92, -0.28], scale: 0.96 },
-    { pos: [-40, -34, 6], dir: [-0.58, -0.8, 0.14], scale: 0.92 },
-    { pos: [41, -35, 6], dir: [0.58, -0.8, 0.12], scale: 0.92 },
-    { pos: [-24, -28, 34], dir: [-0.36, -0.68, 0.62], scale: 0.9 },
-    { pos: [24, -29, 33], dir: [0.36, -0.68, 0.62], scale: 0.9 },
-    { pos: [-34, -36, -20], dir: [-0.5, -0.78, -0.36], scale: 0.88 },
-    { pos: [35, -37, -19], dir: [0.5, -0.78, -0.34], scale: 0.88 },
-    { pos: [0, -52, -28], dir: [0, -0.86, -0.5], scale: 0.92 },
+  // 11 Mini Sunflowers arranged in a full, balanced 3D dome
+  const sunflowerSpecs: Array<{ pos: Vec3; dir: Vec3; scale: number }> = [
+    { pos: [0, -56, 4], dir: [0, -1, 0.12], scale: 1.1 },
+    { pos: [-24, -48, 16], dir: [-0.32, -0.9, 0.28], scale: 1.02 },
+    { pos: [25, -49, 15], dir: [0.34, -0.9, 0.26], scale: 1.02 },
+    { pos: [1, -38, 32], dir: [0.02, -0.76, 0.64], scale: 1.0 },
+    { pos: [-20, -52, -18], dir: [-0.28, -0.9, -0.32], scale: 0.96 },
+    { pos: [22, -51, -18], dir: [0.3, -0.9, -0.3], scale: 0.96 },
+    { pos: [-42, -34, 4], dir: [-0.62, -0.76, 0.12], scale: 0.92 },
+    { pos: [42, -35, 4], dir: [0.62, -0.76, 0.1], scale: 0.92 },
+    { pos: [-25, -28, 34], dir: [-0.38, -0.66, 0.64], scale: 0.88 },
+    { pos: [25, -29, 33], dir: [0.38, -0.66, 0.64], scale: 0.88 },
+    { pos: [0, -52, -30], dir: [0, -0.84, -0.54], scale: 0.92 },
   ];
 
-  chamomileSpecs.forEach((c, idx) =>
-    addChamomile(c.pos, c.dir, c.scale, idx, 0.14 + idx * 0.045)
+  sunflowerSpecs.forEach((s, idx) =>
+    addMiniSunflower(s.pos, s.dir, s.scale, idx, 0.14 + idx * 0.05)
   );
 
-  // 12 tall graceful Lavender spikes rising gently through & behind the chamomiles
-  const lavenderSpecs: Array<{
-    base: Vec3;
-    dir: Vec3;
-    length: number;
-    scale: number;
-  }> = [
-    { base: [-10, -44, -6], dir: [-0.14, -0.98, -0.1], length: 44, scale: 1.05 },
-    { base: [12, -45, -8], dir: [0.16, -0.97, -0.12], length: 46, scale: 1.06 },
-    { base: [0, -42, -20], dir: [0, -0.94, -0.34], length: 44, scale: 1.02 },
-    { base: [-30, -36, -6], dir: [-0.42, -0.9, -0.12], length: 40, scale: 0.98 },
-    { base: [31, -37, -5], dir: [0.42, -0.9, -0.1], length: 40, scale: 0.98 },
-    { base: [-14, -34, 22], dir: [-0.22, -0.86, 0.44], length: 34, scale: 0.92 },
-    { base: [15, -34, 21], dir: [0.24, -0.86, 0.44], length: 34, scale: 0.92 },
-    { base: [-44, -26, 16], dir: [-0.62, -0.72, 0.3], length: 34, scale: 0.9 },
-    { base: [44, -27, 15], dir: [0.62, -0.72, 0.28], length: 34, scale: 0.9 },
-    { base: [-26, -38, -24], dir: [-0.38, -0.84, -0.38], length: 38, scale: 0.94 },
-    { base: [26, -38, -24], dir: [0.38, -0.84, -0.38], length: 38, scale: 0.94 },
-    { base: [0, -28, 36], dir: [0, -0.68, 0.72], length: 30, scale: 0.88 },
+  // 14 Baby's Breath sprigs weaving softly around and above the sunflowers
+  const babySpecs: Array<{ base: Vec3; dir: Vec3; length: number }> = [
+    { base: [-12, -44, -6], dir: [-0.18, -0.96, -0.12], length: 42 },
+    { base: [13, -45, -7], dir: [0.18, -0.96, -0.12], length: 44 },
+    { base: [0, -40, -22], dir: [0, -0.92, -0.38], length: 42 },
+    { base: [-32, -36, -8], dir: [-0.46, -0.86, -0.16], length: 38 },
+    { base: [33, -37, -8], dir: [0.46, -0.86, -0.16], length: 38 },
+    { base: [-14, -34, 24], dir: [-0.24, -0.84, 0.46], length: 34 },
+    { base: [15, -34, 23], dir: [0.24, -0.84, 0.46], length: 34 },
+    { base: [-44, -26, 18], dir: [-0.62, -0.7, 0.34], length: 34 },
+    { base: [44, -27, 17], dir: [0.62, -0.7, 0.32], length: 34 },
+    { base: [-30, -36, -24], dir: [-0.42, -0.82, -0.38], length: 36 },
+    { base: [30, -36, -24], dir: [0.42, -0.82, -0.38], length: 36 },
+    { base: [0, -28, 38], dir: [0, -0.66, 0.74], length: 30 },
+    { base: [-38, -28, -2], dir: [-0.64, -0.76, -0.06], length: 34 },
+    { base: [38, -28, -2], dir: [0.64, -0.76, -0.06], length: 34 },
   ];
 
-  lavenderSpecs.forEach((l, idx) =>
-    addLavenderSpike(
-      l.base,
-      l.dir,
-      l.length,
-      l.scale,
-      idx,
-      0.18 + idx * 0.048
-    )
+  babySpecs.forEach((b, idx) =>
+    addBabysBreath(b.base, b.dir, b.length, idx, 0.18 + idx * 0.044)
   );
 
-  // Soft sage-eucalyptus leaves framing the bouquet
+  // Broad sage-green leaves around the perimeter
   const leafCount = 14;
   for (let i = 0; i < leafCount; i++) {
     const a = (Math.PI * 2 * i) / leafCount + 0.14;
     const base: Vec3 = [Math.sin(a) * 34, -18, Math.cos(a) * 34];
     const dir: Vec3 = [Math.sin(a) * 0.72, -0.68, Math.cos(a) * 0.72];
     const isLight = i % 2 === 0;
-    addSageLeaf(
+    addSunflowerLeaf(
       base,
       dir,
       38 + (i % 3) * 6,
-      7.2,
-      isLight ? [88, 128, 106] : [74, 112, 92],
-      isLight ? [132, 170, 148] : [112, 150, 128],
+      9.0,
+      isLight ? [82, 122, 82] : [68, 106, 70],
+      isLight ? [126, 166, 118] : [104, 144, 100],
       i,
       0.22 + (i / leafCount) * 0.52
     );
@@ -674,7 +704,7 @@ export default function Bouquet3DCanvas({
       "(prefers-reduced-motion: reduce)"
     ).matches;
 
-    const geometry = buildChamomileLavenderGeometry();
+    const geometry = buildSunflowerBouquetGeometry();
     const lightDir = normalize([0.36, -0.68, 0.64]);
     const driftingPetals: DriftingPetal3D[] = [];
 
@@ -1121,7 +1151,7 @@ export default function Bouquet3DCanvas({
       <div
         ref={hitZoneRef}
         role="application"
-        aria-label="Buket bunga chamomile dan lavender 3D interaktif, geser untuk memutar, cubit untuk zoom, atau ketuk untuk hembusan kelopak"
+        aria-label="Buket bunga matahari mini dan baby's breath 3D interaktif, geser untuk memutar, cubit untuk zoom, atau ketuk untuk hembusan kelopak"
         className="absolute translate-y-2 h-[240px] w-[215px] rounded-full touch-none select-none cursor-grab active:cursor-grabbing sm:h-[280px] sm:w-[255px]"
         style={{ pointerEvents: "none" }}
       />

@@ -14,6 +14,7 @@ export interface TimeOfDayPreset {
   bouquetHeadline: string;
   bouquetSubtext: string;
   bouquetClosing: string;
+  batteryPrompt: string;
   checkInPrompt: string;
   checkInOptions: CheckInOption[];
 }
@@ -23,9 +24,9 @@ export interface SurpriseConfig {
   recipientName: string;
   /** Path file audio di folder public/ */
   audioUrl: string;
-  /** Waktu mulai lagu dalam detik (1:29 = 89 detik) */
+  /** Waktu mulai lagu dalam detik */
   audioStartSeconds: number;
-  /** Batas akhir lagu dalam detik dengan fade-out (1:57 = 117 detik) */
+  /** Batas akhir lagu dalam detik dengan fade-out */
   audioLoopEndSeconds: number;
   /** Preset warna, suasana, dan copywriting otomatis berdasarkan jam */
   presets: Record<TimeOfDay, TimeOfDayPreset>;
@@ -61,47 +62,66 @@ const SHARED_CHECK_IN_OPTIONS: CheckInOption[] = [
 export const SURPRISE_CONFIG: SurpriseConfig = {
   recipientName: "",
   audioUrl: "/music.mp3",
-  audioStartSeconds: 89, // 01:29
-  audioLoopEndSeconds: 117, // 01:57
+  audioStartSeconds: 89,
+  audioLoopEndSeconds: 117,
   presets: {
     morning: {
       id: "morning",
-      themeColor: "#dcecf8",
-      introHeadline: "Pagi, Kak! Udah bangun?",
-      introSubtext: "Scroll pelan-pelan ke bawah dulu ya",
-      bouquetHeadline: "Semoga hari ini santai dan lancar.",
+      themeColor: "#e8efe3",
+      introHeadline: "Halo Kak, pagi ini aman?",
+      introSubtext: "Scroll pelan-pelan dulu ya",
+      bouquetHeadline: "Semoga hari ini lebih santai dari kemarin.",
       bouquetSubtext:
-        "Jangan lupa sarapan sama minum air putih dulu ya, Kak.",
-      bouquetClosing: "Have a nice day!",
+        "Pelan-pelan aja ngerjainnya, jangan lupa sarapan sama minum air putih ya, Kak.",
+      bouquetClosing: "Have a good one today!",
+      batteryPrompt: "Baterai pagi ini berapa persen, Kak?",
       checkInPrompt: "Pagi ini lagi butuh apa, Kak?",
       checkInOptions: SHARED_CHECK_IN_OPTIONS,
     },
     afternoon: {
       id: "afternoon",
-      themeColor: "#241e33",
-      introHeadline: "Gimana hari ini, Kak?",
+      themeColor: "#f3e7cf",
+      introHeadline: "Halo Kak, hari ini aman?",
       introSubtext: "Break bentar yuk, scroll ke bawah ya",
-      bouquetHeadline: "Bentaran lagi hari ini kelar kok.",
+      bouquetHeadline: "Semoga sisa hari ini lancar terus.",
       bouquetSubtext:
-        "Kalau udah mulai capek, istirahat bentar aja dulu ya, Kak.",
+        "Kalau udah mulai capek atau bosen, istirahat bentar aja dulu ya, Kak.",
       bouquetClosing: "Semangat dikit lagi!",
+      batteryPrompt: "Baterai hari ini sisa berapa persen, Kak?",
       checkInPrompt: "Sore ini lagi butuh apa, Kak?",
       checkInOptions: SHARED_CHECK_IN_OPTIONS,
     },
     night: {
       id: "night",
-      themeColor: "#121826",
-      introHeadline: "Capek ya hari ini, Kak?",
-      introSubtext: "Scroll pelan-pelan ke bawah ya",
+      themeColor: "#14201c",
+      introHeadline: "Halo Kak, hari ini gimana?",
+      introSubtext: "Tarik napas dulu, scroll pelan-pelan ya",
       bouquetHeadline: "Akhirnya hari ini kelar juga.",
       bouquetSubtext:
         "Udah cukup buat hari ini, sekarang santai dulu dan istirahat ya, Kak.",
       bouquetClosing: "Have a good rest tonight!",
-      checkInPrompt: "Lagi butuh apa nih, Kak?",
+      batteryPrompt: "Baterai hari ini sisa berapa persen, Kak?",
+      checkInPrompt: "Malam ini lagi butuh apa, Kak?",
       checkInOptions: SHARED_CHECK_IN_OPTIONS,
     },
   },
 };
+
+export function getBatteryFeedback(level: number): string {
+  if (level <= 15) {
+    return "Waduh udah mode hemat daya banget nih. Langsung rebahan aja, HP taruh dulu ya, Kak.";
+  }
+  if (level <= 35) {
+    return "Lumayan lowbat nih. Kayaknya butuh jajan manis, es kopi, atau tidur darurat.";
+  }
+  if (level <= 60) {
+    return "Masih aman lah ya setengah lagi. Jangan diforsir, sisain tenaga buat santai nanti.";
+  }
+  if (level <= 85) {
+    return "Wah masih oke banget nih energinya. Semoga mood-nya juga ikut aman sampai malam.";
+  }
+  return "Full charge nih ceritanya! Bagi-bagi dong energinya, semoga harinya seru terus ya, Kak.";
+}
 
 export function resolveTimeOfDay(search: string, hour: number): TimeOfDay {
   const params = new URLSearchParams(search);

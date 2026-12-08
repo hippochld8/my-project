@@ -1,15 +1,17 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
-  <rect width="64" height="64" rx="18" fill="#151c2c" />
+  <rect width="64" height="64" rx="18" fill="#14201c" />
   <g transform="translate(32 32)">
-    <ellipse cx="0" cy="-14.5" rx="4.6" ry="9.5" fill="#faf6ee" />
-    <ellipse cx="0" cy="-14.5" rx="4.6" ry="9.5" fill="#faf6ee" transform="rotate(45)" />
-    <ellipse cx="0" cy="-14.5" rx="4.6" ry="9.5" fill="#faf6ee" transform="rotate(90)" />
-    <ellipse cx="0" cy="-14.5" rx="4.6" ry="9.5" fill="#faf6ee" transform="rotate(135)" />
-    <ellipse cx="0" cy="-14.5" rx="4.6" ry="9.5" fill="#faf6ee" transform="rotate(180)" />
-    <ellipse cx="0" cy="-14.5" rx="4.6" ry="9.5" fill="#faf6ee" transform="rotate(225)" />
-    <ellipse cx="0" cy="-14.5" rx="4.6" ry="9.5" fill="#faf6ee" transform="rotate(270)" />
-    <ellipse cx="0" cy="-14.5" rx="4.6" ry="9.5" fill="#faf6ee" transform="rotate(315)" />
-    <circle cx="0" cy="0" r="8.2" fill="#f4c459" />
-    <circle cx="-2" cy="-2" r="2.8" fill="#ffe194" opacity="0.65" />
+    <ellipse cx="0" cy="-15" rx="4.2" ry="9.5" fill="#f7c948" />
+    <ellipse cx="0" cy="-15" rx="4.2" ry="9.5" fill="#f7c948" transform="rotate(36)" />
+    <ellipse cx="0" cy="-15" rx="4.2" ry="9.5" fill="#f7c948" transform="rotate(72)" />
+    <ellipse cx="0" cy="-15" rx="4.2" ry="9.5" fill="#f7c948" transform="rotate(108)" />
+    <ellipse cx="0" cy="-15" rx="4.2" ry="9.5" fill="#f7c948" transform="rotate(144)" />
+    <ellipse cx="0" cy="-15" rx="4.2" ry="9.5" fill="#f7c948" transform="rotate(180)" />
+    <ellipse cx="0" cy="-15" rx="4.2" ry="9.5" fill="#f7c948" transform="rotate(216)" />
+    <ellipse cx="0" cy="-15" rx="4.2" ry="9.5" fill="#f7c948" transform="rotate(252)" />
+    <ellipse cx="0" cy="-15" rx="4.2" ry="9.5" fill="#f7c948" transform="rotate(288)" />
+    <ellipse cx="0" cy="-15" rx="4.2" ry="9.5" fill="#f7c948" transform="rotate(324)" />
+    <circle cx="0" cy="0" r="8.6" fill="#5c3a21" />
+    <circle cx="-2" cy="-2" r="3" fill="#825634" opacity="0.7" />
   </g>
 </svg>

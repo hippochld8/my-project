@@ -3,7 +3,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "Daily Reminder",
-  description: "Tarik napas bentar, waktunya istirahat malam ini.",
+  description: "Pengingat santai harian buat hari ini.",
   robots: {
     index: false,
     follow: false,
@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#121826",
+  themeColor: "#14201c",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -31,7 +31,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           rel="stylesheet"
         />
       </head>
-      <body className="min-h-full bg-[#121826] text-[#f4efe6] font-sans selection:bg-[#f5d599]/25">
+      <body className="min-h-full bg-[#14201c] text-[#f5f0e1] font-sans selection:bg-[#e9c46a]/30">
         {children}
       </body>
     </html>

@@ -9,8 +9,10 @@ import {
   useSyncExternalStore,
 } from "react";
 import {
+  getBatteryFeedback,
   resolveTimeOfDay,
   SURPRISE_CONFIG,
+  type CheckInOption,
   type TimeOfDay,
 } from "../config";
 import { SurpriseAudioPlayer } from "../lib/musicEngine";
@@ -40,67 +42,81 @@ interface ThemeStyleTokens {
   optionSelected: string;
   divider: string;
   replyText: string;
+  batteryFrame: string;
+  sliderTrackBg: string;
 }
 
 const THEME_STYLES: Record<TimeOfDay, ThemeStyleTokens> = {
   morning: {
-    mainBg: "bg-[#dcecf8] text-[#1d2c42]",
-    heading: "text-[#1d2c42]",
-    subtext: "text-[#475d78]",
-    mutedText: "text-[#5b718c]",
-    closingText: "text-[#9c6222]",
-    signText: "text-[#6e5694]",
+    mainBg: "bg-[#e8efe3] text-[#1f2e24]",
+    heading: "text-[#1f2e24]",
+    subtext: "text-[#495f4e]",
+    mutedText: "text-[#5f7463]",
+    closingText: "text-[#a46920]",
+    signText: "text-[#517254]",
     controlBtn:
-      "border-[#1d2c42]/12 bg-white/65 text-[#1d2c42] hover:bg-white/85",
+      "border-[#1f2e24]/12 bg-white/65 text-[#1f2e24] hover:bg-white/85",
     resetBtn:
-      "border-[#1d2c42]/12 bg-white/65 text-[#475d78] hover:bg-white/85",
-    cardBg: "border-[#1d2c42]/10 bg-white/60",
+      "border-[#1f2e24]/12 bg-white/65 text-[#495f4e] hover:bg-white/85",
+    cardBg: "border-[#1f2e24]/10 bg-white/62",
     optionIdle:
-      "border-[#1d2c42]/10 bg-white/55 text-[#2d415c] hover:border-[#1d2c42]/22 hover:bg-white/85",
+      "border-[#1f2e24]/10 bg-white/55 text-[#2b3f31] hover:border-[#1f2e24]/24 hover:bg-white/85",
     optionSelected:
-      "border-[#b8732a]/50 bg-[#f6e4c6]/70 text-[#1d2c42]",
-    divider: "border-[#1d2c42]/10",
-    replyText: "text-[#8a551c]",
+      "border-[#c48b28]/55 bg-[#f7e7bf]/75 text-[#1f2e24]",
+    divider: "border-[#1f2e24]/10",
+    replyText: "text-[#8e5816]",
+    batteryFrame: "border-[#1f2e24]/22 bg-white/55",
+    sliderTrackBg: "rgba(31, 46, 36, 0.14)",
   },
   afternoon: {
-    mainBg: "bg-[#241e33] text-[#fbf3ea]",
-    heading: "text-[#fbf3ea]",
-    subtext: "text-[#e3d2d5]",
-    mutedText: "text-[#cbb6bc]",
-    closingText: "text-[#fbd09d]",
-    signText: "text-[#e6cbf8]",
+    mainBg: "bg-[#f3e7cf] text-[#2e2418]",
+    heading: "text-[#2e2418]",
+    subtext: "text-[#5f4d39]",
+    mutedText: "text-[#78634c]",
+    closingText: "text-[#a85f1e]",
+    signText: "text-[#5b7048]",
     controlBtn:
-      "border-white/15 bg-white/[0.10] text-[#fbf3ea] hover:bg-white/[0.18]",
+      "border-[#2e2418]/12 bg-white/62 text-[#2e2418] hover:bg-white/85",
     resetBtn:
-      "border-white/15 bg-white/[0.10] text-[#e3d2d5] hover:bg-white/[0.18]",
-    cardBg: "border-white/14 bg-white/[0.07]",
+      "border-[#2e2418]/12 bg-white/62 text-[#5f4d39] hover:bg-white/85",
+    cardBg: "border-[#2e2418]/10 bg-white/58",
     optionIdle:
-      "border-white/12 bg-white/[0.05] text-[#eee0e2] hover:border-white/26 hover:bg-white/[0.11]",
+      "border-[#2e2418]/10 bg-white/52 text-[#3c2f20] hover:border-[#2e2418]/24 hover:bg-white/82",
     optionSelected:
-      "border-[#fbd09d]/60 bg-[#fbd09d]/16 text-[#fbf3ea]",
-    divider: "border-white/12",
-    replyText: "text-[#fbd09d]",
+      "border-[#c27b26]/55 bg-[#f6dfb0]/80 text-[#2e2418]",
+    divider: "border-[#2e2418]/10",
+    replyText: "text-[#944f15]",
+    batteryFrame: "border-[#2e2418]/22 bg-white/55",
+    sliderTrackBg: "rgba(46, 36, 24, 0.15)",
   },
   night: {
-    mainBg: "bg-[#121826] text-[#f4efe6]",
-    heading: "text-[#f4efe6]",
-    subtext: "text-[#b7bfd1]",
-    mutedText: "text-[#98a3ba]",
-    closingText: "text-[#f5d599]",
-    signText: "text-[#d8c4f0]",
+    mainBg: "bg-[#14201c] text-[#f5f0e1]",
+    heading: "text-[#f5f0e1]",
+    subtext: "text-[#bdd0c2]",
+    mutedText: "text-[#95ae9d]",
+    closingText: "text-[#f4cf72]",
+    signText: "text-[#bad8b8]",
     controlBtn:
-      "border-white/12 bg-white/[0.08] text-[#f4efe6] hover:bg-white/[0.15]",
+      "border-white/12 bg-white/[0.08] text-[#f5f0e1] hover:bg-white/[0.15]",
     resetBtn:
-      "border-white/12 bg-white/[0.08] text-[#d5dce8] hover:bg-white/[0.15]",
-    cardBg: "border-white/10 bg-white/[0.04]",
+      "border-white/12 bg-white/[0.08] text-[#cfe0d3] hover:bg-white/[0.15]",
+    cardBg: "border-white/10 bg-white/[0.045]",
     optionIdle:
-      "border-white/10 bg-white/[0.03] text-[#ccd3e3] hover:border-white/22 hover:bg-white/[0.08]",
+      "border-white/10 bg-white/[0.03] text-[#d5e3d8] hover:border-white/22 hover:bg-white/[0.08]",
     optionSelected:
-      "border-[#f5d599]/55 bg-[#f5d599]/14 text-[#f4efe6]",
-    divider: "border-white/8",
-    replyText: "text-[#f5d599]",
+      "border-[#f4cf72]/55 bg-[#f4cf72]/15 text-[#f5f0e1]",
+    divider: "border-white/10",
+    replyText: "text-[#f4cf72]",
+    batteryFrame: "border-white/22 bg-white/[0.05]",
+    sliderTrackBg: "rgba(255, 255, 255, 0.14)",
   },
 };
+
+function getBatteryColor(level: number): string {
+  if (level <= 20) return "#dc6b5a";
+  if (level <= 50) return "#e2a43b";
+  return "#6ca670";
+}
 
 export default function SurpriseExperience() {
   const [isMuted, setIsMuted] = useState(false);
@@ -108,11 +124,15 @@ export default function SurpriseExperience() {
   const [selectedCheckInId, setSelectedCheckInId] = useState<string | null>(
     null
   );
+  const [batteryLevel, setBatteryLevel] = useState<number>(60);
+  const [hasAdjustedBattery, setHasAdjustedBattery] = useState(false);
 
   const playerRef = useRef<SurpriseAudioPlayer | null>(null);
   const progressRef = useRef(0);
   const parallaxRef = useRef({ x: 0, y: 0 });
   const bouquetRef = useRef<Bouquet3DController | null>(null);
+  const lastNotifiedBatteryRef = useRef<number | null>(null);
+  const batteryNotifyTimerRef = useRef<number | null>(null);
 
   // Direct DOM refs for 60/120fps zero-rerender scroll parallax
   const introElRef = useRef<HTMLDivElement | null>(null);
@@ -121,7 +141,7 @@ export default function SurpriseExperience() {
   const msgLine2Ref = useRef<HTMLParagraphElement | null>(null);
   const msgLine3Ref = useRef<HTMLParagraphElement | null>(null);
   const msgSignRef = useRef<HTMLParagraphElement | null>(null);
-  const checkInRef = useRef<HTMLDivElement | null>(null);
+  const interactiveWrapRef = useRef<HTMLDivElement | null>(null);
 
   const search = useSyncExternalStore(
     subscribeNoop,
@@ -154,6 +174,71 @@ export default function SurpriseExperience() {
     [preset.checkInOptions, selectedCheckInId]
   );
 
+  const sendNotification = useCallback(
+    (type: "battery" | "checkin", value: string) => {
+      try {
+        void fetch("/api/notify", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            type,
+            value,
+            timeOfDay,
+            recipientName: recipientName.trim(),
+          }),
+          keepalive: true,
+        }).catch(() => {});
+      } catch {
+        // Never interrupt the user experience if notification fails
+      }
+    },
+    [timeOfDay, recipientName]
+  );
+
+  const handleSelectCheckIn = useCallback(
+    (option: CheckInOption) => {
+      setSelectedCheckInId(option.id);
+      sendNotification("checkin", option.label);
+    },
+    [sendNotification]
+  );
+
+  const commitBatteryNotification = useCallback(
+    (level: number) => {
+      if (batteryNotifyTimerRef.current !== null) {
+        window.clearTimeout(batteryNotifyTimerRef.current);
+        batteryNotifyTimerRef.current = null;
+      }
+      if (lastNotifiedBatteryRef.current === level) return;
+      lastNotifiedBatteryRef.current = level;
+      sendNotification("battery", `${level}%`);
+    },
+    [sendNotification]
+  );
+
+  const handleBatteryChange = useCallback(
+    (nextLevel: number) => {
+      setBatteryLevel(nextLevel);
+      setHasAdjustedBattery(true);
+
+      if (batteryNotifyTimerRef.current !== null) {
+        window.clearTimeout(batteryNotifyTimerRef.current);
+      }
+      batteryNotifyTimerRef.current = window.setTimeout(() => {
+        commitBatteryNotification(nextLevel);
+      }, 750);
+    },
+    [commitBatteryNotification]
+  );
+
+  useEffect(() => {
+    return () => {
+      if (batteryNotifyTimerRef.current !== null) {
+        window.clearTimeout(batteryNotifyTimerRef.current);
+      }
+    };
+  }, []);
+
   // Sync browser chrome theme-color & body background with active time of day
   useEffect(() => {
     document.body.style.backgroundColor = preset.themeColor;
@@ -163,7 +248,7 @@ export default function SurpriseExperience() {
     }
   }, [preset.themeColor]);
 
-  // Preload audio & start immediately from 1:29 with fade-in (and silent unlock on first gesture if browser blocks autoplay)
+  // Preload audio & start immediately with fade-in (and silent unlock on first gesture)
   useEffect(() => {
     const player = new SurpriseAudioPlayer(
       SURPRISE_CONFIG.audioUrl,
@@ -194,10 +279,8 @@ export default function SurpriseExperience() {
       window.removeEventListener("keydown", unlockAudio);
     };
 
-    // Attempt immediate autoplay right on page open
     unlockAudio();
 
-    // Silent fallback unlock on first touch, scroll, wheel, or key press
     window.addEventListener("pointerdown", unlockAudio, { passive: true });
     window.addEventListener("pointerup", unlockAudio, { passive: true });
     window.addEventListener("touchstart", unlockAudio, { passive: true });
@@ -214,28 +297,33 @@ export default function SurpriseExperience() {
     };
   }, []);
 
-  // Scroll & tilt parallax directly via DOM refs (zero React re-renders)
+  // Scroll & tilt parallax directly via DOM refs (blur-to-sharp rise text reveal)
   useEffect(() => {
     const cleanName = recipientName.trim();
     document.title = cleanName
       ? `Daily Reminder · Kak ${cleanName}`
       : "Daily Reminder";
 
+    const reducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
     const easeOut = (t: number) => 1 - Math.pow(1 - t, 3);
 
-    const slideLine = (
+    const blurRiseLine = (
       el: HTMLElement | null,
       p: number,
       start: number,
       end: number,
-      fromX: number
+      fromY: number
     ) => {
       if (!el) return;
       const raw = Math.max(0, Math.min(1, (p - start) / (end - start)));
       const e = easeOut(raw);
-      const x = (1 - e) * fromX;
+      const y = (1 - e) * fromY;
+      const blurPx = reducedMotion ? 0 : (1 - e) * 6;
       el.style.opacity = e.toFixed(3);
-      el.style.transform = `translate3d(${x.toFixed(1)}px, 0, 0)`;
+      el.style.transform = `translate3d(0, ${y.toFixed(1)}px, 0)`;
+      el.style.filter = blurPx > 0.15 ? `blur(${blurPx.toFixed(1)}px)` : "none";
     };
 
     const applyParallaxDom = (p: number) => {
@@ -256,17 +344,17 @@ export default function SurpriseExperience() {
         bouquetWrapRef.current.style.transform = `translate3d(0, ${bouquetY.toFixed(1)}px, 0)`;
       }
 
-      slideLine(msgLine1Ref.current, p, 0.42, 0.78, -42);
-      slideLine(msgLine2Ref.current, p, 0.52, 0.86, 42);
-      slideLine(msgLine3Ref.current, p, 0.62, 0.94, -36);
-      slideLine(msgSignRef.current, p, 0.7, 0.96, 30);
+      blurRiseLine(msgLine1Ref.current, p, 0.4, 0.74, 24);
+      blurRiseLine(msgLine2Ref.current, p, 0.5, 0.82, 22);
+      blurRiseLine(msgLine3Ref.current, p, 0.6, 0.9, 18);
+      blurRiseLine(msgSignRef.current, p, 0.68, 0.94, 16);
 
-      if (checkInRef.current) {
-        const rawCheck = Math.max(0, Math.min(1, (p - 0.74) / 0.26));
-        const eCheck = easeOut(rawCheck);
-        const yCheck = (1 - eCheck) * 20;
-        checkInRef.current.style.opacity = eCheck.toFixed(3);
-        checkInRef.current.style.transform = `translate3d(0, ${yCheck.toFixed(1)}px, 0)`;
+      if (interactiveWrapRef.current) {
+        const rawCards = Math.max(0, Math.min(1, (p - 0.72) / 0.28));
+        const eCards = easeOut(rawCards);
+        const yCards = (1 - eCards) * 22;
+        interactiveWrapRef.current.style.opacity = eCards.toFixed(3);
+        interactiveWrapRef.current.style.transform = `translate3d(0, ${yCards.toFixed(1)}px, 0)`;
       }
     };
 
@@ -344,10 +432,11 @@ export default function SurpriseExperience() {
   }, []);
 
   const displayName = recipientName.trim();
+  const batteryColor = getBatteryColor(batteryLevel);
 
   return (
     <main className={`relative min-h-[100dvh] w-full ${theme.mainBg}`}>
-      {/* Adaptive Morning / Sunset / Night Sky Canvas */}
+      {/* Adaptive Sage Matcha / Honey Butter / Forest Pine Sky Canvas */}
       <FireworksCanvas
         active={true}
         timeOfDay={timeOfDay}
@@ -460,7 +549,7 @@ export default function SurpriseExperience() {
           </div>
         </section>
 
-        {/* Section 2: 3D Chamomile & Lavender Bouquet + Message + Mini Check-in */}
+        {/* Section 2: 3D Mini Sunflower & Baby's Breath Bouquet + Message + Interactive Cards */}
         <section className="flex min-h-[100svh] flex-col items-center justify-center px-4 pt-6 pb-[max(4rem,env(safe-area-inset-bottom))] text-center sm:px-6">
           <div
             ref={bouquetWrapRef}
@@ -520,53 +609,135 @@ export default function SurpriseExperience() {
             )}
           </div>
 
-          {/* Mini Check-in */}
+          {/* Interactive Cards: Battery Energy Slider + Mini Check-in */}
           <div
-            ref={checkInRef}
-            className={`mt-10 w-full max-w-sm rounded-2xl border px-5 py-6 text-left backdrop-blur-md will-change-transform sm:mt-12 sm:max-w-md sm:px-6 ${theme.cardBg}`}
+            ref={interactiveWrapRef}
+            className="mt-10 flex w-full max-w-sm flex-col gap-5 will-change-transform sm:mt-12 sm:max-w-md"
             style={{ opacity: 0 }}
           >
-            <p
-              className={`text-center font-serif text-2xl tracking-[-0.01em] ${theme.heading}`}
+            {/* Battery Energy Slider */}
+            <div
+              className={`w-full rounded-2xl border px-5 py-6 text-center backdrop-blur-md sm:px-6 ${theme.cardBg}`}
             >
-              {preset.checkInPrompt}
-            </p>
+              <p
+                className={`font-serif text-2xl tracking-[-0.01em] ${theme.heading}`}
+              >
+                {preset.batteryPrompt}
+              </p>
 
-            <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-              {preset.checkInOptions.map((option) => {
-                const isSelected = selectedCheckInId === option.id;
-                return (
-                  <button
-                    key={option.id}
-                    type="button"
-                    onClick={() => setSelectedCheckInId(option.id)}
-                    aria-pressed={isSelected}
-                    className={`min-h-[44px] rounded-xl border px-3.5 py-2.5 text-left text-sm leading-snug transition-colors duration-200 active:scale-[0.98] ${
-                      isSelected ? theme.optionSelected : theme.optionIdle
+              {/* Visual Battery Bar */}
+              <div className="mt-5 flex items-center justify-center gap-1.5">
+                <div
+                  className={`relative h-12 w-full max-w-[230px] overflow-hidden rounded-xl border-2 p-1 ${theme.batteryFrame}`}
+                >
+                  <div
+                    className="h-full rounded-lg"
+                    style={{
+                      width: `${Math.max(4, batteryLevel)}%`,
+                      backgroundColor: batteryColor,
+                      transitionProperty: "width, background-color",
+                      transitionDuration: "180ms",
+                    }}
+                  />
+                  <span
+                    className={`pointer-events-none absolute inset-0 flex items-center justify-center text-sm font-semibold tabular-nums ${
+                      batteryLevel >= 45 ? "text-white drop-shadow-xs" : theme.heading
                     }`}
                   >
-                    {option.label}
-                  </button>
-                );
-              })}
+                    {batteryLevel}%
+                  </span>
+                </div>
+                <div
+                  className="h-5 w-1.5 rounded-r-sm opacity-60"
+                  style={{ backgroundColor: batteryColor }}
+                  aria-hidden="true"
+                />
+              </div>
+
+              <div className="mt-4 px-1">
+                <input
+                  type="range"
+                  min={0}
+                  max={100}
+                  step={5}
+                  value={batteryLevel}
+                  aria-label="Persentase baterai energi hari ini"
+                  onChange={(e) => handleBatteryChange(Number(e.target.value))}
+                  onPointerUp={() => commitBatteryNotification(batteryLevel)}
+                  onTouchEnd={() => commitBatteryNotification(batteryLevel)}
+                  onKeyUp={() => commitBatteryNotification(batteryLevel)}
+                  className="battery-slider w-full"
+                  style={{
+                    color: batteryColor,
+                    background: `linear-gradient(to right, ${batteryColor} 0%, ${batteryColor} ${batteryLevel}%, ${theme.sliderTrackBg} ${batteryLevel}%, ${theme.sliderTrackBg} 100%)`,
+                    borderRadius: "9999px",
+                    height: "10px",
+                  }}
+                />
+              </div>
+
+              <div
+                aria-live="polite"
+                className={`mt-4 min-h-[2.75rem] border-t pt-3.5 text-center ${theme.divider}`}
+              >
+                {hasAdjustedBattery ? (
+                  <p className={`text-sm leading-relaxed ${theme.replyText}`}>
+                    {getBatteryFeedback(batteryLevel)}
+                  </p>
+                ) : (
+                  <p className={`text-xs leading-relaxed ${theme.mutedText}`}>
+                    Geser aja sesuai energi hari ini ya, Kak
+                  </p>
+                )}
+              </div>
             </div>
 
+            {/* Mini Check-in */}
             <div
-              aria-live="polite"
-              className={`mt-4 min-h-[2.75rem] border-t pt-3.5 text-center ${theme.divider}`}
+              className={`w-full rounded-2xl border px-5 py-6 text-left backdrop-blur-md sm:px-6 ${theme.cardBg}`}
             >
-              {selectedOption ? (
-                <p
-                  key={selectedOption.id}
-                  className={`text-sm leading-relaxed ${theme.replyText}`}
-                >
-                  {selectedOption.reply}
-                </p>
-              ) : (
-                <p className={`text-xs leading-relaxed ${theme.mutedText}`}>
-                  Pilih salah satu aja ya, Kak
-                </p>
-              )}
+              <p
+                className={`text-center font-serif text-2xl tracking-[-0.01em] ${theme.heading}`}
+              >
+                {preset.checkInPrompt}
+              </p>
+
+              <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                {preset.checkInOptions.map((option) => {
+                  const isSelected = selectedCheckInId === option.id;
+                  return (
+                    <button
+                      key={option.id}
+                      type="button"
+                      onClick={() => handleSelectCheckIn(option)}
+                      aria-pressed={isSelected}
+                      className={`min-h-[44px] rounded-xl border px-3.5 py-2.5 text-left text-sm leading-snug transition-colors duration-200 active:scale-[0.98] ${
+                        isSelected ? theme.optionSelected : theme.optionIdle
+                      }`}
+                    >
+                      {option.label}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div
+                aria-live="polite"
+                className={`mt-4 min-h-[2.75rem] border-t pt-3.5 text-center ${theme.divider}`}
+              >
+                {selectedOption ? (
+                  <p
+                    key={selectedOption.id}
+                    className={`text-sm leading-relaxed ${theme.replyText}`}
+                  >
+                    {selectedOption.reply}
+                  </p>
+                ) : (
+                  <p className={`text-xs leading-relaxed ${theme.mutedText}`}>
+                    Pilih salah satu aja ya, Kak
+                  </p>
+                )}
+              </div>
             </div>
           </div>
         </section>

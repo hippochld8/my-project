@@ -1,0 +1,103 @@
+import { NextResponse } from "next/server";
+
+interface NotifyPayload {
+  type?: unknown;
+  value?: unknown;
+  timeOfDay?: unknown;
+  recipientName?: unknown;
+}
+
+const TIME_LABELS: Record<string, string> = {
+  morning: "Pagi",
+  afternoon: "Sore",
+  night: "Malam",
+};
+
+export async function POST(request: Request) {
+  let body: NotifyPayload;
+  try {
+    body = (await request.json()) as NotifyPayload;
+  } catch {
+    return NextResponse.json({ ok: false, error: "Invalid JSON" }, { status: 400 });
+  }
+
+  const type =
+    body.type === "battery" || body.type === "checkin" ? body.type : null;
+  const rawValue = typeof body.value === "string" ? body.value.trim() : "";
+
+  if (!type || !rawValue) {
+    return NextResponse.json({ ok: false, error: "Missing fields" }, { status: 400 });
+  }
+
+  const value = rawValue.slice(0, 120);
+  const timeKey =
+    typeof body.timeOfDay === "string" ? body.timeOfDay.trim() : "";
+  const timeLabel = TIME_LABELS[timeKey] ?? "Unknown";
+  const recipient =
+    typeof body.recipientName === "string" && body.recipientName.trim()
+      ? ` (${body.recipientName.trim().slice(0, 32)})`
+      : "";
+
+  const title =
+    type === "battery"
+      ? "Daily Reminder: Baterai Energi"
+      : "Daily Reminder: Mini Check-in";
+
+  const message =
+    type === "battery"
+      ? `Baterai hari ini${recipient}: ${value} [Mode ${timeLabel}]`
+      : `Pilihan check-in${recipient}: "${value}" [Mode ${timeLabel}]`;
+
+  const tasks: Promise<Response>[] = [];
+
+  const ntfyTopic = process.env.NTFY_TOPIC?.trim();
+  if (ntfyTopic) {
+    tasks.push(
+      fetch(`https://ntfy.sh/${encodeURIComponent(ntfyTopic)}`, {
+        method: "POST",
+        headers: {
+          Title: title,
+          Priority: "default",
+        },
+        body: message,
+      })
+    );
+  }
+
+  const discordUrl = process.env.DISCORD_WEBHOOK_URL?.trim();
+  if (discordUrl) {
+    tasks.push(
+      fetch(discordUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ content: `**${title}**\n${message}` }),
+      })
+    );
+  }
+
+  const telegramToken = process.env.TELEGRAM_BOT_TOKEN?.trim();
+  const telegramChatId = process.env.TELEGRAM_CHAT_ID?.trim();
+  if (telegramToken && telegramChatId) {
+    tasks.push(
+      fetch(`https://api.telegram.org/bot${telegramToken}/sendMessage`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          chat_id: telegramChatId,
+          text: `${title}\n${message}`,
+        }),
+      })
+    );
+  }
+
+  if (tasks.length === 0) {
+    return NextResponse.json({ ok: true, delivered: false });
+  }
+
+  const results = await Promise.allSettled(tasks);
+  const delivered = results.some(
+    (r) => r.status === "fulfilled" && r.value.ok
+  );
+
+  return NextResponse.json({ ok: true, delivered });
+}
