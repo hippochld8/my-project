@@ -35,21 +35,21 @@ export interface SurpriseConfig {
 const SHARED_CHECK_IN_OPTIONS: CheckInOption[] = [
   {
     id: "story",
-    label: "Pengen cerita tentang hari ini",
+    label: "Ada cerita random nih",
     reply:
-      "Duduk manis dulu, langsung kirim aja voice note atau ketikan panjangnya di chat. Udah siap jadi pendengar setia nih.",
+      "Gas, langsung tumpahin aja di chat. Mau cerita serius atau kejadian aneh hari ini juga siap dengerin kok.",
   },
   {
-    id: "kdrama",
-    label: "Butuh rekomendasi drakor",
+    id: "snack",
+    label: "Lagi pengen jajan sesuatu",
     reply:
-      "Siap laksanakan! Tinggal sebut mau yang bikin susah tidur mikirin plot twist atau yang bikin senyum-senyum sendiri.",
+      "Valid banget sih, abis capek emang obatnya jajan. Lagi kepikiran yang manis, gurih, atau es kopi nih, Kak?",
   },
   {
-    id: "music",
-    label: "Butuh rekomendasi lagu",
+    id: "bored",
+    label: "Lagi bosen, butuh hiburan",
     reply:
-      "Gampang, playlist masih banyak banget yang belum keluar. Lagi pengen yang bikin semangat atau yang cocok buat bengong di jalan?",
+      "Kebetulan banget nih, chat aja ya. Mau bahas hal random, tebak-tebakan garing, atau ngobrol ngalor ngidul juga hayuk.",
   },
   {
     id: "nothing",
