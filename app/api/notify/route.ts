@@ -53,7 +53,7 @@ export async function POST(request: Request) {
   const rawNtfy = process.env.NTFY_TOPIC?.trim();
   if (rawNtfy) {
     const cleanedTopic = rawNtfy
-      .replace(/^https?:\/\/ntfy\.sh\//i, "")
+      .replace(/^(?:https?:\/\/)?ntfy\.sh\//i, "")
       .replace(/^\/+|\/+$/g, "");
     if (cleanedTopic) {
       tasks.push(
