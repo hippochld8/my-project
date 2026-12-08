@@ -50,18 +50,23 @@ export async function POST(request: Request) {
 
   const tasks: Promise<Response>[] = [];
 
-  const ntfyTopic = process.env.NTFY_TOPIC?.trim();
-  if (ntfyTopic) {
-    tasks.push(
-      fetch(`https://ntfy.sh/${encodeURIComponent(ntfyTopic)}`, {
-        method: "POST",
-        headers: {
-          Title: title,
-          Priority: "default",
-        },
-        body: message,
-      })
-    );
+  const rawNtfy = process.env.NTFY_TOPIC?.trim();
+  if (rawNtfy) {
+    const cleanedTopic = rawNtfy
+      .replace(/^https?:\/\/ntfy\.sh\//i, "")
+      .replace(/^\/+|\/+$/g, "");
+    if (cleanedTopic) {
+      tasks.push(
+        fetch(`https://ntfy.sh/${encodeURIComponent(cleanedTopic)}`, {
+          method: "POST",
+          headers: {
+            Title: title,
+            Priority: "default",
+          },
+          body: message,
+        })
+      );
+    }
   }
 
   const discordUrl = process.env.DISCORD_WEBHOOK_URL?.trim();
