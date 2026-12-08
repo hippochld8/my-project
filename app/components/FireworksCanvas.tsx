@@ -33,6 +33,27 @@ interface LightStreak {
   length: number;
   alpha: number;
   width: number;
+  depth: number;
+  color: [number, number, number];
+}
+
+interface TapSpark {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  size: number;
+  alpha: number;
+  decay: number;
+  color: [number, number, number];
+}
+
+interface TapRing {
+  x: number;
+  y: number;
+  radius: number;
+  maxRadius: number;
+  alpha: number;
   color: [number, number, number];
 }
 
@@ -61,8 +82,8 @@ const SUNSET_BOKEH_COLORS: Array<[number, number, number]> = [
 
 const MORNING_BOKEH_COLORS: Array<[number, number, number]> = [
   [255, 244, 214], // Sunlit cream
-  [255, 192, 146], // Soft coastal peach
-  [158, 208, 252], // Crisp sky blue
+  [255, 174, 132], // Soft coastal peach
+  [124, 186, 252], // Crisp sky blue
 ];
 
 export default function FireworksCanvas({
@@ -106,25 +127,25 @@ export default function FireworksCanvas({
     const starCount =
       timeOfDay === "night"
         ? width < 640
-          ? 44
-          : 68
+          ? 48
+          : 78
         : timeOfDay === "afternoon"
           ? width < 640
-            ? 18
-            : 28
+            ? 20
+            : 32
           : 0;
 
     const stars: Star[] = Array.from({ length: starCount }, () => ({
       x: Math.random() * width,
-      y: Math.random() * (timeOfDay === "afternoon" ? height * 0.45 : height),
-      size: 0.7 + Math.random() * 1.35,
+      y: Math.random() * (timeOfDay === "afternoon" ? height * 0.48 : height),
+      size: 0.7 + Math.random() * 1.4,
       baseAlpha:
         timeOfDay === "afternoon"
-          ? 0.14 + Math.random() * 0.24
-          : 0.18 + Math.random() * 0.42,
+          ? 0.14 + Math.random() * 0.26
+          : 0.18 + Math.random() * 0.46,
       twinkleSpeed: 0.5 + Math.random() * 1.15,
       phase: Math.random() * Math.PI * 2,
-      depth: 0.3 + Math.random() * 0.7,
+      depth: 0.22 + Math.random() * 0.55,
       warm: Math.random() > 0.45,
     }));
 
@@ -135,56 +156,127 @@ export default function FireworksCanvas({
           ? SUNSET_BOKEH_COLORS
           : NIGHT_BOKEH_COLORS;
 
-    // Soft drifting city-light / coastal bokeh orbs (Joyride window-view vibe)
-    const bokehCount = width < 640 ? 16 : 26;
+    // Multi-depth out-of-focus city / sunset bokeh orbs
+    const bokehCount = width < 640 ? 18 : 30;
     const bokehOrbs: CityBokeh[] = Array.from({ length: bokehCount }, (_, i) => ({
       x: Math.random() * width,
       y: Math.random() * height,
-      vx: -0.35 - Math.random() * 0.55,
-      vy: (Math.random() - 0.5) * 0.14,
-      radius: 10 + Math.random() * 24,
+      vx: -0.35 - Math.random() * 0.65,
+      vy: (Math.random() - 0.5) * 0.16,
+      radius: 10 + Math.random() * 26,
       phase: Math.random() * Math.PI * 2,
-      pulseSpeed: 0.55 + Math.random() * 0.8,
-      depth: 0.4 + Math.random() * 0.9,
+      pulseSpeed: 0.55 + Math.random() * 0.85,
+      depth: 0.5 + Math.random() * 1.15,
       color: bokehPalette[i % bokehPalette.length],
     }));
 
-    // Subtle horizontal/angled cruising light streaks ("driving so fast")
-    const streakCount = width < 640 ? 7 : 12;
+    // Gliding highway light streaks at mid-depth
+    const streakCount = width < 640 ? 8 : 15;
     const streaks: LightStreak[] = Array.from({ length: streakCount }, (_, i) => ({
       x: Math.random() * width,
-      y: height * (0.12 + Math.random() * 0.78),
-      speed: 1.6 + Math.random() * 2.4,
-      length: 55 + Math.random() * 95,
-      alpha: timeOfDay === "morning" ? 0.16 + Math.random() * 0.14 : 0.12 + Math.random() * 0.18,
-      width: 1 + Math.random() * 1.2,
+      y: height * (0.1 + Math.random() * 0.8),
+      speed: 1.8 + Math.random() * 2.8,
+      length: 60 + Math.random() * 110,
+      alpha:
+        timeOfDay === "morning"
+          ? 0.18 + Math.random() * 0.14
+          : 0.14 + Math.random() * 0.2,
+      width: 1.0 + Math.random() * 1.3,
+      depth: 0.6 + Math.random() * 0.7,
       color: bokehPalette[i % bokehPalette.length],
     }));
 
+    // Interactive tap/click sky sparks & expanding halo rings
+    const tapSparks: TapSpark[] = [];
+    const tapRings: TapRing[] = [];
+    let pointerX = width * 0.5;
+    let pointerY = height * 0.4;
+    let hasPointer = false;
+
+    const handlePointerMove = (e: PointerEvent) => {
+      if (e.pointerType === "mouse") {
+        pointerX = e.clientX;
+        pointerY = e.clientY;
+        hasPointer = true;
+      }
+    };
+
+    const handlePointerDown = (e: PointerEvent) => {
+      if (reducedMotion) return;
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        target.closest("button, input, a, [role='application']")
+      ) {
+        return;
+      }
+
+      const x = e.clientX;
+      const y = e.clientY;
+      const ringColor =
+        bokehPalette[Math.floor(Math.random() * bokehPalette.length)];
+
+      tapRings.push({
+        x,
+        y,
+        radius: 6,
+        maxRadius: 56 + Math.random() * 28,
+        alpha: 0.52,
+        color: ringColor,
+      });
+
+      const count = width < 640 ? 10 : 14;
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.35;
+        const speed = 1.2 + Math.random() * 2.4;
+        tapSparks.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 0.35,
+          size: 1.6 + Math.random() * 1.8,
+          alpha: 0.9,
+          decay: 0.018 + Math.random() * 0.014,
+          color: bokehPalette[i % bokehPalette.length],
+        });
+      }
+
+      if (tapSparks.length > 90) {
+        tapSparks.splice(0, tapSparks.length - 90);
+      }
+      if (tapRings.length > 8) {
+        tapRings.splice(0, tapRings.length - 8);
+      }
+    };
+
+    window.addEventListener("pointermove", handlePointerMove, { passive: true });
+    window.addEventListener("pointerdown", handlePointerDown, { passive: true });
+
+    let smoothPx = 0;
+    let smoothPy = 0;
+    let smoothScroll = 0;
     let rafId = 0;
 
     const render = (now: number) => {
       const elapsedSec = now / 1000;
-      const progress = Math.max(0, Math.min(1, progressRef.current));
-      const px = parallaxRef.current.x;
-      const py = parallaxRef.current.y;
+      const targetScroll = Math.max(0, Math.min(1, progressRef.current));
+      smoothScroll += (targetScroll - smoothScroll) * 0.1;
+      smoothPx += (parallaxRef.current.x - smoothPx) * 0.08;
+      smoothPy += (parallaxRef.current.y - smoothPy) * 0.08;
 
       ctx.globalCompositeOperation = "source-over";
       const bgGrad = ctx.createLinearGradient(0, 0, 0, height);
 
       if (timeOfDay === "morning") {
-        // Crisp Coastal Highway Morning Sky
         bgGrad.addColorStop(0, "#c2dff6");
         bgGrad.addColorStop(0.55, "#e2effa");
         bgGrad.addColorStop(1, "#f7ece2");
       } else if (timeOfDay === "afternoon") {
-        // Golden Highway Sunset Cruise
         bgGrad.addColorStop(0, "#1c1a36");
-        bgGrad.addColorStop(0.48, "#4b2e52");
-        bgGrad.addColorStop(0.82, "#9c4d5b");
+        bgGrad.addColorStop(0.46, "#4b2e52");
+        bgGrad.addColorStop(0.8, "#9c4d5b");
         bgGrad.addColorStop(1, "#cc715b");
       } else {
-        // Midnight Highway Joyride (deep electric midnight-cobalt)
         bgGrad.addColorStop(0, "#080d1a");
         bgGrad.addColorStop(0.52, "#0f1933");
         bgGrad.addColorStop(1, "#182445");
@@ -193,17 +285,17 @@ export default function FireworksCanvas({
       ctx.fillStyle = bgGrad;
       ctx.fillRect(0, 0, width, height);
 
-      // Ambient horizon glow (coastal sun / sunset glow / midnight city horizon)
+      // Ambient horizon glow with smooth scroll & tilt parallax
       if (timeOfDay === "morning") {
-        const sunX = width * 0.78 - px * 16;
-        const sunY = height * 0.2 - py * 12;
+        const sunX = width * 0.78 - smoothPx * 24;
+        const sunY = height * (0.2 - smoothScroll * 0.06) - smoothPy * 16;
         const sunGrad = ctx.createRadialGradient(
           sunX,
           sunY,
           8,
           sunX,
           sunY,
-          Math.max(width, height) * 0.54
+          Math.max(width, height) * 0.56
         );
         sunGrad.addColorStop(0, "rgba(255, 245, 220, 0.72)");
         sunGrad.addColorStop(0.45, "rgba(255, 214, 178, 0.22)");
@@ -211,49 +303,70 @@ export default function FireworksCanvas({
         ctx.fillStyle = sunGrad;
         ctx.fillRect(0, 0, width, height);
       } else if (timeOfDay === "afternoon") {
-        const glowX = width * 0.5 - px * 18;
-        const glowY = height * (0.86 - progress * 0.08) - py * 10;
+        const glowX = width * 0.5 - smoothPx * 26;
+        const glowY = height * (0.88 - smoothScroll * 0.14) - smoothPy * 14;
         const duskGrad = ctx.createRadialGradient(
           glowX,
           glowY,
           12,
           glowX,
           glowY,
-          Math.max(width, height) * 0.7
+          Math.max(width, height) * 0.74
         );
-        duskGrad.addColorStop(0, "rgba(255, 178, 114, 0.34)");
-        duskGrad.addColorStop(0.45, "rgba(232, 114, 108, 0.14)");
+        duskGrad.addColorStop(0, "rgba(255, 178, 114, 0.36)");
+        duskGrad.addColorStop(0.45, "rgba(232, 114, 108, 0.15)");
         duskGrad.addColorStop(1, "rgba(28, 26, 54, 0)");
         ctx.fillStyle = duskGrad;
         ctx.fillRect(0, 0, width, height);
       } else {
-        const cityGlowX = width * 0.5 - px * 16;
-        const cityGlowY = height * (0.76 - progress * 0.1) - py * 10;
+        const cityGlowX = width * 0.5 - smoothPx * 24;
+        const cityGlowY = height * (0.78 - smoothScroll * 0.14) - smoothPy * 14;
         const nightGlow = ctx.createRadialGradient(
           cityGlowX,
           cityGlowY,
           12,
           cityGlowX,
           cityGlowY,
-          Math.max(width, height) * 0.65
+          Math.max(width, height) * 0.68
         );
-        nightGlow.addColorStop(0, "rgba(255, 152, 106, 0.11)");
-        nightGlow.addColorStop(0.42, "rgba(96, 152, 245, 0.07)");
+        nightGlow.addColorStop(0, "rgba(255, 152, 106, 0.12)");
+        nightGlow.addColorStop(0.42, "rgba(96, 152, 245, 0.08)");
         nightGlow.addColorStop(1, "rgba(8, 13, 26, 0)");
         ctx.fillStyle = nightGlow;
         ctx.fillRect(0, 0, width, height);
       }
 
-      // Stars (night & upper twilight sky)
+      // Subtle interactive cursor aura on desktop
+      if (hasPointer && !reducedMotion) {
+        const cursorAura = ctx.createRadialGradient(
+          pointerX,
+          pointerY,
+          0,
+          pointerX,
+          pointerY,
+          180
+        );
+        cursorAura.addColorStop(
+          0,
+          timeOfDay === "morning"
+            ? "rgba(255, 255, 255, 0.16)"
+            : "rgba(255, 176, 128, 0.085)"
+        );
+        cursorAura.addColorStop(1, "rgba(255, 176, 128, 0)");
+        ctx.fillStyle = cursorAura;
+        ctx.fillRect(0, 0, width, height);
+      }
+
+      // Distant stars (slowest parallax layer)
       for (let i = 0; i < stars.length; i++) {
         const s = stars[i];
         const twinkle = reducedMotion
           ? 0.8
           : 0.55 + 0.45 * Math.sin(elapsedSec * s.twinkleSpeed + s.phase);
-        const sx = s.x - px * 8 * s.depth;
+        const sx = s.x - smoothPx * 12 * s.depth;
         const sy =
-          ((s.y - progress * 24 * s.depth) % height + height) % height -
-          py * 6 * s.depth;
+          ((s.y - smoothScroll * 38 * s.depth) % height + height) % height -
+          smoothPy * 9 * s.depth;
 
         ctx.fillStyle = s.warm
           ? `rgba(255, 240, 218, ${(s.baseAlpha * twinkle).toFixed(3)})`
@@ -263,19 +376,20 @@ export default function FireworksCanvas({
         ctx.fill();
       }
 
-      // Gliding light streaks (subtle motion-cruising feel)
+      // Mid-depth gliding highway light streaks
       for (let i = 0; i < streaks.length; i++) {
         const st = streaks[i];
         if (!reducedMotion) {
-          st.x -= st.speed;
+          st.x -= st.speed * st.depth;
           if (st.x + st.length < -20) {
             st.x = width + 40 + Math.random() * 120;
             st.y = height * (0.1 + Math.random() * 0.82);
           }
         }
         const [r, g, b] = st.color;
-        const sy = st.y - py * 10 - progress * 18;
-        const grad = ctx.createLinearGradient(st.x, sy, st.x + st.length, sy);
+        const sx = st.x - smoothPx * 18 * st.depth;
+        const sy = st.y - smoothPy * 14 * st.depth - smoothScroll * 52 * st.depth;
+        const grad = ctx.createLinearGradient(sx, sy, sx + st.length, sy);
         grad.addColorStop(0, `rgba(${r}, ${g}, ${b}, 0)`);
         grad.addColorStop(0.35, `rgba(${r}, ${g}, ${b}, ${st.alpha.toFixed(3)})`);
         grad.addColorStop(1, `rgba(${r}, ${g}, ${b}, 0)`);
@@ -284,12 +398,12 @@ export default function FireworksCanvas({
         ctx.lineWidth = st.width;
         ctx.lineCap = "round";
         ctx.beginPath();
-        ctx.moveTo(st.x, sy);
-        ctx.lineTo(st.x + st.length, sy);
+        ctx.moveTo(sx, sy);
+        ctx.lineTo(sx + st.length, sy);
         ctx.stroke();
       }
 
-      // Soft out-of-focus city / sunset bokeh orbs gliding past
+      // Foreground soft bokeh orbs (strongest parallax depth)
       for (let i = 0; i < bokehOrbs.length; i++) {
         const b = bokehOrbs[i];
         if (!reducedMotion) {
@@ -305,22 +419,67 @@ export default function FireworksCanvas({
 
         const pulse = reducedMotion
           ? 0.7
-          : 0.45 + 0.55 * (0.5 + 0.5 * Math.sin(elapsedSec * b.pulseSpeed + b.phase));
+          : 0.45 +
+            0.55 * (0.5 + 0.5 * Math.sin(elapsedSec * b.pulseSpeed + b.phase));
 
-        const bx = b.x - px * 18 * b.depth;
-        const by = b.y - py * 12 * b.depth - progress * 22 * b.depth;
+        const bx = b.x - smoothPx * 32 * b.depth;
+        const by =
+          ((b.y - smoothScroll * 72 * b.depth) % (height + b.radius * 4) +
+            (height + b.radius * 4)) %
+            (height + b.radius * 4) -
+          b.radius * 2 -
+          smoothPy * 20 * b.depth;
         const [r, g, bl] = b.color;
-        const peakAlpha =
-          (timeOfDay === "morning" ? 0.18 : 0.16) * pulse;
+        const peakAlpha = (timeOfDay === "morning" ? 0.18 : 0.17) * pulse;
 
         const orbGrad = ctx.createRadialGradient(bx, by, 0, bx, by, b.radius);
         orbGrad.addColorStop(0, `rgba(${r}, ${g}, ${bl}, ${peakAlpha.toFixed(3)})`);
-        orbGrad.addColorStop(0.55, `rgba(${r}, ${g}, ${bl}, ${(peakAlpha * 0.45).toFixed(3)})`);
+        orbGrad.addColorStop(
+          0.55,
+          `rgba(${r}, ${g}, ${bl}, ${(peakAlpha * 0.45).toFixed(3)})`
+        );
         orbGrad.addColorStop(1, `rgba(${r}, ${g}, ${bl}, 0)`);
 
         ctx.fillStyle = orbGrad;
         ctx.beginPath();
         ctx.arc(bx, by, b.radius, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Interactive expanding halo rings on background tap/click
+      for (let i = tapRings.length - 1; i >= 0; i--) {
+        const ring = tapRings[i];
+        ring.radius += (ring.maxRadius - ring.radius) * 0.09;
+        ring.alpha *= 0.94;
+        if (ring.alpha < 0.02) {
+          tapRings.splice(i, 1);
+          continue;
+        }
+        const [r, g, b] = ring.color;
+        ctx.strokeStyle = `rgba(${r}, ${g}, ${b}, ${ring.alpha.toFixed(3)})`;
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.arc(ring.x, ring.y, ring.radius, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      // Interactive tap sparks
+      for (let i = tapSparks.length - 1; i >= 0; i--) {
+        const sp = tapSparks[i];
+        sp.x += sp.vx;
+        sp.y += sp.vy;
+        sp.vx *= 0.96;
+        sp.vy *= 0.96;
+        sp.vy += 0.02;
+        sp.alpha -= sp.decay;
+        if (sp.alpha <= 0.02) {
+          tapSparks.splice(i, 1);
+          continue;
+        }
+        const [r, g, b] = sp.color;
+        ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${sp.alpha.toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(sp.x, sp.y, sp.size, 0, Math.PI * 2);
         ctx.fill();
       }
 
@@ -332,6 +491,8 @@ export default function FireworksCanvas({
     return () => {
       window.cancelAnimationFrame(rafId);
       window.removeEventListener("resize", resize);
+      window.removeEventListener("pointermove", handlePointerMove);
+      window.removeEventListener("pointerdown", handlePointerDown);
     };
   }, [active, timeOfDay, progressRef, parallaxRef]);
 

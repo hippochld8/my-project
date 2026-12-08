@@ -1,17 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
   <rect width="64" height="64" rx="18" fill="#0d152b" />
   <g transform="translate(32 32)">
-    <ellipse cx="0" cy="-15" rx="4.2" ry="9.5" fill="#f7c948" />
-    <ellipse cx="0" cy="-15" rx="4.2" ry="9.5" fill="#f7c948" transform="rotate(36)" />
-    <ellipse cx="0" cy="-15" rx="4.2" ry="9.5" fill="#f7c948" transform="rotate(72)" />
-    <ellipse cx="0" cy="-15" rx="4.2" ry="9.5" fill="#f7c948" transform="rotate(108)" />
-    <ellipse cx="0" cy="-15" rx="4.2" ry="9.5" fill="#f7c948" transform="rotate(144)" />
-    <ellipse cx="0" cy="-15" rx="4.2" ry="9.5" fill="#f7c948" transform="rotate(180)" />
-    <ellipse cx="0" cy="-15" rx="4.2" ry="9.5" fill="#f7c948" transform="rotate(216)" />
-    <ellipse cx="0" cy="-15" rx="4.2" ry="9.5" fill="#f7c948" transform="rotate(252)" />
-    <ellipse cx="0" cy="-15" rx="4.2" ry="9.5" fill="#f7c948" transform="rotate(288)" />
-    <ellipse cx="0" cy="-15" rx="4.2" ry="9.5" fill="#f7c948" transform="rotate(324)" />
-    <circle cx="0" cy="0" r="8.6" fill="#5c3a21" />
-    <circle cx="-2" cy="-2" r="3" fill="#825634" opacity="0.7" />
+    <circle cx="0" cy="-11" r="8.5" fill="#7aa8ff" />
+    <circle cx="10.5" cy="-3.5" r="8.5" fill="#9bc0ff" />
+    <circle cx="6.5" cy="9" r="8.5" fill="#ff9d76" />
+    <circle cx="-6.5" cy="9" r="8.5" fill="#ff8466" />
+    <circle cx="-10.5" cy="-3.5" r="8.5" fill="#ffb892" />
+    <circle cx="0" cy="0" r="6.5" fill="#fff1df" />
   </g>
 </svg>

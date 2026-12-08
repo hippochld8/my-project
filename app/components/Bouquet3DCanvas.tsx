@@ -165,14 +165,14 @@ function shadeRgb(
 }
 
 const BREEZE_PETAL_COLORS: Array<[number, number, number]> = [
-  [255, 214, 72], // Sunlit sunflower yellow
-  [244, 178, 44], // Warm honey gold
-  [255, 252, 242], // Baby's breath white
-  [238, 224, 188], // Soft dandelion seed cream
-  [144, 178, 134], // Soft sage leaf
+  [136, 178, 252], // Periwinkle hydrangea blue
+  [172, 204, 255], // Soft sky hydrangea
+  [255, 148, 118], // Sunset coral rose
+  [255, 196, 158], // Warm peach rose
+  [255, 242, 224], // Champagne cream highlight
 ];
 
-function buildSunflowerBouquetGeometry(): Primitive[] {
+function buildJoyrideBouquetGeometry(): Primitive[] {
   const prims: Primitive[] = [];
 
   const coneSegs = 18;
@@ -181,42 +181,42 @@ function buildSunflowerBouquetGeometry(): Primitive[] {
   const topY = -16;
   const rBottom = 14;
   const rWaist = 21;
-  const rTop = 62;
+  const rTop = 63;
 
-  // Sleek pearl-ivory wrapping paper with twilight-slate inner lining (Joyride contrast)
-  const wrapOuter: [number, number, number] = [232, 228, 222];
-  const wrapFold: [number, number, number] = [212, 208, 206];
-  const innerCream: [number, number, number] = [252, 249, 244];
-  const innerSage: [number, number, number] = [176, 194, 224];
+  // Korean frosted midnight-slate & warm champagne silk wrapping paper
+  const wrapOuter: [number, number, number] = [36, 48, 76];
+  const wrapFold: [number, number, number] = [26, 36, 60];
+  const innerChampagne: [number, number, number] = [246, 232, 218];
+  const innerPeriwinkle: [number, number, number] = [166, 190, 236];
 
   for (let i = 0; i < coneSegs; i++) {
     const a0 = (Math.PI * 2 * i) / coneSegs;
     const a1 = (Math.PI * 2 * (i + 1)) / coneSegs;
     const midA = (a0 + a1) * 0.5;
 
-    const back0 = Math.max(0, -Math.cos(a0)) * 28 + Math.sin(a0 * 3) * 3;
-    const back1 = Math.max(0, -Math.cos(a1)) * 28 + Math.sin(a1 * 3) * 3;
+    const back0 = Math.max(0, -Math.cos(a0)) * 30 + Math.sin(a0 * 3) * 3;
+    const back1 = Math.max(0, -Math.cos(a1)) * 30 + Math.sin(a1 * 3) * 3;
 
     const pBot0: Vec3 = [Math.sin(a0) * rBottom, bottomY, Math.cos(a0) * rBottom];
     const pBot1: Vec3 = [Math.sin(a1) * rBottom, bottomY, Math.cos(a1) * rBottom];
     const pWaist0: Vec3 = [Math.sin(a0) * rWaist, waistY, Math.cos(a0) * rWaist];
     const pWaist1: Vec3 = [Math.sin(a1) * rWaist, waistY, Math.cos(a1) * rWaist];
     const pTop0: Vec3 = [
-      Math.sin(a0) * (rTop + back0 * 0.22),
+      Math.sin(a0) * (rTop + back0 * 0.24),
       topY - back0,
-      Math.cos(a0) * (rTop + back0 * 0.22),
+      Math.cos(a0) * (rTop + back0 * 0.24),
     ];
     const pTop1: Vec3 = [
-      Math.sin(a1) * (rTop + back1 * 0.22),
+      Math.sin(a1) * (rTop + back1 * 0.24),
       topY - back1,
-      Math.cos(a1) * (rTop + back1 * 0.22),
+      Math.cos(a1) * (rTop + back1 * 0.24),
     ];
 
     prims.push({
       kind: "wrap",
       verts: [pBot0, pBot1, pWaist1, pWaist0],
       color: wrapFold,
-      edgeColor: [158, 134, 108],
+      edgeColor: [98, 122, 168],
       spread: [0, 36, 0],
       layer: 0.15,
       enterStart: 0.02,
@@ -227,7 +227,7 @@ function buildSunflowerBouquetGeometry(): Primitive[] {
       kind: "wrap",
       verts: [pWaist0, pWaist1, pTop1, pTop0],
       color: i % 2 === 0 ? wrapOuter : wrapFold,
-      edgeColor: [168, 144, 118],
+      edgeColor: [112, 138, 186],
       spread: [Math.sin(midA) * 14, 24, Math.cos(midA) * 14],
       layer: 0.25,
       enterStart: 0.05,
@@ -259,7 +259,7 @@ function buildSunflowerBouquetGeometry(): Primitive[] {
     prims.push({
       kind: "wrap",
       verts: [pMid0, pMid1, pIn1, pIn0],
-      color: i % 3 === 0 ? innerSage : innerCream,
+      color: i % 3 === 0 ? innerPeriwinkle : innerChampagne,
       spread: [Math.sin(midA) * 20, 14, Math.cos(midA) * 20],
       layer: 0.35,
       enterStart: 0.08,
@@ -267,9 +267,9 @@ function buildSunflowerBouquetGeometry(): Primitive[] {
     });
   }
 
-  // Sunset coral-amber satin ribbon & bow (Joyride accent)
-  const ribbonBase: [number, number, number] = [228, 114, 88];
-  const ribbonLight: [number, number, number] = [255, 178, 134];
+  // Champagne-peach satin ribbon & bow
+  const ribbonBase: [number, number, number] = [238, 162, 134];
+  const ribbonLight: [number, number, number] = [255, 214, 192];
   const bandR = rWaist + 2;
 
   for (let i = 0; i < coneSegs; i++) {
@@ -284,7 +284,7 @@ function buildSunflowerBouquetGeometry(): Primitive[] {
         [Math.sin(a0) * bandR, waistY + 5, Math.cos(a0) * bandR],
       ],
       color: ribbonBase,
-      emissive: 0.12,
+      emissive: 0.14,
       spread: [0, 26, 0],
       layer: 0.2,
       enterStart: 0.1,
@@ -304,7 +304,7 @@ function buildSunflowerBouquetGeometry(): Primitive[] {
       ],
       baseColor: ribbonBase,
       tipColor: ribbonLight,
-      emissive: 0.12,
+      emissive: 0.14,
       spread: [side * 26, 22, 16],
       layer: 0.3,
       enterStart: 0.12,
@@ -320,7 +320,7 @@ function buildSunflowerBouquetGeometry(): Primitive[] {
         [side * 9, waistY + 38, bowZ + 8],
       ],
       color: ribbonBase,
-      emissive: 0.1,
+      emissive: 0.12,
       spread: [side * 14, 34, 14],
       layer: 0.25,
       enterStart: 0.12,
@@ -328,8 +328,94 @@ function buildSunflowerBouquetGeometry(): Primitive[] {
     });
   }
 
-  // Sculpted 3D Mini Sunflower (dark cocoa-espresso domed disk + 2 layered rings of golden petals)
-  const addMiniSunflower = (
+  // Sculpted 3D Sunset Garden Rose (3 layered cupped whorls: tight core + mid + lush outer)
+  const addSunsetRose = (
+    center: Vec3,
+    upDir: Vec3,
+    scale: number,
+    deepCol: [number, number, number],
+    midCol: [number, number, number],
+    tipCol: [number, number, number],
+    idx: number,
+    enterStart: number
+  ) => {
+    const basis = makeFlowerBasis(upDir);
+    const dirNorm = normalize(upDir);
+    const stemEnd = Math.min(0.94, enterStart + 0.16);
+
+    prims.push({
+      kind: "line",
+      a: [center[0] * 0.2, waistY - 10, center[2] * 0.2],
+      b: center,
+      width: 2.3,
+      color: [96, 134, 126],
+      spread: [dirNorm[0] * 18, -32, dirNorm[2] * 18],
+      layer: 0.4,
+      enterStart,
+      enterEnd: stemEnd,
+    });
+
+    const rings = [
+      { count: 4, rBase: 2.0, rMid: 6.8, rTip: 5.2, hMid: 9.0, hTip: 14.5, w: 4.8, baseC: deepCol, tipC: midCol, layer: 0.72 },
+      { count: 5, rBase: 3.4, rMid: 11.4, rTip: 10.6, hMid: 8.4, hTip: 14.2, w: 7.0, baseC: midCol, tipC: tipCol, layer: 0.82 },
+      { count: 6, rBase: 4.8, rMid: 15.8, rTip: 17.5, hMid: 6.8, hTip: 10.4, w: 8.6, baseC: midCol, tipC: tipCol, layer: 0.9 },
+    ];
+
+    rings.forEach((ring, rIdx) => {
+      for (let i = 0; i < ring.count; i++) {
+        const a = (Math.PI * 2 * i) / ring.count + rIdx * 0.65 + idx * 0.45;
+        const ca = Math.cos(a);
+        const sa = Math.sin(a);
+
+        const pBase = localToWorld(center, basis, ca * ring.rBase * scale, 0.5 * scale, sa * ring.rBase * scale);
+        const pLeft = localToWorld(
+          center,
+          basis,
+          (ca * ring.rMid - sa * ring.w) * scale,
+          ring.hMid * scale,
+          (sa * ring.rMid + ca * ring.w) * scale
+        );
+        const pTip = localToWorld(
+          center,
+          basis,
+          ca * ring.rTip * scale,
+          ring.hTip * scale,
+          sa * ring.rTip * scale
+        );
+        const pRight = localToWorld(
+          center,
+          basis,
+          (ca * ring.rMid + sa * ring.w) * scale,
+          ring.hMid * scale,
+          (sa * ring.rMid - ca * ring.w) * scale
+        );
+
+        const out = localToWorld([0, 0, 0], basis, ca, 0.38, sa);
+        const pStart = Math.min(0.84, enterStart + 0.012 + rIdx * 0.012 + i * 0.003);
+        const pEnd = Math.min(0.98, pStart + 0.15);
+
+        prims.push({
+          kind: "petal",
+          verts: [pBase, pLeft, pTip, pRight],
+          baseColor: ring.baseC,
+          tipColor: ring.tipC,
+          emissive: 0.16,
+          spread: [
+            out[0] * (32 + rIdx * 8) + dirNorm[0] * 18,
+            out[1] * 26 - 28,
+            out[2] * (32 + rIdx * 8) + dirNorm[2] * 18,
+          ],
+          layer: ring.layer,
+          enterStart: pStart,
+          enterEnd: pEnd,
+          phase: idx * 1.2 + rIdx * 0.8 + i * 0.6,
+        });
+      }
+    });
+  };
+
+  // Sculpted 3D Blue-Periwinkle Hydrangea Cluster (dome of 11 delicate 4-petal sky-blue florets)
+  const addHydrangeaCluster = (
     center: Vec3,
     upDir: Vec3,
     scale: number,
@@ -342,248 +428,84 @@ function buildSunflowerBouquetGeometry(): Primitive[] {
 
     prims.push({
       kind: "line",
-      a: [center[0] * 0.2, waistY - 10, center[2] * 0.2],
+      a: [center[0] * 0.22, waistY - 10, center[2] * 0.22],
       b: center,
-      width: 2.6,
-      color: [94, 134, 86],
+      width: 2.1,
+      color: [98, 136, 134],
       spread: [dirNorm[0] * 18, -32, dirNorm[2] * 18],
-      layer: 0.4,
+      layer: 0.42,
       enterStart,
       enterEnd: stemEnd,
     });
 
-    // Outer golden petal ring (8 slightly wider sunlit petals)
-    const outerCount = 8;
-    for (let i = 0; i < outerCount; i++) {
-      const a = (Math.PI * 2 * i) / outerCount + idx * 0.4;
-      const ca = Math.cos(a);
-      const sa = Math.sin(a);
+    // 11 tiny 4-petal hydrangea blossoms arranged on a soft spherical dome
+    const floretOffsets: Array<[number, number, number]> = [
+      [0, 12, 0],
+      [9, 9.5, 4],
+      [-9, 9.5, 5],
+      [4, 9.5, -9],
+      [-5, 9.5, -8],
+      [14, 4, -3],
+      [-14, 4, -2],
+      [8, 4.5, 12],
+      [-8, 4.5, 12],
+      [0, 4, -14],
+      [0, 5.5, 13],
+    ];
 
-      const pBase = localToWorld(center, basis, ca * 6.5 * scale, 0.2 * scale, sa * 6.5 * scale);
-      const pLeft = localToWorld(
-        center,
-        basis,
-        (ca * 14.5 - sa * 4.2) * scale,
-        1.0 * scale,
-        (sa * 14.5 + ca * 4.2) * scale
+    floretOffsets.forEach(([ox, oy, oz], fIdx) => {
+      const fCenter = localToWorld(center, basis, ox * scale, oy * scale, oz * scale);
+      const localNormal = normalize([ox, oy + 8, oz]);
+      const fBasis = makeFlowerBasis(
+        localToWorld([0, 0, 0], basis, localNormal[0], localNormal[1], localNormal[2])
       );
-      const pTip = localToWorld(
-        center,
-        basis,
-        ca * 22.8 * scale,
-        -1.6 * scale,
-        sa * 22.8 * scale
-      );
-      const pRight = localToWorld(
-        center,
-        basis,
-        (ca * 14.5 + sa * 4.2) * scale,
-        1.0 * scale,
-        (sa * 14.5 - ca * 4.2) * scale
-      );
+      const isDeep = (fIdx + idx) % 3 === 0;
+      const isLight = (fIdx + idx) % 3 === 1;
+      const baseCol: [number, number, number] = isDeep
+        ? [88, 124, 214]
+        : isLight
+          ? [126, 168, 246]
+          : [108, 146, 232];
+      const tipCol: [number, number, number] = isDeep
+        ? [154, 188, 255]
+        : isLight
+          ? [214, 230, 255]
+          : [184, 210, 255];
 
-      const out = localToWorld([0, 0, 0], basis, ca, 0.25, sa);
-      const pStart = Math.min(0.84, enterStart + 0.015 + i * 0.004);
-      const pEnd = Math.min(0.98, pStart + 0.15);
+      for (let p = 0; p < 4; p++) {
+        const a = (Math.PI * 2 * p) / 4 + fIdx * 0.45;
+        const ca = Math.cos(a);
+        const sa = Math.sin(a);
+        const pBase = fCenter;
+        const pLeft = localToWorld(fCenter, fBasis, (ca * 3.8 - sa * 3.2) * scale, 1.4 * scale, (sa * 3.8 + ca * 3.2) * scale);
+        const pTip = localToWorld(fCenter, fBasis, ca * 7.2 * scale, 0.8 * scale, sa * 7.2 * scale);
+        const pRight = localToWorld(fCenter, fBasis, (ca * 3.8 + sa * 3.2) * scale, 1.4 * scale, (sa * 3.8 - ca * 3.2) * scale);
 
-      prims.push({
-        kind: "petal",
-        verts: [pBase, pLeft, pTip, pRight],
-        baseColor: [224, 146, 22],
-        tipColor: [255, 214, 68],
-        emissive: 0.16,
-        spread: [
-          out[0] * 42 + dirNorm[0] * 18,
-          out[1] * 30 - 26,
-          out[2] * 42 + dirNorm[2] * 18,
-        ],
-        layer: 0.76,
-        enterStart: pStart,
-        enterEnd: pEnd,
-        phase: idx * 1.1 + i * 0.7,
-      });
-    }
-
-    // Inner bright golden petal ring (8 offset petals angled slightly upward)
-    for (let i = 0; i < outerCount; i++) {
-      const a = (Math.PI * 2 * i) / outerCount + Math.PI / outerCount + idx * 0.4;
-      const ca = Math.cos(a);
-      const sa = Math.sin(a);
-
-      const pBase = localToWorld(center, basis, ca * 6.2 * scale, 1.4 * scale, sa * 6.2 * scale);
-      const pLeft = localToWorld(
-        center,
-        basis,
-        (ca * 13.0 - sa * 3.6) * scale,
-        3.2 * scale,
-        (sa * 13.0 + ca * 3.6) * scale
-      );
-      const pTip = localToWorld(
-        center,
-        basis,
-        ca * 20.2 * scale,
-        1.8 * scale,
-        sa * 20.2 * scale
-      );
-      const pRight = localToWorld(
-        center,
-        basis,
-        (ca * 13.0 + sa * 3.6) * scale,
-        3.2 * scale,
-        (sa * 13.0 - ca * 3.6) * scale
-      );
-
-      const out = localToWorld([0, 0, 0], basis, ca, 0.35, sa);
-      const pStart = Math.min(0.85, enterStart + 0.025 + i * 0.004);
-      const pEnd = Math.min(0.99, pStart + 0.15);
-
-      prims.push({
-        kind: "petal",
-        verts: [pBase, pLeft, pTip, pRight],
-        baseColor: [238, 168, 30],
-        tipColor: [255, 226, 98],
-        emissive: 0.2,
-        spread: [
-          out[0] * 36 + dirNorm[0] * 18,
-          out[1] * 28 - 28,
-          out[2] * 36 + dirNorm[2] * 18,
-        ],
-        layer: 0.82,
-        enterStart: pStart,
-        enterEnd: pEnd,
-        phase: idx * 1.1 + i * 0.7 + 1.2,
-      });
-    }
-
-    // Domed warm espresso-cocoa center disk (6 3D facets)
-    const domeSegs = 6;
-    for (let i = 0; i < domeSegs; i++) {
-      const a0 = (Math.PI * 2 * i) / domeSegs + idx * 0.3;
-      const a1 = (Math.PI * 2 * (i + 1)) / domeSegs + idx * 0.3;
-      const midA = (a0 + a1) * 0.5;
-
-      const pApex = localToWorld(center, basis, 0, 6.2 * scale, 0);
-      const pLeft = localToWorld(
-        center,
-        basis,
-        Math.cos(a0) * 7.6 * scale,
-        3.2 * scale,
-        Math.sin(a0) * 7.6 * scale
-      );
-      const pEdge = localToWorld(
-        center,
-        basis,
-        Math.cos(midA) * 8.4 * scale,
-        1.0 * scale,
-        Math.sin(midA) * 8.4 * scale
-      );
-      const pRight = localToWorld(
-        center,
-        basis,
-        Math.cos(a1) * 7.6 * scale,
-        3.2 * scale,
-        Math.sin(a1) * 7.6 * scale
-      );
-
-      prims.push({
-        kind: "petal",
-        verts: [pEdge, pLeft, pApex, pRight],
-        baseColor: [74, 46, 26],
-        tipColor: [118, 76, 40],
-        emissive: 0.08,
-        spread: [dirNorm[0] * 22, -28, dirNorm[2] * 22],
-        layer: 0.9,
-        enterStart: Math.min(0.86, enterStart + 0.032),
-        enterEnd: Math.min(0.99, enterStart + 0.17),
-        phase: idx * 1.3 + i,
-      });
-    }
-  };
-
-  // Delicate airy Baby's Breath (Gypsophila) sprigs with tiny creamy-white florets
-  const addBabysBreath = (
-    base: Vec3,
-    upDir: Vec3,
-    length: number,
-    idx: number,
-    enterStart: number
-  ) => {
-    const basis = makeFlowerBasis(upDir);
-    const dirNorm = normalize(upDir);
-    const tipPos = localToWorld(base, basis, 0, length, 0);
-    const stemEnd = Math.min(0.94, enterStart + 0.16);
-
-    prims.push({
-      kind: "line",
-      a: [base[0] * 0.22, waistY - 10, base[2] * 0.22],
-      b: tipPos,
-      width: 1.3,
-      color: [118, 150, 114],
-      spread: [dirNorm[0] * 16, -34, dirNorm[2] * 16],
-      layer: 0.45,
-      enterStart,
-      enterEnd: stemEnd,
-    });
-
-    // 5 dainty starry white clusters branching off the upper sprig
-    for (let b = 0; b < 5; b++) {
-      const a = (Math.PI * 2 * b) / 5 + idx * 0.85;
-      const frac = 0.58 + (b / 5) * 0.42;
-      const rad = b === 4 ? 1.5 : 8.5 + (b % 2) * 3.5;
-      const budCenter = localToWorld(
-        base,
-        basis,
-        Math.cos(a) * rad,
-        length * frac,
-        Math.sin(a) * rad
-      );
-
-      // Fine twig to the bud
-      const branchBase = localToWorld(base, basis, 0, length * (frac - 0.18), 0);
-      prims.push({
-        kind: "line",
-        a: branchBase,
-        b: budCenter,
-        width: 1.0,
-        color: [126, 158, 122],
-        spread: [dirNorm[0] * 20, -32, dirNorm[2] * 20],
-        layer: 0.6,
-        enterStart: Math.min(0.84, enterStart + 0.02),
-        enterEnd: Math.min(0.98, enterStart + 0.16),
-      });
-
-      // Tiny 3-petal starry white puff
-      for (let p = 0; p < 3; p++) {
-        const pa = (Math.PI * 2 * p) / 3 + a;
-        const pca = Math.cos(pa);
-        const psa = Math.sin(pa);
-        const pBase = budCenter;
-        const pLeft = localToWorld(budCenter, basis, (pca * 3.0 - psa * 2.2), 1.6, (psa * 3.0 + pca * 2.2));
-        const pTip = localToWorld(budCenter, basis, pca * 5.2, 1.0, psa * 5.2);
-        const pRight = localToWorld(budCenter, basis, (pca * 3.0 + psa * 2.2), 1.6, (psa * 3.0 - pca * 2.2));
+        const pStart = Math.min(0.85, enterStart + 0.015 + fIdx * 0.005);
+        const pEnd = Math.min(0.99, pStart + 0.14);
 
         prims.push({
           kind: "petal",
           verts: [pBase, pLeft, pTip, pRight],
-          baseColor: [242, 238, 226],
-          tipColor: [255, 255, 252],
-          emissive: 0.24,
+          baseColor: baseCol,
+          tipColor: tipCol,
+          emissive: 0.22,
           spread: [
-            dirNorm[0] * 24 + pca * 14,
-            -30,
-            dirNorm[2] * 24 + psa * 14,
+            dirNorm[0] * 24 + ox * 1.4,
+            -28 + oy * 0.8,
+            dirNorm[2] * 24 + oz * 1.4,
           ],
-          layer: 0.88,
-          enterStart: Math.min(0.85, enterStart + 0.025 + b * 0.006),
-          enterEnd: Math.min(0.99, enterStart + 0.16 + b * 0.006),
-          phase: idx * 1.1 + b * 0.6 + p,
+          layer: 0.86,
+          enterStart: pStart,
+          enterEnd: pEnd,
+          phase: idx * 1.3 + fIdx * 0.5 + p,
         });
       }
-    }
+    });
   };
 
-  // Broad sage-green sunflower foliage leaves
-  const addSunflowerLeaf = (
+  // Silver-blue Eucalyptus foliage leaves
+  const addEucalyptusLeaf = (
     base: Vec3,
     dir: Vec3,
     length: number,
@@ -605,7 +527,7 @@ function buildSunflowerBouquetGeometry(): Primitive[] {
       verts: [pBase, pLeft, pTip, pRight],
       baseColor: baseCol,
       tipColor: tipCol,
-      emissive: 0.08,
+      emissive: 0.1,
       spread: [dirNorm[0] * 50, dirNorm[1] * 32 - 14, dirNorm[2] * 50],
       layer: 0.92,
       enterStart,
@@ -614,61 +536,57 @@ function buildSunflowerBouquetGeometry(): Primitive[] {
     });
   };
 
-  // 11 Mini Sunflowers arranged in a full, balanced 3D dome
-  const sunflowerSpecs: Array<{ pos: Vec3; dir: Vec3; scale: number }> = [
-    { pos: [0, -56, 4], dir: [0, -1, 0.12], scale: 1.1 },
-    { pos: [-24, -48, 16], dir: [-0.32, -0.9, 0.28], scale: 1.02 },
-    { pos: [25, -49, 15], dir: [0.34, -0.9, 0.26], scale: 1.02 },
-    { pos: [1, -38, 32], dir: [0.02, -0.76, 0.64], scale: 1.0 },
-    { pos: [-20, -52, -18], dir: [-0.28, -0.9, -0.32], scale: 0.96 },
-    { pos: [22, -51, -18], dir: [0.3, -0.9, -0.3], scale: 0.96 },
-    { pos: [-42, -34, 4], dir: [-0.62, -0.76, 0.12], scale: 0.92 },
-    { pos: [42, -35, 4], dir: [0.62, -0.76, 0.1], scale: 0.92 },
-    { pos: [-25, -28, 34], dir: [-0.38, -0.66, 0.64], scale: 0.88 },
-    { pos: [25, -29, 33], dir: [0.38, -0.66, 0.64], scale: 0.88 },
-    { pos: [0, -52, -30], dir: [0, -0.84, -0.54], scale: 0.92 },
+  // 7 Lush Sunset Peach-Coral & Champagne Garden Roses
+  const roseSpecs: Array<{
+    pos: Vec3;
+    dir: Vec3;
+    scale: number;
+    deep: [number, number, number];
+    mid: [number, number, number];
+    tip: [number, number, number];
+  }> = [
+    { pos: [0, -54, 6], dir: [0, -1, 0.14], scale: 1.12, deep: [216, 94, 78], mid: [248, 146, 118], tip: [255, 212, 188] },
+    { pos: [-26, -44, 18], dir: [-0.36, -0.88, 0.3], scale: 1.0, deep: [228, 134, 102], mid: [252, 178, 146], tip: [255, 228, 208] },
+    { pos: [26, -45, 16], dir: [0.36, -0.88, 0.28], scale: 1.0, deep: [208, 88, 86], mid: [244, 138, 126], tip: [255, 204, 192] },
+    { pos: [2, -34, 34], dir: [0.04, -0.74, 0.66], scale: 0.98, deep: [226, 158, 126], mid: [248, 198, 172], tip: [255, 238, 224] },
+    { pos: [-22, -48, -20], dir: [-0.3, -0.88, -0.34], scale: 0.96, deep: [224, 114, 92], mid: [250, 162, 136], tip: [255, 220, 202] },
+    { pos: [24, -48, -18], dir: [0.32, -0.88, -0.32], scale: 0.96, deep: [232, 152, 118], mid: [252, 192, 164], tip: [255, 234, 218] },
+    { pos: [0, -48, -32], dir: [0, -0.82, -0.56], scale: 0.94, deep: [214, 98, 84], mid: [246, 148, 124], tip: [255, 212, 194] },
   ];
 
-  sunflowerSpecs.forEach((s, idx) =>
-    addMiniSunflower(s.pos, s.dir, s.scale, idx, 0.14 + idx * 0.05)
+  roseSpecs.forEach((r, idx) =>
+    addSunsetRose(r.pos, r.dir, r.scale, r.deep, r.mid, r.tip, idx, 0.14 + idx * 0.055)
   );
 
-  // 14 Baby's Breath sprigs weaving softly around and above the sunflowers
-  const babySpecs: Array<{ base: Vec3; dir: Vec3; length: number }> = [
-    { base: [-12, -44, -6], dir: [-0.18, -0.96, -0.12], length: 42 },
-    { base: [13, -45, -7], dir: [0.18, -0.96, -0.12], length: 44 },
-    { base: [0, -40, -22], dir: [0, -0.92, -0.38], length: 42 },
-    { base: [-32, -36, -8], dir: [-0.46, -0.86, -0.16], length: 38 },
-    { base: [33, -37, -8], dir: [0.46, -0.86, -0.16], length: 38 },
-    { base: [-14, -34, 24], dir: [-0.24, -0.84, 0.46], length: 34 },
-    { base: [15, -34, 23], dir: [0.24, -0.84, 0.46], length: 34 },
-    { base: [-44, -26, 18], dir: [-0.62, -0.7, 0.34], length: 34 },
-    { base: [44, -27, 17], dir: [0.62, -0.7, 0.32], length: 34 },
-    { base: [-30, -36, -24], dir: [-0.42, -0.82, -0.38], length: 36 },
-    { base: [30, -36, -24], dir: [0.42, -0.82, -0.38], length: 36 },
-    { base: [0, -28, 38], dir: [0, -0.66, 0.74], length: 30 },
-    { base: [-38, -28, -2], dir: [-0.64, -0.76, -0.06], length: 34 },
-    { base: [38, -28, -2], dir: [0.64, -0.76, -0.06], length: 34 },
+  // 7 Dreamy Sky-Blue / Periwinkle Hydrangea Domes nestled around the sunset roses
+  const hydrangeaSpecs: Array<{ pos: Vec3; dir: Vec3; scale: number }> = [
+    { pos: [-18, -50, 2], dir: [-0.26, -0.94, 0.06], scale: 1.05 },
+    { pos: [19, -50, 2], dir: [0.26, -0.94, 0.06], scale: 1.05 },
+    { pos: [-38, -34, 6], dir: [-0.58, -0.78, 0.14], scale: 0.96 },
+    { pos: [38, -34, 6], dir: [0.58, -0.78, 0.14], scale: 0.96 },
+    { pos: [-20, -28, 32], dir: [-0.32, -0.68, 0.64], scale: 0.92 },
+    { pos: [20, -28, 32], dir: [0.32, -0.68, 0.64], scale: 0.92 },
+    { pos: [0, -54, -14], dir: [0, -0.94, -0.3], scale: 1.0 },
   ];
 
-  babySpecs.forEach((b, idx) =>
-    addBabysBreath(b.base, b.dir, b.length, idx, 0.18 + idx * 0.044)
+  hydrangeaSpecs.forEach((h, idx) =>
+    addHydrangeaCluster(h.pos, h.dir, h.scale, idx, 0.18 + idx * 0.06)
   );
 
-  // Broad sage-green leaves around the perimeter
+  // Silver-blue eucalyptus foliage framing the bouquet
   const leafCount = 14;
   for (let i = 0; i < leafCount; i++) {
     const a = (Math.PI * 2 * i) / leafCount + 0.14;
     const base: Vec3 = [Math.sin(a) * 34, -18, Math.cos(a) * 34];
     const dir: Vec3 = [Math.sin(a) * 0.72, -0.68, Math.cos(a) * 0.72];
     const isLight = i % 2 === 0;
-    addSunflowerLeaf(
+    addEucalyptusLeaf(
       base,
       dir,
-      38 + (i % 3) * 6,
-      9.0,
-      isLight ? [82, 122, 82] : [68, 106, 70],
-      isLight ? [126, 166, 118] : [104, 144, 100],
+      40 + (i % 3) * 6,
+      8.2,
+      isLight ? [76, 114, 116] : [62, 96, 102],
+      isLight ? [126, 164, 168] : [104, 142, 148],
       i,
       0.22 + (i / leafCount) * 0.52
     );
@@ -704,7 +622,7 @@ export default function Bouquet3DCanvas({
       "(prefers-reduced-motion: reduce)"
     ).matches;
 
-    const geometry = buildSunflowerBouquetGeometry();
+    const geometry = buildJoyrideBouquetGeometry();
     const lightDir = normalize([0.36, -0.68, 0.64]);
     const driftingPetals: DriftingPetal3D[] = [];
 
@@ -1151,7 +1069,7 @@ export default function Bouquet3DCanvas({
       <div
         ref={hitZoneRef}
         role="application"
-        aria-label="Buket bunga matahari mini dan baby's breath 3D interaktif, geser untuk memutar, cubit untuk zoom, atau ketuk untuk hembusan kelopak"
+        aria-label="Buket bunga hydrangea biru dan mawar sunset 3D interaktif, geser untuk memutar, cubit untuk zoom, atau ketuk untuk hembusan kelopak"
         className="absolute translate-y-2 h-[240px] w-[215px] rounded-full touch-none select-none cursor-grab active:cursor-grabbing sm:h-[280px] sm:w-[255px]"
         style={{ pointerEvents: "none" }}
       />

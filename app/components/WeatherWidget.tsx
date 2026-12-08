@@ -233,99 +233,103 @@ export default function WeatherWidget({ theme }: WeatherWidgetProps) {
 
   return (
     <div
-      className={`w-full rounded-2xl border px-5 py-6 text-left backdrop-blur-md sm:px-6 ${theme.cardBg}`}
+      className={`flex h-full w-full flex-col justify-between rounded-2xl border px-5 py-6 text-left backdrop-blur-md transition-transform duration-300 lg:hover:-translate-y-1 sm:px-6 ${theme.cardBg}`}
     >
-      <p
-        className={`text-center font-serif text-2xl tracking-[-0.01em] ${theme.heading}`}
-      >
-        Cek cuaca di tempat Kakak
-      </p>
-
-      <form onSubmit={handleSubmit} className="mt-4 flex items-center gap-2">
-        <input
-          type="text"
-          value={cityInput}
-          onChange={(e) => setDraftCity(e.target.value)}
-          placeholder="Tulis kota, misal Bandung"
-          aria-label="Nama kota untuk cek cuaca"
-          className={`min-h-[44px] flex-1 rounded-xl border px-3.5 text-sm outline-none transition-colors duration-200 placeholder:opacity-60 ${theme.optionIdle}`}
-        />
-        <button
-          type="submit"
-          disabled={loading}
-          className={`min-h-[44px] shrink-0 rounded-xl border px-4 text-sm font-medium transition-colors duration-200 active:scale-[0.98] disabled:opacity-50 ${theme.optionSelected}`}
+      <div>
+        <p
+          className={`text-center font-serif text-2xl tracking-[-0.01em] ${theme.heading}`}
         >
-          {loading ? "..." : "Cek"}
-        </button>
-        <button
-          type="button"
-          onClick={handleUseLocation}
-          disabled={loading}
-          aria-label="Pakai lokasiku sekarang"
-          title="Pakai lokasiku"
-          className={`flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-xl border transition-colors duration-200 active:scale-[0.98] disabled:opacity-50 ${theme.optionIdle}`}
-        >
-          <svg
-            width="17"
-            height="17"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.6"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
-            <circle cx="12" cy="10" r="3" />
-          </svg>
-        </button>
-      </form>
-
-      {errorMsg && (
-        <p className={`mt-3 text-center text-xs leading-relaxed ${theme.replyText}`}>
-          {errorMsg}
+          Cek cuaca di tempat Kakak
         </p>
-      )}
 
-      {weather ? (
-        <div className="mt-4">
-          <div className="flex items-center justify-between gap-3">
-            <div className="flex items-center gap-3">
-              <div className={theme.replyText}>
-                <WeatherIcon kind={weather.kind} />
-              </div>
-              <div>
-                <p className={`text-sm font-semibold ${theme.heading}`}>
-                  {weather.location}
-                </p>
-                <p className={`text-xs ${theme.subtext}`}>
-                  {weather.condition} · Peluang hujan {weather.rainChance}%
-                </p>
-              </div>
-            </div>
-            <div className="text-right">
-              <p className={`font-serif text-3xl leading-none tabular-nums ${theme.heading}`}>
-                {weather.temp}°C
-              </p>
-              <p className={`mt-1 text-[11px] tabular-nums ${theme.mutedText}`}>
-                {weather.tempMin}° / {weather.tempMax}°
-              </p>
-            </div>
-          </div>
-
-          <p className={`mt-2.5 text-xs ${theme.mutedText}`}>
-            Prediksi besok: {weather.tomorrowCondition} (peluang hujan {weather.tomorrowRain}%)
-          </p>
-
-          <div
-            aria-live="polite"
-            className={`mt-3.5 border-t pt-3.5 text-center ${theme.divider}`}
+        <form onSubmit={handleSubmit} className="mt-4 flex items-center gap-2">
+          <input
+            type="text"
+            value={cityInput}
+            onChange={(e) => setDraftCity(e.target.value)}
+            placeholder="Tulis kota, misal Bandung"
+            aria-label="Nama kota untuk cek cuaca"
+            className={`min-h-[44px] min-w-0 flex-1 rounded-xl border px-3.5 text-sm outline-none transition-colors duration-200 placeholder:opacity-60 ${theme.optionIdle}`}
+          />
+          <button
+            type="submit"
+            disabled={loading}
+            className={`min-h-[44px] shrink-0 rounded-xl border px-3.5 text-sm font-medium transition-colors duration-200 active:scale-[0.98] disabled:opacity-50 ${theme.optionSelected}`}
           >
-            <p className={`text-sm leading-relaxed ${theme.replyText}`}>
-              {weather.advice}
+            {loading ? "..." : "Cek"}
+          </button>
+          <button
+            type="button"
+            onClick={handleUseLocation}
+            disabled={loading}
+            aria-label="Pakai lokasiku sekarang"
+            title="Pakai lokasiku"
+            className={`flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-xl border transition-colors duration-200 active:scale-[0.98] disabled:opacity-50 ${theme.optionIdle}`}
+          >
+            <svg
+              width="17"
+              height="17"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.6"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+              <circle cx="12" cy="10" r="3" />
+            </svg>
+          </button>
+        </form>
+
+        {errorMsg && (
+          <p className={`mt-3 text-center text-xs leading-relaxed ${theme.replyText}`}>
+            {errorMsg}
+          </p>
+        )}
+
+        {weather && (
+          <div className="mt-4">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex min-w-0 items-center gap-2.5">
+                <div className={`shrink-0 ${theme.replyText}`}>
+                  <WeatherIcon kind={weather.kind} />
+                </div>
+                <div className="min-w-0">
+                  <p className={`truncate text-sm font-semibold ${theme.heading}`}>
+                    {weather.location}
+                  </p>
+                  <p className={`text-xs ${theme.subtext}`}>
+                    {weather.condition} · Hujan {weather.rainChance}%
+                  </p>
+                </div>
+              </div>
+              <div className="shrink-0 text-right">
+                <p className={`font-serif text-3xl leading-none tabular-nums ${theme.heading}`}>
+                  {weather.temp}°C
+                </p>
+                <p className={`mt-1 text-[11px] tabular-nums ${theme.mutedText}`}>
+                  {weather.tempMin}° / {weather.tempMax}°
+                </p>
+              </div>
+            </div>
+
+            <p className={`mt-2.5 text-xs ${theme.mutedText}`}>
+              Besok: {weather.tomorrowCondition} (hujan {weather.tomorrowRain}%)
             </p>
           </div>
+        )}
+      </div>
+
+      {weather ? (
+        <div
+          aria-live="polite"
+          className={`mt-4 border-t pt-3.5 text-center ${theme.divider}`}
+        >
+          <p className={`text-sm leading-relaxed ${theme.replyText}`}>
+            {weather.advice}
+          </p>
         </div>
       ) : (
         !errorMsg && (
