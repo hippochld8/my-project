@@ -7,6 +7,7 @@ import {
   useSyncExternalStore,
   type FormEvent,
 } from "react";
+import CardFloralDecor from "./CardFloralDecor";
 
 interface WeatherData {
   location: string;
@@ -35,6 +36,7 @@ interface WeatherWidgetTheme {
 
 interface WeatherWidgetProps {
   theme: WeatherWidgetTheme;
+  onWeatherChecked?: (summary: string) => void;
 }
 
 const STORAGE_KEY = "daily-reminder-weather-city";
@@ -132,7 +134,10 @@ function WeatherIcon({ kind }: { kind: WeatherData["kind"] }) {
   );
 }
 
-export default function WeatherWidget({ theme }: WeatherWidgetProps) {
+export default function WeatherWidget({
+  theme,
+  onWeatherChecked,
+}: WeatherWidgetProps) {
   const savedCity = useSyncExternalStore(
     subscribeNoop,
     getSavedCitySnapshot,
@@ -161,6 +166,7 @@ export default function WeatherWidget({ theme }: WeatherWidgetProps) {
         return;
       }
       setWeather(data);
+      onWeatherChecked?.(`${data.location} (${data.temp}°C, ${data.condition})`);
       if (saveCity) {
         try {
           window.localStorage.setItem(STORAGE_KEY, saveCity);
@@ -173,7 +179,7 @@ export default function WeatherWidget({ theme }: WeatherWidgetProps) {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [onWeatherChecked]);
 
   // Automatically load weather for her previously saved city on mount
   useEffect(() => {
@@ -233,9 +239,10 @@ export default function WeatherWidget({ theme }: WeatherWidgetProps) {
 
   return (
     <div
-      className={`flex h-full w-full flex-col justify-between rounded-2xl border px-5 py-6 text-left backdrop-blur-md transition-transform duration-300 lg:hover:-translate-y-1 sm:px-6 ${theme.cardBg}`}
+      className={`relative flex h-full w-full flex-col justify-between overflow-hidden rounded-2xl border px-5 py-6 text-left transition-transform duration-300 lg:hover:-translate-y-1 sm:px-6 ${theme.cardBg}`}
     >
-      <div>
+      <CardFloralDecor variant="top-bloom" />
+      <div className="relative z-10">
         <p
           className={`text-center font-serif text-2xl tracking-[-0.01em] ${theme.heading}`}
         >
@@ -325,7 +332,7 @@ export default function WeatherWidget({ theme }: WeatherWidgetProps) {
       {weather ? (
         <div
           aria-live="polite"
-          className={`mt-4 border-t pt-3.5 text-center ${theme.divider}`}
+          className={`relative z-10 mt-4 border-t pt-3.5 text-center ${theme.divider}`}
         >
           <p className={`text-sm leading-relaxed ${theme.replyText}`}>
             {weather.advice}
@@ -333,7 +340,7 @@ export default function WeatherWidget({ theme }: WeatherWidgetProps) {
         </div>
       ) : (
         !errorMsg && (
-          <div className={`mt-4 border-t pt-3.5 text-center ${theme.divider}`}>
+          <div className={`relative z-10 mt-4 border-t pt-3.5 text-center ${theme.divider}`}>
             <p className={`text-xs leading-relaxed ${theme.mutedText}`}>
               Atur lokasi dulu biar bisa cek cuaca dan dapet saran buat hari ini ya, Kak
             </p>

@@ -14,6 +14,7 @@ export interface TimeOfDayPreset {
   bouquetHeadline: string;
   bouquetSubtext: string;
   bouquetClosing: string;
+  bouquetNote: string;
   batteryPrompt: string;
   checkInPrompt: string;
   checkInOptions: CheckInOption[];
@@ -59,21 +60,26 @@ const SHARED_CHECK_IN_OPTIONS: CheckInOption[] = [
   },
 ];
 
+const SHARED_BOUQUET_MESSAGE = {
+  bouquetHeadline: "Hadiah kecil buat yang hebat kemarin.",
+  bouquetSubtext:
+    "Ini buat Kakak yang kemarin udah capek-capek ngerjain penelitiannya. Udah ya jangan nangis lagi, nanti cantiknya luntur... eh engga deng, Kakak mah bakal selalu cantik, ga bakal luntur kok.",
+  bouquetClosing: "Bangga banget sama Kakak!",
+  bouquetNote: "*note: sesuai janji ya, kali ini bunganya udah dibanyakin.",
+};
+
 export const SURPRISE_CONFIG: SurpriseConfig = {
   recipientName: "",
   audioUrl: "/music.mp3",
-  audioStartSeconds: 47, // 00:47 (Reff Joyride - Cortis)
-  audioLoopEndSeconds: 144, // 02:24 (Akhir reff kedua sebelum outro)
+  audioStartSeconds: 52, // 00:52 (LUGIA - Memikat)
+  audioLoopEndSeconds: 88, // 01:28
   presets: {
     morning: {
       id: "morning",
       themeColor: "#cfe5f7",
       introHeadline: "Halo Kak, pagi ini aman?",
       introSubtext: "Scroll pelan-pelan dulu ya",
-      bouquetHeadline: "Semoga hari ini lebih santai dari kemarin.",
-      bouquetSubtext:
-        "Pelan-pelan aja ngerjainnya, jangan lupa sarapan sama minum air putih ya, Kak.",
-      bouquetClosing: "Have a good one today!",
+      ...SHARED_BOUQUET_MESSAGE,
       batteryPrompt: "Baterai pagi ini berapa persen, Kak?",
       checkInPrompt: "Pagi ini lagi butuh apa, Kak?",
       checkInOptions: SHARED_CHECK_IN_OPTIONS,
@@ -83,10 +89,7 @@ export const SURPRISE_CONFIG: SurpriseConfig = {
       themeColor: "#1e1c38",
       introHeadline: "Halo Kak, hari ini aman?",
       introSubtext: "Break bentar yuk, scroll ke bawah ya",
-      bouquetHeadline: "Semoga sisa hari ini lancar terus.",
-      bouquetSubtext:
-        "Kalau udah mulai capek atau bosen, istirahat bentar aja dulu ya, Kak.",
-      bouquetClosing: "Semangat dikit lagi!",
+      ...SHARED_BOUQUET_MESSAGE,
       batteryPrompt: "Baterai hari ini sisa berapa persen, Kak?",
       checkInPrompt: "Sore ini lagi butuh apa, Kak?",
       checkInOptions: SHARED_CHECK_IN_OPTIONS,
@@ -96,10 +99,7 @@ export const SURPRISE_CONFIG: SurpriseConfig = {
       themeColor: "#0a1020",
       introHeadline: "Halo Kak, hari ini gimana?",
       introSubtext: "Tarik napas dulu, scroll pelan-pelan ya",
-      bouquetHeadline: "Akhirnya hari ini kelar juga.",
-      bouquetSubtext:
-        "Udah cukup buat hari ini, sekarang santai dulu dan istirahat ya, Kak.",
-      bouquetClosing: "Have a good rest tonight!",
+      ...SHARED_BOUQUET_MESSAGE,
       batteryPrompt: "Baterai hari ini sisa berapa persen, Kak?",
       checkInPrompt: "Malam ini lagi butuh apa, Kak?",
       checkInOptions: SHARED_CHECK_IN_OPTIONS,

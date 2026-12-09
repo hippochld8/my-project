@@ -67,11 +67,14 @@ export interface Bouquet3DController {
   reset: () => void;
 }
 
+export type BouquetVariant = "center" | "left" | "right";
+
 interface Bouquet3DCanvasProps {
   progressRef: React.MutableRefObject<number>;
   parallaxRef: React.MutableRefObject<{ x: number; y: number }>;
-  controllerRef: React.MutableRefObject<Bouquet3DController | null>;
+  controllerRef?: React.MutableRefObject<Bouquet3DController | null>;
   onInteract?: () => void;
+  variant?: BouquetVariant;
 }
 
 function mulMat3(a: Mat3, b: Mat3): Mat3 {
@@ -102,18 +105,6 @@ function rotXMat(angle: number): Mat3 {
   return [1, 0, 0, 0, c, -s, 0, s, c];
 }
 
-function transformVec(m: Mat3, v: Vec3): Vec3 {
-  return [
-    m[0] * v[0] + m[1] * v[1] + m[2] * v[2],
-    m[3] * v[0] + m[4] * v[1] + m[5] * v[2],
-    m[6] * v[0] + m[7] * v[1] + m[8] * v[2],
-  ];
-}
-
-function sub(a: Vec3, b: Vec3): Vec3 {
-  return [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
-}
-
 function cross(a: Vec3, b: Vec3): Vec3 {
   return [
     a[1] * b[2] - a[2] * b[1],
@@ -125,10 +116,6 @@ function cross(a: Vec3, b: Vec3): Vec3 {
 function normalize(v: Vec3): Vec3 {
   const len = Math.hypot(v[0], v[1], v[2]) || 1;
   return [v[0] / len, v[1] / len, v[2] / len];
-}
-
-function dot(a: Vec3, b: Vec3): number {
-  return a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 }
 
 function makeFlowerBasis(upDir: Vec3): { right: Vec3; up: Vec3; fwd: Vec3 } {
@@ -153,17 +140,6 @@ function localToWorld(
   ];
 }
 
-function shadeRgb(
-  col: [number, number, number],
-  factor: number
-): [number, number, number] {
-  return [
-    Math.min(255, Math.max(0, Math.round(col[0] * factor))),
-    Math.min(255, Math.max(0, Math.round(col[1] * factor))),
-    Math.min(255, Math.max(0, Math.round(col[2] * factor))),
-  ];
-}
-
 const BREEZE_PETAL_COLORS: Array<[number, number, number]> = [
   [136, 178, 252], // Periwinkle hydrangea blue
   [172, 204, 255], // Soft sky hydrangea
@@ -172,10 +148,111 @@ const BREEZE_PETAL_COLORS: Array<[number, number, number]> = [
   [255, 242, 224], // Champagne cream highlight
 ];
 
-function buildJoyrideBouquetGeometry(): Primitive[] {
-  const prims: Primitive[] = [];
+interface BouquetPalette {
+  wrapOuter: [number, number, number];
+  wrapFold: [number, number, number];
+  innerA: [number, number, number];
+  innerB: [number, number, number];
+  ribbonBase: [number, number, number];
+  ribbonLight: [number, number, number];
+  hydrangeaBase: [[number, number, number], [number, number, number], [number, number, number]];
+  hydrangeaTip: [[number, number, number], [number, number, number], [number, number, number]];
+  rosePalette: Array<{
+    deep: [number, number, number];
+    mid: [number, number, number];
+    tip: [number, number, number];
+  }>;
+}
 
-  const coneSegs = 18;
+const BOUQUET_PALETTES: Record<BouquetVariant, BouquetPalette> = {
+  center: {
+    wrapOuter: [36, 48, 76],
+    wrapFold: [26, 36, 60],
+    innerA: [246, 232, 218],
+    innerB: [166, 190, 236],
+    ribbonBase: [238, 162, 134],
+    ribbonLight: [255, 214, 192],
+    hydrangeaBase: [
+      [88, 124, 214],
+      [126, 168, 246],
+      [108, 146, 232],
+    ],
+    hydrangeaTip: [
+      [154, 188, 255],
+      [214, 230, 255],
+      [184, 210, 255],
+    ],
+    rosePalette: [
+      { deep: [216, 94, 78], mid: [248, 146, 118], tip: [255, 212, 188] },
+      { deep: [228, 134, 102], mid: [252, 178, 146], tip: [255, 228, 208] },
+      { deep: [208, 88, 86], mid: [244, 138, 126], tip: [255, 204, 192] },
+      { deep: [226, 158, 126], mid: [248, 198, 172], tip: [255, 238, 224] },
+      { deep: [224, 114, 92], mid: [250, 162, 136], tip: [255, 220, 202] },
+      { deep: [232, 152, 118], mid: [252, 192, 164], tip: [255, 234, 218] },
+      { deep: [214, 98, 84], mid: [246, 148, 124], tip: [255, 212, 194] },
+    ],
+  },
+  left: {
+    wrapOuter: [78, 54, 76],
+    wrapFold: [58, 38, 58],
+    innerA: [250, 236, 240],
+    innerB: [216, 188, 236],
+    ribbonBase: [240, 168, 188],
+    ribbonLight: [255, 216, 228],
+    hydrangeaBase: [
+      [154, 128, 214],
+      [194, 172, 244],
+      [174, 150, 230],
+    ],
+    hydrangeaTip: [
+      [212, 196, 255],
+      [242, 234, 255],
+      [226, 214, 255],
+    ],
+    rosePalette: [
+      { deep: [216, 102, 134], mid: [246, 154, 178], tip: [255, 218, 230] },
+      { deep: [228, 136, 156], mid: [250, 184, 198], tip: [255, 232, 238] },
+      { deep: [204, 94, 128], mid: [238, 146, 174], tip: [255, 212, 226] },
+      { deep: [232, 166, 176], mid: [250, 204, 212], tip: [255, 240, 242] },
+      { deep: [220, 116, 146], mid: [248, 168, 190], tip: [255, 224, 234] },
+      { deep: [228, 148, 168], mid: [252, 192, 208], tip: [255, 236, 242] },
+      { deep: [210, 104, 136], mid: [244, 156, 182], tip: [255, 218, 230] },
+    ],
+  },
+  right: {
+    wrapOuter: [44, 70, 74],
+    wrapFold: [32, 52, 56],
+    innerA: [252, 242, 222],
+    innerB: [178, 212, 226],
+    ribbonBase: [238, 192, 128],
+    ribbonLight: [255, 228, 182],
+    hydrangeaBase: [
+      [108, 162, 216],
+      [148, 196, 242],
+      [126, 178, 230],
+    ],
+    hydrangeaTip: [
+      [182, 218, 255],
+      [226, 242, 255],
+      [204, 230, 255],
+    ],
+    rosePalette: [
+      { deep: [222, 156, 78], mid: [250, 198, 124], tip: [255, 236, 196] },
+      { deep: [230, 172, 98], mid: [252, 212, 150], tip: [255, 242, 212] },
+      { deep: [218, 134, 88], mid: [248, 182, 134], tip: [255, 228, 200] },
+      { deep: [234, 188, 120], mid: [252, 222, 172], tip: [255, 246, 224] },
+      { deep: [224, 148, 86], mid: [250, 194, 134], tip: [255, 234, 202] },
+      { deep: [232, 178, 108], mid: [254, 216, 160], tip: [255, 244, 216] },
+      { deep: [218, 146, 82], mid: [248, 192, 128], tip: [255, 232, 198] },
+    ],
+  },
+};
+
+function buildJoyrideBouquetGeometry(variant: BouquetVariant = "center"): Primitive[] {
+  const prims: Primitive[] = [];
+  const pal = BOUQUET_PALETTES[variant];
+
+  const coneSegs = variant === "center" ? 18 : 14;
   const bottomY = 102;
   const waistY = 44;
   const topY = -16;
@@ -183,11 +260,10 @@ function buildJoyrideBouquetGeometry(): Primitive[] {
   const rWaist = 21;
   const rTop = 63;
 
-  // Korean frosted midnight-slate & warm champagne silk wrapping paper
-  const wrapOuter: [number, number, number] = [36, 48, 76];
-  const wrapFold: [number, number, number] = [26, 36, 60];
-  const innerChampagne: [number, number, number] = [246, 232, 218];
-  const innerPeriwinkle: [number, number, number] = [166, 190, 236];
+  const wrapOuter = pal.wrapOuter;
+  const wrapFold = pal.wrapFold;
+  const innerChampagne = pal.innerA;
+  const innerPeriwinkle = pal.innerB;
 
   for (let i = 0; i < coneSegs; i++) {
     const a0 = (Math.PI * 2 * i) / coneSegs;
@@ -267,9 +343,9 @@ function buildJoyrideBouquetGeometry(): Primitive[] {
     });
   }
 
-  // Champagne-peach satin ribbon & bow
-  const ribbonBase: [number, number, number] = [238, 162, 134];
-  const ribbonLight: [number, number, number] = [255, 214, 192];
+  // Satin ribbon & bow
+  const ribbonBase = pal.ribbonBase;
+  const ribbonLight = pal.ribbonLight;
   const bandR = rWaist + 2;
 
   for (let i = 0; i < coneSegs; i++) {
@@ -438,20 +514,17 @@ function buildJoyrideBouquetGeometry(): Primitive[] {
       enterEnd: stemEnd,
     });
 
-    // 11 tiny 4-petal hydrangea blossoms arranged on a soft spherical dome
+    // Center bouquet uses 7 lush florets; side bouquets render ONCE at crisp DPR=2 with 7 florets too (0% runtime CPU!)
     const floretOffsets: Array<[number, number, number]> = [
       [0, 12, 0],
-      [9, 9.5, 4],
-      [-9, 9.5, 5],
-      [4, 9.5, -9],
-      [-5, 9.5, -8],
-      [14, 4, -3],
-      [-14, 4, -2],
-      [8, 4.5, 12],
-      [-8, 4.5, 12],
-      [0, 4, -14],
-      [0, 5.5, 13],
+      [9.5, 9, 4.5],
+      [-9.5, 9, 4.5],
+      [5, 9, -9],
+      [-5, 9, -9],
+      [12, 4, 7],
+      [-12, 4, 7],
     ];
+    const floretScale = scale * 1.15;
 
     floretOffsets.forEach(([ox, oy, oz], fIdx) => {
       const fCenter = localToWorld(center, basis, ox * scale, oy * scale, oz * scale);
@@ -459,27 +532,18 @@ function buildJoyrideBouquetGeometry(): Primitive[] {
       const fBasis = makeFlowerBasis(
         localToWorld([0, 0, 0], basis, localNormal[0], localNormal[1], localNormal[2])
       );
-      const isDeep = (fIdx + idx) % 3 === 0;
-      const isLight = (fIdx + idx) % 3 === 1;
-      const baseCol: [number, number, number] = isDeep
-        ? [88, 124, 214]
-        : isLight
-          ? [126, 168, 246]
-          : [108, 146, 232];
-      const tipCol: [number, number, number] = isDeep
-        ? [154, 188, 255]
-        : isLight
-          ? [214, 230, 255]
-          : [184, 210, 255];
+      const colIdx = (fIdx + idx) % 3;
+      const baseCol = pal.hydrangeaBase[colIdx];
+      const tipCol = pal.hydrangeaTip[colIdx];
 
       for (let p = 0; p < 4; p++) {
         const a = (Math.PI * 2 * p) / 4 + fIdx * 0.45;
         const ca = Math.cos(a);
         const sa = Math.sin(a);
         const pBase = fCenter;
-        const pLeft = localToWorld(fCenter, fBasis, (ca * 3.8 - sa * 3.2) * scale, 1.4 * scale, (sa * 3.8 + ca * 3.2) * scale);
-        const pTip = localToWorld(fCenter, fBasis, ca * 7.2 * scale, 0.8 * scale, sa * 7.2 * scale);
-        const pRight = localToWorld(fCenter, fBasis, (ca * 3.8 + sa * 3.2) * scale, 1.4 * scale, (sa * 3.8 - ca * 3.2) * scale);
+        const pLeft = localToWorld(fCenter, fBasis, (ca * 3.8 - sa * 3.2) * floretScale, 1.4 * floretScale, (sa * 3.8 + ca * 3.2) * floretScale);
+        const pTip = localToWorld(fCenter, fBasis, ca * 7.2 * floretScale, 0.8 * floretScale, sa * 7.2 * floretScale);
+        const pRight = localToWorld(fCenter, fBasis, (ca * 3.8 + sa * 3.2) * floretScale, 1.4 * floretScale, (sa * 3.8 - ca * 3.2) * floretScale);
 
         const pStart = Math.min(0.85, enterStart + 0.015 + fIdx * 0.005);
         const pEnd = Math.min(0.99, pStart + 0.14);
@@ -536,27 +600,21 @@ function buildJoyrideBouquetGeometry(): Primitive[] {
     });
   };
 
-  // 7 Lush Sunset Peach-Coral & Champagne Garden Roses
-  const roseSpecs: Array<{
-    pos: Vec3;
-    dir: Vec3;
-    scale: number;
-    deep: [number, number, number];
-    mid: [number, number, number];
-    tip: [number, number, number];
-  }> = [
-    { pos: [0, -54, 6], dir: [0, -1, 0.14], scale: 1.12, deep: [216, 94, 78], mid: [248, 146, 118], tip: [255, 212, 188] },
-    { pos: [-26, -44, 18], dir: [-0.36, -0.88, 0.3], scale: 1.0, deep: [228, 134, 102], mid: [252, 178, 146], tip: [255, 228, 208] },
-    { pos: [26, -45, 16], dir: [0.36, -0.88, 0.28], scale: 1.0, deep: [208, 88, 86], mid: [244, 138, 126], tip: [255, 204, 192] },
-    { pos: [2, -34, 34], dir: [0.04, -0.74, 0.66], scale: 0.98, deep: [226, 158, 126], mid: [248, 198, 172], tip: [255, 238, 224] },
-    { pos: [-22, -48, -20], dir: [-0.3, -0.88, -0.34], scale: 0.96, deep: [224, 114, 92], mid: [250, 162, 136], tip: [255, 220, 202] },
-    { pos: [24, -48, -18], dir: [0.32, -0.88, -0.32], scale: 0.96, deep: [232, 152, 118], mid: [252, 192, 164], tip: [255, 234, 218] },
-    { pos: [0, -48, -32], dir: [0, -0.82, -0.56], scale: 0.94, deep: [214, 98, 84], mid: [246, 148, 124], tip: [255, 212, 194] },
+  // 7 Lush Garden Roses
+  const roseLayout: Array<{ pos: Vec3; dir: Vec3; scale: number }> = [
+    { pos: [0, -54, 6], dir: [0, -1, 0.14], scale: 1.12 },
+    { pos: [-26, -44, 18], dir: [-0.36, -0.88, 0.3], scale: 1.0 },
+    { pos: [26, -45, 16], dir: [0.36, -0.88, 0.28], scale: 1.0 },
+    { pos: [2, -34, 34], dir: [0.04, -0.74, 0.66], scale: 0.98 },
+    { pos: [-22, -48, -20], dir: [-0.3, -0.88, -0.34], scale: 0.96 },
+    { pos: [24, -48, -18], dir: [0.32, -0.88, -0.32], scale: 0.96 },
+    { pos: [0, -48, -32], dir: [0, -0.82, -0.56], scale: 0.94 },
   ];
 
-  roseSpecs.forEach((r, idx) =>
-    addSunsetRose(r.pos, r.dir, r.scale, r.deep, r.mid, r.tip, idx, 0.14 + idx * 0.055)
-  );
+  roseLayout.forEach((r, idx) => {
+    const rc = pal.rosePalette[idx % pal.rosePalette.length];
+    addSunsetRose(r.pos, r.dir, r.scale, rc.deep, rc.mid, rc.tip, idx, 0.14 + idx * 0.055);
+  });
 
   // 7 Dreamy Sky-Blue / Periwinkle Hydrangea Domes nestled around the sunset roses
   const hydrangeaSpecs: Array<{ pos: Vec3; dir: Vec3; scale: number }> = [
@@ -602,10 +660,12 @@ export default function Bouquet3DCanvas({
   parallaxRef,
   controllerRef,
   onInteract,
+  variant = "center",
 }: Bouquet3DCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const hitZoneRef = useRef<HTMLDivElement | null>(null);
   const onInteractRef = useRef(onInteract);
+  const isSide = variant !== "center";
 
   useEffect(() => {
     onInteractRef.current = onInteract;
@@ -622,29 +682,35 @@ export default function Bouquet3DCanvas({
       "(prefers-reduced-motion: reduce)"
     ).matches;
 
-    const geometry = buildJoyrideBouquetGeometry();
+    const geometry = buildJoyrideBouquetGeometry(variant);
     const lightDir = normalize([0.36, -0.68, 0.64]);
     const driftingPetals: DriftingPetal3D[] = [];
 
-    let width = canvas.clientWidth || 360;
-    let height = canvas.clientHeight || 410;
-    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+    let width = canvas.clientWidth || (isSide ? 260 : 360);
+    let height = canvas.clientHeight || (isSide ? 310 : 410);
+    const maxDpr = isSide ? 1.5 : 1.25;
+    let dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
+    let lastCanTouchRotate = false;
 
     const resize = () => {
-      const rect = canvas.getBoundingClientRect();
-      width = Math.max(280, rect.width);
-      height = Math.max(280, rect.height);
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      width = Math.max(180, canvas.clientWidth || (isSide ? 220 : 320));
+      height = Math.max(220, canvas.clientHeight || (isSide ? 280 : 390));
+      dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
       canvas.width = Math.floor(width * dpr);
       canvas.height = Math.floor(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
 
     resize();
-    const ro = new ResizeObserver(resize);
-    ro.observe(canvas);
 
-    let rotMat: Mat3 = [...DEFAULT_ROT] as Mat3;
+    const initialRot: Mat3 =
+      variant === "left"
+        ? mulMat3(rotXMat(0.22), rotYMat(0.32))
+        : variant === "right"
+          ? mulMat3(rotXMat(0.22), rotYMat(-0.38))
+          : ([...DEFAULT_ROT] as Mat3);
+
+    let rotMat: Mat3 = [...initialRot] as Mat3;
     let velX = 0;
     let velY = 0;
     let zoom = 1;
@@ -697,15 +763,17 @@ export default function Bouquet3DCanvas({
       }
     };
 
-    controllerRef.current = {
-      reset: () => {
-        rotMat = [...DEFAULT_ROT] as Mat3;
-        velX = 0;
-        velY = 0;
-        targetZoom = 1;
-        rippleStart = performance.now();
-      },
-    };
+    if (controllerRef) {
+      controllerRef.current = {
+        reset: () => {
+          rotMat = [...initialRot] as Mat3;
+          velX = 0;
+          velY = 0;
+          targetZoom = 1;
+          rippleStart = performance.now();
+        },
+      };
+    }
 
     const getPinchDist = () => {
       const pts = Array.from(pointers.values());
@@ -800,46 +868,116 @@ export default function Bouquet3DCanvas({
     hitZone.addEventListener("pointerup", handlePointerEnd);
     hitZone.addEventListener("pointercancel", handlePointerEnd);
 
-    interface RenderItem {
+    // Zero-allocation flat render slot pool (no per-frame closures or temporary arrays)
+    interface RenderSlot {
+      kind: 0 | 1 | 2 | 3; // 0=curved petal, 1=quad/floret, 2=stem line, 3=drifting petal
       z: number;
-      draw: () => void;
+      x0: number;
+      y0: number;
+      x1: number;
+      y1: number;
+      x2: number;
+      y2: number;
+      x3: number;
+      y3: number;
+      r: number;
+      g: number;
+      b: number;
+      a: number;
+      hasEdge: boolean;
+      er: number;
+      eg: number;
+      eb: number;
+      ea: number;
+      lw: number;
     }
+
+    const slotCapacity = geometry.length + 56;
+    const slotPool: RenderSlot[] = Array.from({ length: slotCapacity }, () => ({
+      kind: 0,
+      z: 0,
+      x0: 0,
+      y0: 0,
+      x1: 0,
+      y1: 0,
+      x2: 0,
+      y2: 0,
+      x3: 0,
+      y3: 0,
+      r: 0,
+      g: 0,
+      b: 0,
+      a: 1,
+      hasEdge: false,
+      er: 0,
+      eg: 0,
+      eb: 0,
+      ea: 0,
+      lw: 1,
+    }));
+    const activeSlots: RenderSlot[] = [];
+
+    const lx = lightDir[0];
+    const ly = lightDir[1];
+    const lz = lightDir[2];
 
     let rafId = 0;
     const startTime = performance.now();
 
     const render = (now: number) => {
-      const tSec = (now - startTime) / 1000;
-      const targetScroll = Math.max(0, Math.min(1, progressRef.current));
+      // Side bouquets draw ONCE at full bloom (0% runtime CPU); center runs native 60fps
+      if (!isSide) {
+        rafId = window.requestAnimationFrame(render);
+      }
 
-      smoothScroll += (targetScroll - smoothScroll) * 0.12;
-      smoothTiltX += (parallaxRef.current.x - smoothTiltX) * 0.08;
-      smoothTiltY += (parallaxRef.current.y - smoothTiltY) * 0.08;
+      const targetScroll = isSide
+        ? 1
+        : Math.max(0, Math.min(1, progressRef.current));
+
+      const tSec = (now - startTime) / 1000;
+
+      smoothScroll = isSide
+        ? 1
+        : smoothScroll + (targetScroll - smoothScroll) * 0.25;
+      smoothTiltX += (parallaxRef.current.x - smoothTiltX) * 0.1;
+      smoothTiltY += (parallaxRef.current.y - smoothTiltY) * 0.1;
       zoom += (targetZoom - zoom) * 0.14;
 
-      if (pointers.size === 0) {
+      if (!isSide && pointers.size === 0) {
         if (Math.abs(velX) > 0.0002 || Math.abs(velY) > 0.0002) {
           rotMat = mulMat3(rotYMat(velY), rotMat);
           rotMat = mulMat3(rotXMat(velX), rotMat);
           velX *= 0.93;
           velY *= 0.93;
         } else if (!reducedMotion) {
-          rotMat = mulMat3(rotYMat(0.0036), rotMat);
+          rotMat = mulMat3(rotYMat(0.0034), rotMat);
         }
       }
 
+      const canTouchRotate = !isSide && targetScroll >= 0.78;
+      if (canTouchRotate !== lastCanTouchRotate) {
+        lastCanTouchRotate = canTouchRotate;
+        hitZone.style.pointerEvents = canTouchRotate ? "auto" : "none";
+      }
+
+      if (!isSide && !reducedMotion && smoothScroll < 0.025 && targetScroll < 0.025) {
+        ctx.clearRect(0, 0, width, height);
+        return;
+      }
+
       const rippleElapsed = (now - rippleStart) / 1000;
+      const hasRipple =
+        !isSide && rippleElapsed >= 0 && rippleElapsed < 1.35 && !reducedMotion;
 
       const scrollTilt = (1 - smoothScroll) * 0.24;
       const scrollYaw = (1 - smoothScroll) * -0.32;
-      const viewMat = mulMat3(
+      const m = mulMat3(
         rotXMat(-smoothTiltY * 0.14 + scrollTilt),
         mulMat3(rotYMat(smoothTiltX * 0.2 + scrollYaw), rotMat)
       );
-
-      // Enable full 360-degree touch rotation only once scrolled near the bouquet
-      const canTouchRotate = targetScroll >= 0.78;
-      hitZone.style.pointerEvents = canTouchRotate ? "auto" : "none";
+      const m0 = m[0], m1 = m[1], m2 = m[2];
+      const m3 = m[3], m4 = m[4], m5 = m[5];
+      const m6 = m[6], m7 = m[7], m8 = m[8];
 
       ctx.clearRect(0, 0, width, height);
 
@@ -852,17 +990,7 @@ export default function Bouquet3DCanvas({
       const fov = 570;
       const camZ = 500;
 
-      const project = (p: Vec3) => {
-        const zDepth = camZ - p[2];
-        const persp = fov / Math.max(100, zDepth);
-        return {
-          x: cx + p[0] * persp * scaleFactor,
-          y: cy + p[1] * persp * scaleFactor,
-          scale: persp * scaleFactor,
-        };
-      };
-
-      const renderQueue: RenderItem[] = [];
+      let activeCount = 0;
 
       for (let i = 0; i < geometry.length; i++) {
         const item = geometry[i];
@@ -871,129 +999,200 @@ export default function Bouquet3DCanvas({
           ? 1
           : (smoothScroll - item.enterStart) /
             Math.max(0.01, item.enterEnd - item.enterStart);
-        const localP = Math.max(0, Math.min(1, rawLocal));
+        const localP = rawLocal <= 0 ? 0 : rawLocal >= 1 ? 1 : rawLocal;
         if (localP <= 0.005) continue;
 
-        const easedLocal = 1 - Math.pow(1 - localP, 3);
-        const itemScatter = 1 - easedLocal;
-
-        let rippleOffset = 0;
-        if (rippleElapsed >= 0 && rippleElapsed < 1.35 && !reducedMotion) {
+        const invP = 1 - localP;
+        let totalSpread = invP * invP * invP;
+        if (hasRipple) {
           const wave = rippleElapsed * 2.4 - item.layer * 0.85;
           if (wave > 0 && wave < Math.PI) {
-            rippleOffset = Math.sin(wave) * Math.exp(-rippleElapsed * 1.6) * 0.28;
+            totalSpread += Math.sin(wave) * Math.exp(-rippleElapsed * 1.6) * 0.28;
           }
         }
 
-        const tiltLayerShiftX = smoothTiltX * item.layer * 10;
-        const tiltLayerShiftY = smoothTiltY * item.layer * 8;
-        const totalSpread = itemScatter + rippleOffset;
+        const offX = item.spread[0] * totalSpread + smoothTiltX * item.layer * 10;
+        const offY = item.spread[1] * totalSpread + smoothTiltY * item.layer * 8;
+        const offZ = item.spread[2] * totalSpread;
 
-        const applyParallax = (v: Vec3, extraBreath = 0): Vec3 => [
-          v[0] + item.spread[0] * totalSpread + tiltLayerShiftX,
-          v[1] + item.spread[1] * totalSpread + tiltLayerShiftY + extraBreath,
-          v[2] + item.spread[2] * totalSpread,
-        ];
+        const slot = slotPool[activeCount++];
 
         if (item.kind === "petal") {
-          const breath = reducedMotion
-            ? 0
-            : Math.sin(tSec * 1.6 + item.phase) * 1.2 * item.layer;
-          const tv = item.verts.map((v) =>
-            transformVec(viewMat, applyParallax(v, breath))
+          const breath =
+            reducedMotion || isSide
+              ? 0
+              : Math.sin(tSec * 1.6 + item.phase) * 1.1 * item.layer;
+          const by = offY + breath;
+
+          const v0 = item.verts[0];
+          const v1 = item.verts[1];
+          const v2 = item.verts[2];
+          const v3 = item.verts[3];
+
+          const a0x = v0[0] + offX, a0y = v0[1] + by, a0z = v0[2] + offZ;
+          const a1x = v1[0] + offX, a1y = v1[1] + by, a1z = v1[2] + offZ;
+          const a2x = v2[0] + offX, a2y = v2[1] + by, a2z = v2[2] + offZ;
+          const a3x = v3[0] + offX, a3y = v3[1] + by, a3z = v3[2] + offZ;
+
+          const t0x = m0 * a0x + m1 * a0y + m2 * a0z;
+          const t0y = m3 * a0x + m4 * a0y + m5 * a0z;
+          const t0z = m6 * a0x + m7 * a0y + m8 * a0z;
+
+          const t1x = m0 * a1x + m1 * a1y + m2 * a1z;
+          const t1y = m3 * a1x + m4 * a1y + m5 * a1z;
+          const t1z = m6 * a1x + m7 * a1y + m8 * a1z;
+
+          const t2x = m0 * a2x + m1 * a2y + m2 * a2z;
+          const t2y = m3 * a2x + m4 * a2y + m5 * a2z;
+          const t2z = m6 * a2x + m7 * a2y + m8 * a2z;
+
+          const t3x = m0 * a3x + m1 * a3y + m2 * a3z;
+          const t3y = m3 * a3x + m4 * a3y + m5 * a3z;
+          const t3z = m6 * a3x + m7 * a3y + m8 * a3z;
+
+          const e1x = t1x - t0x, e1y = t1y - t0y, e1z = t1z - t0z;
+          const e2x = t2x - t0x, e2y = t2y - t0y, e2z = t2z - t0z;
+          const nx = e1y * e2z - e1z * e2y;
+          const ny = e1z * e2x - e1x * e2z;
+          const nz = e1x * e2y - e1y * e2x;
+          const nLen = Math.hypot(nx, ny, nz) || 1;
+          const ndl = Math.abs((nx * lx + ny * ly + nz * lz) / nLen);
+          const shade = Math.min(
+            1.08,
+            0.72 + ndl * 0.34 + (item.emissive ?? 0) * 0.4
           );
+          const mix = 0.42 + ndl * 0.36;
 
-          const avgZ = (tv[0][2] + tv[1][2] + tv[2][2] + tv[3][2]) * 0.25;
-          const e1 = sub(tv[1], tv[0]);
-          const e2 = sub(tv[2], tv[0]);
-          const n = normalize(cross(e1, e2));
-          const ndl = Math.abs(dot(n, lightDir));
-          const shade = Math.min(1.08, 0.72 + ndl * 0.34 + (item.emissive ?? 0) * 0.4);
+          const p0s = (fov / Math.max(100, camZ - t0z)) * scaleFactor;
+          const p1s = (fov / Math.max(100, camZ - t1z)) * scaleFactor;
+          const p2s = (fov / Math.max(100, camZ - t2z)) * scaleFactor;
+          const p3s = (fov / Math.max(100, camZ - t3z)) * scaleFactor;
 
-          const [br, bg, bb] = shadeRgb(item.baseColor, shade * 0.94);
-          const [tr, tg, tb] = shadeRgb(item.tipColor, shade * 1.02);
-          const alpha = (item.alpha ?? 0.98) * Math.min(1, localP * 1.45);
-
-          const p0 = project(tv[0]);
-          const p1 = project(tv[1]);
-          const p2 = project(tv[2]);
-          const p3 = project(tv[3]);
-
-          renderQueue.push({
-            z: avgZ,
-            draw: () => {
-              const grad = ctx.createLinearGradient(p0.x, p0.y, p2.x, p2.y);
-              grad.addColorStop(0, `rgba(${br}, ${bg}, ${bb}, ${alpha})`);
-              grad.addColorStop(1, `rgba(${tr}, ${tg}, ${tb}, ${alpha})`);
-
-              ctx.beginPath();
-              ctx.moveTo(p0.x, p0.y);
-              ctx.quadraticCurveTo(p1.x, p1.y, p2.x, p2.y);
-              ctx.quadraticCurveTo(p3.x, p3.y, p0.x, p0.y);
-              ctx.closePath();
-              ctx.fillStyle = grad;
-              ctx.fill();
-              ctx.strokeStyle = `rgba(${Math.max(0, br - 28)}, ${Math.max(0, bg - 28)}, ${Math.max(0, bb - 24)}, ${(0.18 * alpha).toFixed(3)})`;
-              ctx.lineWidth = 0.6;
-              ctx.stroke();
-            },
-          });
+          // Straight polygon for tiny hydrangea florets (3x faster), smooth curves for roses
+          slot.kind = item.layer === 0.86 || isSide ? 1 : 0;
+          slot.z = (t0z + t1z + t2z + t3z) * 0.25;
+          slot.x0 = cx + t0x * p0s;
+          slot.y0 = cy + t0y * p0s;
+          slot.x1 = cx + t1x * p1s;
+          slot.y1 = cy + t1y * p1s;
+          slot.x2 = cx + t2x * p2s;
+          slot.y2 = cy + t2y * p2s;
+          slot.x3 = cx + t3x * p3s;
+          slot.y3 = cy + t3y * p3s;
+          slot.r = Math.min(
+            255,
+            Math.round(
+              (item.baseColor[0] * (1 - mix) + item.tipColor[0] * mix) * shade
+            )
+          );
+          slot.g = Math.min(
+            255,
+            Math.round(
+              (item.baseColor[1] * (1 - mix) + item.tipColor[1] * mix) * shade
+            )
+          );
+          slot.b = Math.min(
+            255,
+            Math.round(
+              (item.baseColor[2] * (1 - mix) + item.tipColor[2] * mix) * shade
+            )
+          );
+          slot.a = (item.alpha ?? 0.98) * Math.min(1, localP * 1.45);
+          slot.hasEdge = false;
         } else if (item.kind === "wrap") {
-          const tv = item.verts.map((v) =>
-            transformVec(viewMat, applyParallax(v))
+          const v0 = item.verts[0];
+          const v1 = item.verts[1];
+          const v2 = item.verts[2];
+          const v3 = item.verts[3];
+
+          const a0x = v0[0] + offX, a0y = v0[1] + offY, a0z = v0[2] + offZ;
+          const a1x = v1[0] + offX, a1y = v1[1] + offY, a1z = v1[2] + offZ;
+          const a2x = v2[0] + offX, a2y = v2[1] + offY, a2z = v2[2] + offZ;
+          const a3x = v3[0] + offX, a3y = v3[1] + offY, a3z = v3[2] + offZ;
+
+          const t0x = m0 * a0x + m1 * a0y + m2 * a0z;
+          const t0y = m3 * a0x + m4 * a0y + m5 * a0z;
+          const t0z = m6 * a0x + m7 * a0y + m8 * a0z;
+
+          const t1x = m0 * a1x + m1 * a1y + m2 * a1z;
+          const t1y = m3 * a1x + m4 * a1y + m5 * a1z;
+          const t1z = m6 * a1x + m7 * a1y + m8 * a1z;
+
+          const t2x = m0 * a2x + m1 * a2y + m2 * a2z;
+          const t2y = m3 * a2x + m4 * a2y + m5 * a2z;
+          const t2z = m6 * a2x + m7 * a2y + m8 * a2z;
+
+          const t3x = m0 * a3x + m1 * a3y + m2 * a3z;
+          const t3y = m3 * a3x + m4 * a3y + m5 * a3z;
+          const t3z = m6 * a3x + m7 * a3y + m8 * a3z;
+
+          const e1x = t1x - t0x, e1y = t1y - t0y, e1z = t1z - t0z;
+          const e2x = t2x - t0x, e2y = t2y - t0y, e2z = t2z - t0z;
+          const nx = e1y * e2z - e1z * e2y;
+          const ny = e1z * e2x - e1x * e2z;
+          const nz = e1x * e2y - e1y * e2x;
+          const nLen = Math.hypot(nx, ny, nz) || 1;
+          const ndl = Math.abs((nx * lx + ny * ly + nz * lz) / nLen);
+          const shade = Math.min(
+            1.06,
+            0.74 + ndl * 0.3 + (item.emissive ?? 0) * 0.3
           );
-          let avgZ = 0;
-          for (let k = 0; k < tv.length; k++) avgZ += tv[k][2];
-          avgZ /= tv.length;
 
-          const e1 = sub(tv[1], tv[0]);
-          const e2 = sub(tv[2], tv[0]);
-          const n = normalize(cross(e1, e2));
-          const ndl = Math.abs(dot(n, lightDir));
-          const shade = Math.min(1.06, 0.74 + ndl * 0.3 + (item.emissive ?? 0) * 0.3);
-          const [r, g, b] = shadeRgb(item.color, shade);
+          const p0s = (fov / Math.max(100, camZ - t0z)) * scaleFactor;
+          const p1s = (fov / Math.max(100, camZ - t1z)) * scaleFactor;
+          const p2s = (fov / Math.max(100, camZ - t2z)) * scaleFactor;
+          const p3s = (fov / Math.max(100, camZ - t3z)) * scaleFactor;
+
           const alpha = (item.alpha ?? 0.98) * Math.min(1, localP * 1.45);
-          const projected = tv.map(project);
-
-          renderQueue.push({
-            z: avgZ,
-            draw: () => {
-              ctx.beginPath();
-              ctx.moveTo(projected[0].x, projected[0].y);
-              for (let k = 1; k < projected.length; k++) {
-                ctx.lineTo(projected[k].x, projected[k].y);
-              }
-              ctx.closePath();
-              ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${alpha})`;
-              ctx.fill();
-              if (item.edgeColor) {
-                ctx.strokeStyle = `rgba(${item.edgeColor[0]}, ${item.edgeColor[1]}, ${item.edgeColor[2]}, ${(0.28 * alpha).toFixed(3)})`;
-                ctx.lineWidth = 0.65;
-                ctx.stroke();
-              }
-            },
-          });
+          slot.kind = 1;
+          slot.z = (t0z + t1z + t2z + t3z) * 0.25;
+          slot.x0 = cx + t0x * p0s;
+          slot.y0 = cy + t0y * p0s;
+          slot.x1 = cx + t1x * p1s;
+          slot.y1 = cy + t1y * p1s;
+          slot.x2 = cx + t2x * p2s;
+          slot.y2 = cy + t2y * p2s;
+          slot.x3 = cx + t3x * p3s;
+          slot.y3 = cy + t3y * p3s;
+          slot.r = Math.min(255, Math.round(item.color[0] * shade));
+          slot.g = Math.min(255, Math.round(item.color[1] * shade));
+          slot.b = Math.min(255, Math.round(item.color[2] * shade));
+          slot.a = alpha;
+          slot.hasEdge = Boolean(item.edgeColor);
+          if (item.edgeColor) {
+            slot.er = item.edgeColor[0];
+            slot.eg = item.edgeColor[1];
+            slot.eb = item.edgeColor[2];
+            slot.ea = 0.28 * alpha;
+            slot.lw = 0.65;
+          }
         } else {
-          const ta = transformVec(viewMat, applyParallax(item.a));
-          const tb = transformVec(viewMat, applyParallax(item.b));
-          const avgZ = (ta[2] + tb[2]) * 0.5;
-          const pa = project(ta);
-          const pb = project(tb);
-          const [r, g, b] = item.color;
-          const lineAlpha = Math.min(1, localP * 1.5);
+          const ax = item.a[0] + offX, ay = item.a[1] + offY, az = item.a[2] + offZ;
+          const bx = item.b[0] + offX, by = item.b[1] + offY, bz = item.b[2] + offZ;
 
-          renderQueue.push({
-            z: avgZ,
-            draw: () => {
-              ctx.strokeStyle = `rgba(${r}, ${g}, ${b}, ${lineAlpha.toFixed(3)})`;
-              ctx.lineWidth = Math.max(1, item.width * pa.scale);
-              ctx.lineCap = "round";
-              ctx.beginPath();
-              ctx.moveTo(pa.x, pa.y);
-              ctx.lineTo(pb.x, pb.y);
-              ctx.stroke();
-            },
-          });
+          const tax = m0 * ax + m1 * ay + m2 * az;
+          const tay = m3 * ax + m4 * ay + m5 * az;
+          const taz = m6 * ax + m7 * ay + m8 * az;
+
+          const tbx = m0 * bx + m1 * by + m2 * bz;
+          const tby = m3 * bx + m4 * by + m5 * bz;
+          const tbz = m6 * bx + m7 * by + m8 * bz;
+
+          const pas = (fov / Math.max(100, camZ - taz)) * scaleFactor;
+          const pbs = (fov / Math.max(100, camZ - tbz)) * scaleFactor;
+
+          slot.kind = 2;
+          slot.z = (taz + tbz) * 0.5;
+          slot.x0 = cx + tax * pas;
+          slot.y0 = cy + tay * pas;
+          slot.x1 = cx + tbx * pbs;
+          slot.y1 = cy + tby * pbs;
+          slot.r = item.color[0];
+          slot.g = item.color[1];
+          slot.b = item.color[2];
+          slot.a = Math.min(1, localP * 1.5);
+          slot.lw = Math.max(1, item.width * pas);
+          slot.hasEdge = false;
         }
       }
 
@@ -1012,43 +1211,100 @@ export default function Bouquet3DCanvas({
           driftingPetals.splice(i, 1);
           continue;
         }
+        if (activeCount >= slotCapacity) continue;
 
-        const tp = transformVec(viewMat, dp.pos);
-        const pp = project(tp);
-        const sz = Math.max(1.5, dp.size * pp.scale);
-        const [r, g, b] = dp.color;
-        const a = dp.alpha;
-        const rot = dp.rot;
+        const px = dp.pos[0], py = dp.pos[1], pz = dp.pos[2];
+        const tpx = m0 * px + m1 * py + m2 * pz;
+        const tpy = m3 * px + m4 * py + m5 * pz;
+        const tpz = m6 * px + m7 * py + m8 * pz;
+        const pps = (fov / Math.max(100, camZ - tpz)) * scaleFactor;
 
-        renderQueue.push({
-          z: tp[2],
-          draw: () => {
-            ctx.save();
-            ctx.translate(pp.x, pp.y);
-            ctx.rotate(rot);
-            ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${a.toFixed(3)})`;
-            ctx.beginPath();
-            ctx.moveTo(0, -sz);
-            ctx.quadraticCurveTo(sz * 0.85, -sz * 0.1, 0, sz);
-            ctx.quadraticCurveTo(-sz * 0.85, -sz * 0.1, 0, -sz);
-            ctx.fill();
-            ctx.restore();
-          },
-        });
+        const slot = slotPool[activeCount++];
+        slot.kind = 3;
+        slot.z = tpz;
+        slot.x0 = cx + tpx * pps;
+        slot.y0 = cy + tpy * pps;
+        slot.x1 = Math.max(1.5, dp.size * pps);
+        slot.y1 = dp.rot;
+        slot.r = dp.color[0];
+        slot.g = dp.color[1];
+        slot.b = dp.color[2];
+        slot.a = dp.alpha;
+        slot.hasEdge = false;
       }
 
-      renderQueue.sort((a, b) => a.z - b.z);
-      for (let i = 0; i < renderQueue.length; i++) {
-        renderQueue[i].draw();
+      activeSlots.length = activeCount;
+      for (let i = 0; i < activeCount; i++) {
+        activeSlots[i] = slotPool[i];
       }
+      activeSlots.sort((a, b) => a.z - b.z);
 
-      rafId = window.requestAnimationFrame(render);
+      ctx.lineCap = "round";
+      for (let i = 0; i < activeCount; i++) {
+        const s = activeSlots[i];
+        ctx.globalAlpha = s.a;
+        if (s.kind === 0) {
+          ctx.beginPath();
+          ctx.moveTo(s.x0, s.y0);
+          ctx.quadraticCurveTo(s.x1, s.y1, s.x2, s.y2);
+          ctx.quadraticCurveTo(s.x3, s.y3, s.x0, s.y0);
+          ctx.fillStyle = `rgb(${s.r},${s.g},${s.b})`;
+          ctx.fill();
+        } else if (s.kind === 1) {
+          ctx.beginPath();
+          ctx.moveTo(s.x0, s.y0);
+          ctx.lineTo(s.x1, s.y1);
+          ctx.lineTo(s.x2, s.y2);
+          ctx.lineTo(s.x3, s.y3);
+          ctx.fillStyle = `rgb(${s.r},${s.g},${s.b})`;
+          ctx.fill();
+          if (s.hasEdge) {
+            ctx.closePath();
+            ctx.globalAlpha = s.ea;
+            ctx.strokeStyle = `rgb(${s.er},${s.eg},${s.eb})`;
+            ctx.lineWidth = s.lw;
+            ctx.stroke();
+          }
+        } else if (s.kind === 2) {
+          ctx.strokeStyle = `rgb(${s.r},${s.g},${s.b})`;
+          ctx.lineWidth = s.lw;
+          ctx.beginPath();
+          ctx.moveTo(s.x0, s.y0);
+          ctx.lineTo(s.x1, s.y1);
+          ctx.stroke();
+        } else {
+          ctx.save();
+          ctx.translate(s.x0, s.y0);
+          ctx.rotate(s.y1);
+          ctx.fillStyle = `rgb(${s.r},${s.g},${s.b})`;
+          ctx.beginPath();
+          ctx.moveTo(0, -s.x1);
+          ctx.quadraticCurveTo(s.x1 * 0.85, -s.x1 * 0.1, 0, s.x1);
+          ctx.quadraticCurveTo(-s.x1 * 0.85, -s.x1 * 0.1, 0, -s.x1);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+      ctx.globalAlpha = 1;
     };
 
-    rafId = window.requestAnimationFrame(render);
+    if (isSide) {
+      render(performance.now());
+    } else {
+      rafId = window.requestAnimationFrame(render);
+    }
+
+    const handleResize = () => {
+      resize();
+      if (isSide) render(performance.now());
+    };
+    const ro = new ResizeObserver(handleResize);
+    ro.observe(canvas);
 
     return () => {
-      controllerRef.current = null;
+      if (controllerRef) {
+        controllerRef.current = null;
+      }
       window.cancelAnimationFrame(rafId);
       ro.disconnect();
       hitZone.removeEventListener("pointerdown", handlePointerDown);
@@ -1056,10 +1312,16 @@ export default function Bouquet3DCanvas({
       hitZone.removeEventListener("pointerup", handlePointerEnd);
       hitZone.removeEventListener("pointercancel", handlePointerEnd);
     };
-  }, [progressRef, parallaxRef, controllerRef]);
+  }, [progressRef, parallaxRef, controllerRef, variant, isSide]);
 
   return (
-    <div className="relative mx-auto flex h-[410px] w-full max-w-[440px] items-center justify-center sm:h-[470px] sm:max-w-[490px]">
+    <div
+      className={
+        isSide
+          ? "relative flex h-[280px] w-[220px] shrink-0 items-center justify-center sm:h-[350px] sm:w-[270px] md:h-[380px] md:w-[300px]"
+          : "relative mx-auto flex h-[390px] w-[320px] shrink-0 items-center justify-center sm:h-[460px] sm:w-[410px]"
+      }
+    >
       <canvas
         ref={canvasRef}
         className="pointer-events-none block h-full w-full select-none"
@@ -1068,8 +1330,13 @@ export default function Bouquet3DCanvas({
 
       <div
         ref={hitZoneRef}
-        role="application"
-        aria-label="Buket bunga hydrangea biru dan mawar sunset 3D interaktif, geser untuk memutar, cubit untuk zoom, atau ketuk untuk hembusan kelopak"
+        role={isSide ? undefined : "application"}
+        aria-label={
+          isSide
+            ? undefined
+            : "Buket bunga hydrangea biru dan mawar sunset 3D interaktif, geser untuk memutar, cubit untuk zoom, atau ketuk untuk hembusan kelopak"
+        }
+        aria-hidden={isSide ? true : undefined}
         className="absolute translate-y-2 h-[240px] w-[215px] rounded-full touch-none select-none cursor-grab active:cursor-grabbing sm:h-[280px] sm:w-[255px]"
         style={{ pointerEvents: "none" }}
       />

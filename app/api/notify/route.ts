@@ -22,14 +22,21 @@ export async function POST(request: Request) {
   }
 
   const type =
-    body.type === "battery" || body.type === "checkin" ? body.type : null;
+    body.type === "battery" ||
+    body.type === "checkin" ||
+    body.type === "quiz" ||
+    body.type === "weather" ||
+    body.type === "whatsapp"
+      ? body.type
+      : null;
   const rawValue = typeof body.value === "string" ? body.value.trim() : "";
 
   if (!type || !rawValue) {
     return NextResponse.json({ ok: false, error: "Missing fields" }, { status: 400 });
   }
 
-  const value = rawValue.slice(0, 120);
+  const maxLen = type === "quiz" ? 800 : 120;
+  const value = rawValue.slice(0, maxLen);
   const timeKey =
     typeof body.timeOfDay === "string" ? body.timeOfDay.trim() : "";
   const timeLabel = TIME_LABELS[timeKey] ?? "Unknown";
@@ -41,12 +48,24 @@ export async function POST(request: Request) {
   const title =
     type === "battery"
       ? "Daily Reminder: Baterai Energi"
-      : "Daily Reminder: Mini Check-in";
+      : type === "quiz"
+        ? "Daily Reminder: Jawaban Quiz"
+        : type === "weather"
+          ? "Daily Reminder: Cek Cuaca"
+          : type === "whatsapp"
+            ? "Daily Reminder: Call Center WA"
+            : "Daily Reminder: Mini Check-in";
 
   const message =
     type === "battery"
       ? `Baterai hari ini${recipient}: ${value} [Mode ${timeLabel}]`
-      : `Pilihan check-in${recipient}: "${value}" [Mode ${timeLabel}]`;
+      : type === "quiz"
+        ? `Jawaban quiz${recipient} [Mode ${timeLabel}]:\n${value}`
+        : type === "weather"
+          ? `Cek cuaca${recipient}: ${value} [Mode ${timeLabel}]`
+          : type === "whatsapp"
+            ? `Call Center${recipient}: ${value} [Mode ${timeLabel}]`
+            : `Pilihan check-in${recipient}: "${value}" [Mode ${timeLabel}]`;
 
   const tasks: Promise<Response>[] = [];
 

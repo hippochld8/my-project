@@ -19,7 +19,10 @@ import { SurpriseAudioPlayer } from "../lib/musicEngine";
 import Bouquet3DCanvas, {
   type Bouquet3DController,
 } from "./Bouquet3DCanvas";
+import CallCenterWidget from "./CallCenterWidget";
+import CardFloralDecor from "./CardFloralDecor";
 import FireworksCanvas from "./FireworksCanvas";
+import QuizWidget from "./QuizWidget";
 import WeatherWidget from "./WeatherWidget";
 
 const subscribeNoop = () => () => {};
@@ -56,10 +59,10 @@ const THEME_STYLES: Record<TimeOfDay, ThemeStyleTokens> = {
     closingText: "text-[#c45a3c]",
     signText: "text-[#2c5c8f]",
     controlBtn:
-      "border-[#132238]/12 bg-white/65 text-[#132238] hover:bg-white/85",
+      "border-[#132238]/14 bg-white/85 text-[#132238] hover:bg-white",
     resetBtn:
-      "border-[#132238]/12 bg-white/65 text-[#3b526e] hover:bg-white/85",
-    cardBg: "border-[#132238]/10 bg-white/60",
+      "border-[#132238]/14 bg-white/85 text-[#3b526e] hover:bg-white",
+    cardBg: "border-[#132238]/12 bg-white/82 shadow-sm",
     optionIdle:
       "border-[#132238]/10 bg-white/55 text-[#1e3450] hover:border-[#132238]/24 hover:bg-white/85",
     optionSelected:
@@ -77,10 +80,10 @@ const THEME_STYLES: Record<TimeOfDay, ThemeStyleTokens> = {
     closingText: "text-[#ffbe85]",
     signText: "text-[#9ec5ff]",
     controlBtn:
-      "border-white/15 bg-white/[0.10] text-[#fff6ec] hover:bg-white/[0.18]",
+      "border-white/16 bg-[#2a2244]/85 text-[#fff6ec] hover:bg-[#362c56]",
     resetBtn:
-      "border-white/15 bg-white/[0.10] text-[#e5d2d6] hover:bg-white/[0.18]",
-    cardBg: "border-white/14 bg-white/[0.07]",
+      "border-white/16 bg-[#2a2244]/85 text-[#e5d2d6] hover:bg-[#362c56]",
+    cardBg: "border-white/14 bg-[#261f42]/80 shadow-sm",
     optionIdle:
       "border-white/12 bg-white/[0.05] text-[#f2e2e4] hover:border-white/26 hover:bg-white/[0.11]",
     optionSelected:
@@ -98,10 +101,10 @@ const THEME_STYLES: Record<TimeOfDay, ThemeStyleTokens> = {
     closingText: "text-[#ffb074]",
     signText: "text-[#8dc2ff]",
     controlBtn:
-      "border-white/12 bg-white/[0.08] text-[#f5f3ee] hover:bg-white/[0.15]",
+      "border-white/14 bg-[#121c36]/85 text-[#f5f3ee] hover:bg-[#1a2748]",
     resetBtn:
-      "border-white/12 bg-white/[0.08] text-[#c8d5ea] hover:bg-white/[0.15]",
-    cardBg: "border-white/10 bg-white/[0.045]",
+      "border-white/14 bg-[#121c36]/85 text-[#c8d5ea] hover:bg-[#1a2748]",
+    cardBg: "border-white/12 bg-[#111a31]/82 shadow-sm",
     optionIdle:
       "border-white/10 bg-white/[0.03] text-[#d2dcf0] hover:border-white/22 hover:bg-white/[0.08]",
     optionSelected:
@@ -141,10 +144,13 @@ export default function SurpriseExperience() {
   const msgLine1Ref = useRef<HTMLHeadingElement | null>(null);
   const msgLine2Ref = useRef<HTMLParagraphElement | null>(null);
   const msgLine3Ref = useRef<HTMLParagraphElement | null>(null);
+  const msgNoteRef = useRef<HTMLParagraphElement | null>(null);
   const msgSignRef = useRef<HTMLParagraphElement | null>(null);
   const card1Ref = useRef<HTMLDivElement | null>(null);
   const card2Ref = useRef<HTMLDivElement | null>(null);
   const card3Ref = useRef<HTMLDivElement | null>(null);
+  const quizCardRef = useRef<HTMLDivElement | null>(null);
+  const callCardRef = useRef<HTMLDivElement | null>(null);
 
   const search = useSyncExternalStore(
     subscribeNoop,
@@ -178,7 +184,10 @@ export default function SurpriseExperience() {
   );
 
   const sendNotification = useCallback(
-    (type: "battery" | "checkin", value: string) => {
+    (
+      type: "battery" | "checkin" | "quiz" | "weather" | "whatsapp",
+      value: string
+    ) => {
       try {
         void fetch("/api/notify", {
           method: "POST",
@@ -202,6 +211,27 @@ export default function SurpriseExperience() {
     (option: CheckInOption) => {
       setSelectedCheckInId(option.id);
       sendNotification("checkin", option.label);
+    },
+    [sendNotification]
+  );
+
+  const handleSubmitQuiz = useCallback(
+    (formattedSummary: string) => {
+      sendNotification("quiz", formattedSummary);
+    },
+    [sendNotification]
+  );
+
+  const handleWeatherChecked = useCallback(
+    (summary: string) => {
+      sendNotification("weather", summary);
+    },
+    [sendNotification]
+  );
+
+  const handleWhatsAppAction = useCallback(
+    (actionLabel: string) => {
+      sendNotification("whatsapp", actionLabel);
     },
     [sendNotification]
   );
@@ -307,12 +337,9 @@ export default function SurpriseExperience() {
       ? `Daily Reminder · Kak ${cleanName}`
       : "Daily Reminder";
 
-    const reducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
-    ).matches;
     const easeOut = (t: number) => 1 - Math.pow(1 - t, 3);
 
-    const blurRiseLine = (
+    const riseLine = (
       el: HTMLElement | null,
       p: number,
       start: number,
@@ -323,10 +350,8 @@ export default function SurpriseExperience() {
       const raw = Math.max(0, Math.min(1, (p - start) / (end - start)));
       const e = easeOut(raw);
       const y = (1 - e) * fromY;
-      const blurPx = reducedMotion ? 0 : (1 - e) * 6;
       el.style.opacity = e.toFixed(3);
       el.style.transform = `translate3d(0, ${y.toFixed(1)}px, 0)`;
-      el.style.filter = blurPx > 0.15 ? `blur(${blurPx.toFixed(1)}px)` : "none";
     };
 
     const applyParallaxDom = (p: number) => {
@@ -349,28 +374,36 @@ export default function SurpriseExperience() {
         bouquetWrapRef.current.style.transform = `translate3d(0, ${bouquetY.toFixed(1)}px, 0) scale(${bouquetScale.toFixed(3)})`;
       }
 
-      blurRiseLine(msgLine1Ref.current, p, 0.36, 0.7, 26);
-      blurRiseLine(msgLine2Ref.current, p, 0.46, 0.78, 24);
-      blurRiseLine(msgLine3Ref.current, p, 0.56, 0.86, 20);
-      blurRiseLine(msgSignRef.current, p, 0.64, 0.9, 18);
+      riseLine(msgLine1Ref.current, p, 0.36, 0.7, 26);
+      riseLine(msgLine2Ref.current, p, 0.46, 0.78, 24);
+      riseLine(msgLine3Ref.current, p, 0.56, 0.86, 20);
+      riseLine(msgNoteRef.current, p, 0.6, 0.88, 18);
+      riseLine(msgSignRef.current, p, 0.64, 0.9, 18);
 
-      // Staggered wave entrance for the 3 interactive cards
-      blurRiseLine(card1Ref.current, p, 0.68, 0.92, 28);
-      blurRiseLine(card2Ref.current, p, 0.74, 0.96, 32);
-      blurRiseLine(card3Ref.current, p, 0.8, 1.0, 36);
+      // Staggered wave entrance for the 3 interactive cards + quiz & call center row
+      riseLine(card1Ref.current, p, 0.68, 0.92, 28);
+      riseLine(card2Ref.current, p, 0.74, 0.96, 32);
+      riseLine(card3Ref.current, p, 0.8, 1.0, 36);
+      riseLine(quizCardRef.current, p, 0.82, 1.0, 34);
+      riseLine(callCardRef.current, p, 0.84, 1.0, 36);
     };
 
     let ticking = false;
-    const updateScroll = () => {
+    let cachedBouquetSpan = 540;
+
+    const measureScrollSpan = () => {
       const totalScrollable = Math.max(
         1,
         document.documentElement.scrollHeight - window.innerHeight
       );
-      const bouquetScrollSpan = Math.min(
+      cachedBouquetSpan = Math.min(
         totalScrollable,
         Math.max(window.innerHeight * 0.92, 540)
       );
-      const p = Math.max(0, Math.min(1, window.scrollY / bouquetScrollSpan));
+    };
+
+    const updateScroll = () => {
+      const p = Math.max(0, Math.min(1, window.scrollY / cachedBouquetSpan));
       progressRef.current = p;
       applyParallaxDom(p);
       ticking = false;
@@ -381,6 +414,11 @@ export default function SurpriseExperience() {
         ticking = true;
         window.requestAnimationFrame(updateScroll);
       }
+    };
+
+    const onResize = () => {
+      measureScrollSpan();
+      onScroll();
     };
 
     const onMouseMove = (e: MouseEvent) => {
@@ -399,16 +437,17 @@ export default function SurpriseExperience() {
     };
 
     window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll, { passive: true });
+    window.addEventListener("resize", onResize, { passive: true });
     window.addEventListener("mousemove", onMouseMove, { passive: true });
     window.addEventListener("deviceorientation", onDeviceOrientation, {
       passive: true,
     });
+    measureScrollSpan();
     updateScroll();
 
     return () => {
       window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
+      window.removeEventListener("resize", onResize);
       window.removeEventListener("mousemove", onMouseMove);
       window.removeEventListener("deviceorientation", onDeviceOrientation);
     };
@@ -453,7 +492,7 @@ export default function SurpriseExperience() {
             type="button"
             onClick={handleResetBouquet}
             aria-label="Kembalikan posisi buket"
-            className={`flex h-11 w-11 items-center justify-center rounded-full border backdrop-blur-md transition-colors duration-200 active:scale-95 ${theme.resetBtn}`}
+            className={`flex h-11 w-11 items-center justify-center rounded-full border transition-colors duration-200 active:scale-95 ${theme.resetBtn}`}
           >
             <svg
               width="18"
@@ -477,7 +516,7 @@ export default function SurpriseExperience() {
           onClick={handleToggleMute}
           aria-label={isMuted ? "Nyalakan musik" : "Matikan musik"}
           aria-pressed={isMuted}
-          className={`flex h-11 w-11 items-center justify-center rounded-full border backdrop-blur-md transition-colors duration-200 active:scale-95 ${theme.controlBtn}`}
+          className={`flex h-11 w-11 items-center justify-center rounded-full border transition-colors duration-200 active:scale-95 ${theme.controlBtn}`}
         >
           {isMuted ? (
             <svg
@@ -555,15 +594,39 @@ export default function SurpriseExperience() {
         <section className="flex min-h-[100svh] flex-col items-center justify-center px-4 pt-6 pb-[max(4rem,env(safe-area-inset-bottom))] text-center sm:px-6">
           <div
             ref={bouquetWrapRef}
-            className="flex w-full max-w-[440px] flex-col items-center will-change-transform"
+            className="flex w-full max-w-5xl flex-col items-center overflow-x-clip will-change-transform"
             style={{ opacity: 0 }}
           >
-            <Bouquet3DCanvas
-              progressRef={progressRef}
-              parallaxRef={parallaxRef}
-              controllerRef={bouquetRef}
-              onInteract={handleBouquetInteract}
-            />
+            <div className="flex w-full items-end justify-center">
+              {/* Left Companion Bouquet (Blush Rose & Lavender) */}
+              <div className="-mr-24 translate-y-4 -rotate-6 opacity-95 sm:-mr-16 md:-mr-8">
+                <Bouquet3DCanvas
+                  variant="left"
+                  progressRef={progressRef}
+                  parallaxRef={parallaxRef}
+                />
+              </div>
+
+              {/* Center Main Interactive Bouquet (Sunset Rose & Sky-Blue Hydrangea) */}
+              <div className="relative z-10">
+                <Bouquet3DCanvas
+                  variant="center"
+                  progressRef={progressRef}
+                  parallaxRef={parallaxRef}
+                  controllerRef={bouquetRef}
+                  onInteract={handleBouquetInteract}
+                />
+              </div>
+
+              {/* Right Companion Bouquet (Butter-Cream Rose & Ice-Blue Hydrangea) */}
+              <div className="-ml-24 translate-y-4 rotate-6 opacity-95 sm:-ml-16 md:-ml-8">
+                <Bouquet3DCanvas
+                  variant="right"
+                  progressRef={progressRef}
+                  parallaxRef={parallaxRef}
+                />
+              </div>
+            </div>
 
             <p
               className={`mt-1 text-sm ${theme.mutedText}`}
@@ -599,6 +662,13 @@ export default function SurpriseExperience() {
             >
               {preset.bouquetClosing}
             </p>
+            <p
+              ref={msgNoteRef}
+              className={`mt-2.5 text-xs italic leading-relaxed will-change-transform sm:text-sm ${theme.mutedText}`}
+              style={{ opacity: 0 }}
+            >
+              {preset.bouquetNote}
+            </p>
 
             {displayName && (
               <p
@@ -620,9 +690,10 @@ export default function SurpriseExperience() {
               style={{ opacity: 0 }}
             >
               <div
-                className={`flex h-full w-full flex-col justify-between rounded-2xl border px-5 py-6 text-center backdrop-blur-md transition-transform duration-300 lg:hover:-translate-y-1 sm:px-6 ${theme.cardBg}`}
+                className={`relative flex h-full w-full flex-col justify-between overflow-hidden rounded-2xl border px-5 py-6 text-center transition-transform duration-300 lg:hover:-translate-y-1 sm:px-6 ${theme.cardBg}`}
               >
-                <div>
+                <CardFloralDecor variant="corners" />
+                <div className="relative z-10">
                   <p
                     className={`font-serif text-2xl tracking-[-0.01em] ${theme.heading}`}
                   >
@@ -685,7 +756,7 @@ export default function SurpriseExperience() {
 
                 <div
                   aria-live="polite"
-                  className={`mt-4 min-h-[2.75rem] border-t pt-3.5 text-center ${theme.divider}`}
+                  className={`relative z-10 mt-4 min-h-[2.75rem] border-t pt-3.5 text-center ${theme.divider}`}
                 >
                   {hasAdjustedBattery ? (
                     <p className={`text-sm leading-relaxed ${theme.replyText}`}>
@@ -706,7 +777,10 @@ export default function SurpriseExperience() {
               className="will-change-transform"
               style={{ opacity: 0 }}
             >
-              <WeatherWidget theme={theme} />
+              <WeatherWidget
+                theme={theme}
+                onWeatherChecked={handleWeatherChecked}
+              />
             </div>
 
             {/* Card 3: Mini Check-in */}
@@ -716,9 +790,10 @@ export default function SurpriseExperience() {
               style={{ opacity: 0 }}
             >
               <div
-                className={`flex h-full w-full flex-col justify-between rounded-2xl border px-5 py-6 text-left backdrop-blur-md transition-transform duration-300 lg:hover:-translate-y-1 sm:px-6 ${theme.cardBg}`}
+                className={`relative flex h-full w-full flex-col justify-between overflow-hidden rounded-2xl border px-5 py-6 text-left transition-transform duration-300 lg:hover:-translate-y-1 sm:px-6 ${theme.cardBg}`}
               >
-                <div>
+                <CardFloralDecor variant="diagonal" />
+                <div className="relative z-10">
                   <p
                     className={`text-center font-serif text-2xl tracking-[-0.01em] ${theme.heading}`}
                   >
@@ -747,7 +822,7 @@ export default function SurpriseExperience() {
 
                 <div
                   aria-live="polite"
-                  className={`mt-4 min-h-[2.75rem] border-t pt-3.5 text-center ${theme.divider}`}
+                  className={`relative z-10 mt-4 min-h-[2.75rem] border-t pt-3.5 text-center ${theme.divider}`}
                 >
                   {selectedOption ? (
                     <p
@@ -763,6 +838,28 @@ export default function SurpriseExperience() {
                   )}
                 </div>
               </div>
+            </div>
+          </div>
+
+          {/* Row 2: 4-Question Quiz + Call Center Cerita */}
+          <div className="mt-4 grid w-full max-w-md grid-cols-1 items-stretch gap-4 lg:mt-5 lg:max-w-5xl lg:grid-cols-2 lg:gap-5">
+            <div
+              ref={quizCardRef}
+              className="will-change-transform"
+              style={{ opacity: 0 }}
+            >
+              <QuizWidget theme={theme} onSubmitAnswers={handleSubmitQuiz} />
+            </div>
+
+            <div
+              ref={callCardRef}
+              className="will-change-transform"
+              style={{ opacity: 0 }}
+            >
+              <CallCenterWidget
+                theme={theme}
+                onAction={handleWhatsAppAction}
+              />
             </div>
           </div>
         </section>
