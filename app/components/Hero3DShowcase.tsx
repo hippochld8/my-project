@@ -124,7 +124,10 @@ export default function Hero3DShowcase({
       if (e.button !== 0 && e.pointerType === "mouse") return;
       dragging = true;
       pointerId = e.pointerId;
-      stage.setPointerCapture(e.pointerId);
+      // Only capture mouse pointers so touch vertical scrolling stays 100% native on mobile
+      if (e.pointerType === "mouse") {
+        stage.setPointerCapture(e.pointerId);
+      }
       startX = e.clientX;
       startY = e.clientY;
       lastX = e.clientX;
@@ -160,7 +163,7 @@ export default function Hero3DShowcase({
         targetScale = 1;
 
         const dist = Math.hypot(e.clientX - startX, e.clientY - startY);
-        if (moved < 12 && dist < 12) {
+        if (e.type === "pointerup" && moved < 12 && dist < 12) {
           // Tap toggles smile + celebration bounce + confetti burst!
           setIsSmiling((prev) => !prev);
           targetScale = 1.08;
@@ -235,8 +238,8 @@ export default function Hero3DShowcase({
     <div
       ref={stageRef}
       role="application"
-      aria-label="Foto 3D interaktif perayaan kolokium, geser untuk memutar sudut 3D atau ketuk untuk efek konfeti"
-      className="relative mx-auto flex h-[340px] w-[310px] cursor-grab items-center justify-center touch-none select-none active:cursor-grabbing sm:h-[410px] sm:w-[370px]"
+      aria-label="Foto 3D interaktif, geser kiri-kanan untuk memutar 3D atau ketuk untuk senyum dan konfeti"
+      className="relative mx-auto flex h-[340px] w-[310px] cursor-grab items-center justify-center touch-pan-y select-none active:cursor-grabbing sm:h-[410px] sm:w-[370px]"
       style={{ perspective: "1100px" }}
     >
       {/* 3D Tiltable Multi-Layer Stage */}

@@ -296,7 +296,7 @@ export default function FireworksCanvas({
     // DPR 1 is ideal for soft ambient sky/bokeh and eliminates heavy full-screen fill-rate stalls
     const resize = () => {
       width = window.innerWidth;
-      height = window.innerHeight;
+      height = Math.max(window.innerHeight, document.documentElement.clientHeight);
       canvas.width = width;
       canvas.height = height;
       ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -653,7 +653,7 @@ export default function FireworksCanvas({
   return (
     <canvas
       ref={canvasRef}
-      className="pointer-events-none fixed inset-0 h-full w-full"
+      className="pointer-events-none fixed top-0 left-0 h-[100lvh] min-h-[100dvh] w-full"
       style={{ background: SKY_BACKGROUNDS[timeOfDay] }}
       aria-hidden="true"
     />
