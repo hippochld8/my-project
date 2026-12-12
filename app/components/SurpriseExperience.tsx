@@ -7,22 +7,22 @@ import {
   useRef,
   useState,
   useSyncExternalStore,
+  type FormEvent,
 } from "react";
 import {
   getBatteryFeedback,
+  getCheckInFeedback,
   resolveTimeOfDay,
   SURPRISE_CONFIG,
-  type CheckInOption,
   type TimeOfDay,
 } from "../config";
 import { SurpriseAudioPlayer } from "../lib/musicEngine";
-import Bouquet3DCanvas, {
-  type Bouquet3DController,
-} from "./Bouquet3DCanvas";
 import CallCenterWidget from "./CallCenterWidget";
 import CardFloralDecor from "./CardFloralDecor";
 import FireworksCanvas from "./FireworksCanvas";
+import Hero3DShowcase, { type Hero3DController } from "./Hero3DShowcase";
 import QuizWidget from "./QuizWidget";
+import SongRequestWidget from "./SongRequestWidget";
 import WeatherWidget from "./WeatherWidget";
 
 const subscribeNoop = () => () => {};
@@ -52,67 +52,67 @@ interface ThemeStyleTokens {
 
 const THEME_STYLES: Record<TimeOfDay, ThemeStyleTokens> = {
   morning: {
-    mainBg: "bg-[#cfe5f7] text-[#132238]",
-    heading: "text-[#132238]",
-    subtext: "text-[#3b526e]",
-    mutedText: "text-[#546d8a]",
-    closingText: "text-[#c45a3c]",
-    signText: "text-[#2c5c8f]",
+    mainBg: "bg-[#fff4d6] text-[#171722]",
+    heading: "text-[#171722]",
+    subtext: "text-[#3f3d52]",
+    mutedText: "text-[#636078]",
+    closingText: "text-[#e53935]",
+    signText: "text-[#1e64c8]",
     controlBtn:
-      "border-[#132238]/14 bg-white/85 text-[#132238] hover:bg-white",
+      "border-[#171722]/15 bg-white/88 text-[#171722] hover:bg-white",
     resetBtn:
-      "border-[#132238]/14 bg-white/85 text-[#3b526e] hover:bg-white",
-    cardBg: "border-[#132238]/12 bg-white/82 shadow-sm",
+      "border-[#171722]/15 bg-white/88 text-[#3f3d52] hover:bg-white",
+    cardBg: "border-[#171722]/12 bg-white/84 shadow-sm",
     optionIdle:
-      "border-[#132238]/10 bg-white/55 text-[#1e3450] hover:border-[#132238]/24 hover:bg-white/85",
+      "border-[#171722]/12 bg-white/75 text-[#1f1e2e] hover:border-[#e53935]/40 hover:bg-white",
     optionSelected:
-      "border-[#e06d4f]/55 bg-[#ffe4d6]/80 text-[#132238]",
-    divider: "border-[#132238]/10",
-    replyText: "text-[#b84c30]",
-    batteryFrame: "border-[#132238]/22 bg-white/55",
-    sliderTrackBg: "rgba(19, 34, 56, 0.14)",
+      "border-[#e53935]/70 bg-[#ff3b30]/14 text-[#171722]",
+    divider: "border-[#171722]/12",
+    replyText: "text-[#d93025]",
+    batteryFrame: "border-[#171722]/22 bg-white/70",
+    sliderTrackBg: "rgba(23, 23, 34, 0.14)",
   },
   afternoon: {
-    mainBg: "bg-[#1e1c38] text-[#fff6ec]",
-    heading: "text-[#fff6ec]",
-    subtext: "text-[#e5d2d6]",
-    mutedText: "text-[#ccb4be]",
-    closingText: "text-[#ffbe85]",
-    signText: "text-[#9ec5ff]",
+    mainBg: "bg-[#211028] text-[#fff8f0]",
+    heading: "text-[#fff8f0]",
+    subtext: "text-[#f0d8df]",
+    mutedText: "text-[#d4b6c4]",
+    closingText: "text-[#ffd60a]",
+    signText: "text-[#7dd3fc]",
     controlBtn:
-      "border-white/16 bg-[#2a2244]/85 text-[#fff6ec] hover:bg-[#362c56]",
+      "border-white/18 bg-[#311738]/88 text-[#fff8f0] hover:bg-[#411e4a]",
     resetBtn:
-      "border-white/16 bg-[#2a2244]/85 text-[#e5d2d6] hover:bg-[#362c56]",
-    cardBg: "border-white/14 bg-[#261f42]/80 shadow-sm",
+      "border-white/18 bg-[#311738]/88 text-[#f0d8df] hover:bg-[#411e4a]",
+    cardBg: "border-white/16 bg-[#2a1432]/84 shadow-sm",
     optionIdle:
-      "border-white/12 bg-white/[0.05] text-[#f2e2e4] hover:border-white/26 hover:bg-white/[0.11]",
+      "border-white/14 bg-white/[0.06] text-[#f7e7ec] hover:border-[#ffd60a]/45 hover:bg-white/[0.12]",
     optionSelected:
-      "border-[#ffaa72]/65 bg-[#ff9b6a]/20 text-[#fff6ec]",
-    divider: "border-white/12",
-    replyText: "text-[#ffbe85]",
-    batteryFrame: "border-white/24 bg-white/[0.06]",
-    sliderTrackBg: "rgba(255, 255, 255, 0.16)",
+      "border-[#ffd60a]/75 bg-[#ff3b30]/28 text-[#fff8f0]",
+    divider: "border-white/14",
+    replyText: "text-[#ffd60a]",
+    batteryFrame: "border-white/24 bg-white/[0.07]",
+    sliderTrackBg: "rgba(255, 255, 255, 0.18)",
   },
   night: {
-    mainBg: "bg-[#0a1020] text-[#f5f3ee]",
-    heading: "text-[#f5f3ee]",
-    subtext: "text-[#b6c4dc]",
-    mutedText: "text-[#8e9fba]",
-    closingText: "text-[#ffb074]",
-    signText: "text-[#8dc2ff]",
+    mainBg: "bg-[#0d0e16] text-[#f8f7f2]",
+    heading: "text-[#f8f7f2]",
+    subtext: "text-[#c7cadb]",
+    mutedText: "text-[#959ab2]",
+    closingText: "text-[#ffd60a]",
+    signText: "text-[#38bdf8]",
     controlBtn:
-      "border-white/14 bg-[#121c36]/85 text-[#f5f3ee] hover:bg-[#1a2748]",
+      "border-white/16 bg-[#181928]/88 text-[#f8f7f2] hover:bg-[#23253a]",
     resetBtn:
-      "border-white/14 bg-[#121c36]/85 text-[#c8d5ea] hover:bg-[#1a2748]",
-    cardBg: "border-white/12 bg-[#111a31]/82 shadow-sm",
+      "border-white/16 bg-[#181928]/88 text-[#c7cadb] hover:bg-[#23253a]",
+    cardBg: "border-white/14 bg-[#161726]/86 shadow-sm",
     optionIdle:
-      "border-white/10 bg-white/[0.03] text-[#d2dcf0] hover:border-white/22 hover:bg-white/[0.08]",
+      "border-white/12 bg-white/[0.04] text-[#e2e5f2] hover:border-[#ffd60a]/45 hover:bg-white/[0.10]",
     optionSelected:
-      "border-[#ff9f68]/60 bg-[#ff9f68]/16 text-[#f5f3ee]",
-    divider: "border-white/10",
-    replyText: "text-[#ffb87c]",
-    batteryFrame: "border-white/22 bg-white/[0.05]",
-    sliderTrackBg: "rgba(255, 255, 255, 0.14)",
+      "border-[#ff4d42]/75 bg-[#ff3b30]/24 text-[#f8f7f2]",
+    divider: "border-white/12",
+    replyText: "text-[#ffd60a]",
+    batteryFrame: "border-white/24 bg-white/[0.06]",
+    sliderTrackBg: "rgba(255, 255, 255, 0.15)",
   },
 };
 
@@ -124,17 +124,16 @@ function getBatteryColor(level: number): string {
 
 export default function SurpriseExperience() {
   const [isMuted, setIsMuted] = useState(false);
-  const [hasInteractedBouquet, setHasInteractedBouquet] = useState(false);
-  const [selectedCheckInId, setSelectedCheckInId] = useState<string | null>(
-    null
-  );
-  const [batteryLevel, setBatteryLevel] = useState<number>(60);
+  const [hasInteractedHero, setHasInteractedHero] = useState(false);
+  const [checkInInput, setCheckInInput] = useState("");
+  const [submittedCheckIn, setSubmittedCheckIn] = useState<string | null>(null);
+  const [batteryLevel, setBatteryLevel] = useState<number>(75);
   const [hasAdjustedBattery, setHasAdjustedBattery] = useState(false);
 
   const playerRef = useRef<SurpriseAudioPlayer | null>(null);
   const progressRef = useRef(0);
   const parallaxRef = useRef({ x: 0, y: 0 });
-  const bouquetRef = useRef<Bouquet3DController | null>(null);
+  const heroRef = useRef<Hero3DController | null>(null);
   const lastNotifiedBatteryRef = useRef<number | null>(null);
   const batteryNotifyTimerRef = useRef<number | null>(null);
 
@@ -150,6 +149,7 @@ export default function SurpriseExperience() {
   const card2Ref = useRef<HTMLDivElement | null>(null);
   const card3Ref = useRef<HTMLDivElement | null>(null);
   const quizCardRef = useRef<HTMLDivElement | null>(null);
+  const songCardRef = useRef<HTMLDivElement | null>(null);
   const callCardRef = useRef<HTMLDivElement | null>(null);
 
   const search = useSyncExternalStore(
@@ -177,15 +177,9 @@ export default function SurpriseExperience() {
     return SURPRISE_CONFIG.recipientName;
   }, [search]);
 
-  const selectedOption = useMemo(
-    () =>
-      preset.checkInOptions.find((opt) => opt.id === selectedCheckInId) ?? null,
-    [preset.checkInOptions, selectedCheckInId]
-  );
-
   const sendNotification = useCallback(
     (
-      type: "battery" | "checkin" | "quiz" | "weather" | "whatsapp",
+      type: "battery" | "checkin" | "quiz" | "weather" | "whatsapp" | "song",
       value: string
     ) => {
       try {
@@ -207,12 +201,16 @@ export default function SurpriseExperience() {
     [timeOfDay, recipientName]
   );
 
-  const handleSelectCheckIn = useCallback(
-    (option: CheckInOption) => {
-      setSelectedCheckInId(option.id);
-      sendNotification("checkin", option.label);
+  const handleSubmitCheckIn = useCallback(
+    (e: FormEvent<HTMLFormElement>) => {
+      e.preventDefault();
+      const trimmed = checkInInput.trim();
+      if (!trimmed) return;
+      setSubmittedCheckIn(trimmed);
+      sendNotification("checkin", trimmed);
+      setCheckInInput("");
     },
-    [sendNotification]
+    [checkInInput, sendNotification]
   );
 
   const handleSubmitQuiz = useCallback(
@@ -232,6 +230,13 @@ export default function SurpriseExperience() {
   const handleWhatsAppAction = useCallback(
     (actionLabel: string) => {
       sendNotification("whatsapp", actionLabel);
+    },
+    [sendNotification]
+  );
+
+  const handleSubmitSong = useCallback(
+    (songSummary: string) => {
+      sendNotification("song", songSummary);
     },
     [sendNotification]
   );
@@ -380,12 +385,13 @@ export default function SurpriseExperience() {
       riseLine(msgNoteRef.current, p, 0.6, 0.88, 18);
       riseLine(msgSignRef.current, p, 0.64, 0.9, 18);
 
-      // Staggered wave entrance for the 3 interactive cards + quiz & call center row
+      // Staggered wave entrance for Row 1 + Row 2 interactive cards
       riseLine(card1Ref.current, p, 0.68, 0.92, 28);
       riseLine(card2Ref.current, p, 0.74, 0.96, 32);
       riseLine(card3Ref.current, p, 0.8, 1.0, 36);
       riseLine(quizCardRef.current, p, 0.82, 1.0, 34);
-      riseLine(callCardRef.current, p, 0.84, 1.0, 36);
+      riseLine(songCardRef.current, p, 0.84, 1.0, 36);
+      riseLine(callCardRef.current, p, 0.86, 1.0, 38);
     };
 
     let ticking = false;
@@ -464,12 +470,12 @@ export default function SurpriseExperience() {
     });
   }, []);
 
-  const handleResetBouquet = useCallback(() => {
-    bouquetRef.current?.reset();
+  const handleResetHero = useCallback(() => {
+    heroRef.current?.reset();
   }, []);
 
-  const handleBouquetInteract = useCallback(() => {
-    setHasInteractedBouquet(true);
+  const handleHeroInteract = useCallback(() => {
+    setHasInteractedHero(true);
   }, []);
 
   const displayName = recipientName.trim();
@@ -487,11 +493,11 @@ export default function SurpriseExperience() {
 
       {/* Top-right Quiet Adaptive Controls */}
       <div className="fixed top-[max(1rem,env(safe-area-inset-top))] right-[max(1rem,env(safe-area-inset-right))] z-20 flex items-center gap-2">
-        {hasInteractedBouquet && (
+        {hasInteractedHero && (
           <button
             type="button"
-            onClick={handleResetBouquet}
-            aria-label="Kembalikan posisi buket"
+            onClick={handleResetHero}
+            aria-label="Kembalikan posisi foto 3D"
             className={`flex h-11 w-11 items-center justify-center rounded-full border transition-colors duration-200 active:scale-95 ${theme.resetBtn}`}
           >
             <svg
@@ -594,49 +600,24 @@ export default function SurpriseExperience() {
         <section className="flex min-h-[100svh] flex-col items-center justify-center px-4 pt-6 pb-[max(4rem,env(safe-area-inset-bottom))] text-center sm:px-6">
           <div
             ref={bouquetWrapRef}
-            className="flex w-full max-w-5xl flex-col items-center overflow-x-clip will-change-transform"
+            className="flex w-full max-w-md flex-col items-center will-change-transform"
             style={{ opacity: 0 }}
           >
-            <div className="flex w-full items-end justify-center">
-              {/* Left Companion Bouquet (Blush Rose & Lavender) */}
-              <div className="-mr-24 translate-y-4 -rotate-6 opacity-95 sm:-mr-16 md:-mr-8">
-                <Bouquet3DCanvas
-                  variant="left"
-                  progressRef={progressRef}
-                  parallaxRef={parallaxRef}
-                />
-              </div>
-
-              {/* Center Main Interactive Bouquet (Sunset Rose & Sky-Blue Hydrangea) */}
-              <div className="relative z-10">
-                <Bouquet3DCanvas
-                  variant="center"
-                  progressRef={progressRef}
-                  parallaxRef={parallaxRef}
-                  controllerRef={bouquetRef}
-                  onInteract={handleBouquetInteract}
-                />
-              </div>
-
-              {/* Right Companion Bouquet (Butter-Cream Rose & Ice-Blue Hydrangea) */}
-              <div className="-ml-24 translate-y-4 rotate-6 opacity-95 sm:-ml-16 md:-ml-8">
-                <Bouquet3DCanvas
-                  variant="right"
-                  progressRef={progressRef}
-                  parallaxRef={parallaxRef}
-                />
-              </div>
-            </div>
+            <Hero3DShowcase
+              parallaxRef={parallaxRef}
+              controllerRef={heroRef}
+              onInteract={handleHeroInteract}
+            />
 
             <p
               className={`mt-1 text-sm ${theme.mutedText}`}
               style={{
-                opacity: hasInteractedBouquet ? 0 : 0.85,
+                opacity: hasInteractedHero ? 0 : 0.85,
                 transitionProperty: "opacity",
                 transitionDuration: "450ms",
               }}
             >
-              Geser buat putar buket, ketuk buat hembusan kelopak
+              Geser buat putar 3D, ketuk buat efek konfeti perayaan
             </p>
           </div>
 
@@ -800,40 +781,45 @@ export default function SurpriseExperience() {
                     {preset.checkInPrompt}
                   </p>
 
-                  <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-1">
-                    {preset.checkInOptions.map((option) => {
-                      const isSelected = selectedCheckInId === option.id;
-                      return (
-                        <button
-                          key={option.id}
-                          type="button"
-                          onClick={() => handleSelectCheckIn(option)}
-                          aria-pressed={isSelected}
-                          className={`min-h-[44px] rounded-xl border px-3.5 py-2.5 text-left text-sm leading-snug transition-colors duration-200 active:scale-[0.98] ${
-                            isSelected ? theme.optionSelected : theme.optionIdle
-                          }`}
-                        >
-                          {option.label}
-                        </button>
-                      );
-                    })}
-                  </div>
+                  <form
+                    onSubmit={handleSubmitCheckIn}
+                    className="mt-4 flex flex-col gap-2.5"
+                  >
+                    <textarea
+                      rows={3}
+                      value={checkInInput}
+                      onChange={(e) => setCheckInInput(e.target.value)}
+                      placeholder="Tulis aja di sini ya, Kak... misal pengen jajan, tidur seharian, atau mau cerita"
+                      maxLength={140}
+                      aria-label="Tulis apa yang lagi dibutuhkan sekarang"
+                      className={`w-full resize-none rounded-xl border px-3.5 py-2.5 text-sm leading-relaxed outline-none transition-colors duration-200 placeholder:opacity-60 ${theme.optionIdle}`}
+                    />
+                    <button
+                      type="submit"
+                      disabled={checkInInput.trim().length === 0}
+                      className={`min-h-[44px] w-full rounded-xl border px-4 text-sm font-medium transition-colors duration-200 active:scale-[0.98] disabled:opacity-45 ${theme.optionSelected}`}
+                    >
+                      Kirim
+                    </button>
+                  </form>
                 </div>
 
                 <div
                   aria-live="polite"
                   className={`relative z-10 mt-4 min-h-[2.75rem] border-t pt-3.5 text-center ${theme.divider}`}
                 >
-                  {selectedOption ? (
-                    <p
-                      key={selectedOption.id}
-                      className={`text-sm leading-relaxed ${theme.replyText}`}
-                    >
-                      {selectedOption.reply}
-                    </p>
+                  {submittedCheckIn ? (
+                    <div className="space-y-1">
+                      <p className={`text-xs ${theme.mutedText}`}>
+                        Terkirim: &ldquo;{submittedCheckIn}&rdquo;
+                      </p>
+                      <p className={`text-sm leading-relaxed ${theme.replyText}`}>
+                        {getCheckInFeedback(submittedCheckIn)}
+                      </p>
+                    </div>
                   ) : (
                     <p className={`text-xs leading-relaxed ${theme.mutedText}`}>
-                      Pilih salah satu aja ya, Kak
+                      Isi bebas aja ya, Kak, nanti langsung masuk notif
                     </p>
                   )}
                 </div>
@@ -841,14 +827,25 @@ export default function SurpriseExperience() {
             </div>
           </div>
 
-          {/* Row 2: 4-Question Quiz + Call Center Cerita */}
-          <div className="mt-4 grid w-full max-w-md grid-cols-1 items-stretch gap-4 lg:mt-5 lg:max-w-5xl lg:grid-cols-2 lg:gap-5">
+          {/* Row 2: 4-Question Quiz + Titip Lagu + Call Center Cerita */}
+          <div className="mt-4 grid w-full max-w-md grid-cols-1 items-stretch gap-4 lg:mt-5 lg:max-w-5xl lg:grid-cols-3 lg:gap-5">
             <div
               ref={quizCardRef}
               className="will-change-transform"
               style={{ opacity: 0 }}
             >
               <QuizWidget theme={theme} onSubmitAnswers={handleSubmitQuiz} />
+            </div>
+
+            <div
+              ref={songCardRef}
+              className="will-change-transform"
+              style={{ opacity: 0 }}
+            >
+              <SongRequestWidget
+                theme={theme}
+                onSubmitSong={handleSubmitSong}
+              />
             </div>
 
             <div

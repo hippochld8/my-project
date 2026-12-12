@@ -81,30 +81,30 @@ interface FireworksCanvasProps {
 }
 
 const NIGHT_BOKEH_COLORS: Array<[number, number, number]> = [
-  [255, 184, 96],
-  [255, 126, 108],
-  [112, 182, 255],
-  [255, 224, 168],
+  [255, 59, 48], // Cortis electric crimson
+  [255, 214, 10], // Acid sunshine yellow
+  [56, 189, 248], // Vivid cobalt sky
+  [255, 138, 101], // Warm coral pop
 ];
 
 const SUNSET_BOKEH_COLORS: Array<[number, number, number]> = [
-  [255, 198, 132],
-  [255, 146, 118],
-  [255, 234, 196],
-  [168, 184, 244],
+  [255, 84, 72], // Energetic crimson coral
+  [255, 214, 10], // Bright yellow pop
+  [96, 165, 250], // Electric periwinkle
+  [255, 172, 128], // Warm highlight
 ];
 
 const MORNING_BOKEH_COLORS: Array<[number, number, number]> = [
-  [255, 244, 214],
-  [255, 174, 132],
-  [124, 186, 252],
+  [255, 72, 66], // Bold red accent
+  [255, 196, 0], // Vibrant sunshine
+  [47, 128, 237], // Crisp cobalt blue
 ];
 
 const SKY_BACKGROUNDS: Record<TimeOfDay, string> = {
-  morning: "linear-gradient(180deg, #c2dff6 0%, #e2effa 55%, #f7ece2 100%)",
+  morning: "linear-gradient(160deg, #fff6db 0%, #ffe6d6 52%, #dceeff 100%)",
   afternoon:
-    "linear-gradient(180deg, #1c1a36 0%, #4b2e52 46%, #9c4d5b 80%, #cc715b 100%)",
-  night: "linear-gradient(180deg, #080d1a 0%, #0f1933 52%, #182445 100%)",
+    "linear-gradient(160deg, #211028 0%, #4b1838 48%, #8f293c 82%, #d9534f 100%)",
+  night: "linear-gradient(160deg, #0d0e16 0%, #17162a 52%, #24182f 100%)",
 };
 
 function createBokehSprite(col: [number, number, number]): HTMLCanvasElement {
@@ -128,39 +128,8 @@ function createBokehSprite(col: [number, number, number]): HTMLCanvasElement {
 function createFlowerSprites(timeOfDay: TimeOfDay): HTMLCanvasElement[] {
   const sprites: HTMLCanvasElement[] = [];
 
-  // 1. Sunset Peach-Coral Rose sprite
-  const makeRose = (outer: string, mid: string, core: string) => {
-    const size = 64;
-    const off = document.createElement("canvas");
-    off.width = size;
-    off.height = size;
-    const c = off.getContext("2d");
-    if (c) {
-      c.translate(32, 32);
-      for (let i = 0; i < 6; i++) {
-        const a = (Math.PI * 2 * i) / 6;
-        c.fillStyle = outer;
-        c.beginPath();
-        c.arc(Math.cos(a) * 11, Math.sin(a) * 11, 10.5, 0, Math.PI * 2);
-        c.fill();
-      }
-      for (let i = 0; i < 5; i++) {
-        const a = (Math.PI * 2 * i) / 5 + 0.35;
-        c.fillStyle = mid;
-        c.beginPath();
-        c.arc(Math.cos(a) * 6.2, Math.sin(a) * 6.2, 7.6, 0, Math.PI * 2);
-        c.fill();
-      }
-      c.fillStyle = core;
-      c.beginPath();
-      c.arc(0, 0, 5.2, 0, Math.PI * 2);
-      c.fill();
-    }
-    return off;
-  };
-
-  // 2. Blue-Periwinkle 4-petal Hydrangea floret sprite
-  const makeHydrangea = (petalA: string, petalB: string) => {
+  // 1. Crisp 4-point CORTIS sparkle star sprite
+  const makeSparkle = (fill: string, core: string) => {
     const size = 56;
     const off = document.createElement("canvas");
     off.width = size;
@@ -168,28 +137,55 @@ function createFlowerSprites(timeOfDay: TimeOfDay): HTMLCanvasElement[] {
     const c = off.getContext("2d");
     if (c) {
       c.translate(28, 28);
-      const pts: Array<[number, number, string]> = [
-        [-9, 0, petalA],
-        [9, 0, petalB],
-        [0, -9, petalB],
-        [0, 9, petalA],
-      ];
-      for (const [px, py, col] of pts) {
-        c.fillStyle = col;
-        c.beginPath();
-        c.arc(px, py, 9.2, 0, Math.PI * 2);
-        c.fill();
-      }
-      c.fillStyle = "#fff5e4";
+      c.fillStyle = fill;
       c.beginPath();
-      c.arc(0, 0, 3.2, 0, Math.PI * 2);
+      c.moveTo(0, -22);
+      c.quadraticCurveTo(4, -4, 22, 0);
+      c.quadraticCurveTo(4, 4, 0, 22);
+      c.quadraticCurveTo(-4, 4, -22, 0);
+      c.quadraticCurveTo(-4, -4, 0, -22);
+      c.closePath();
+      c.fill();
+      c.fillStyle = core;
+      c.beginPath();
+      c.arc(0, 0, 4.5, 0, Math.PI * 2);
       c.fill();
     }
     return off;
   };
 
-  // 3. Delicate floating petal / eucalyptus leaf sprite
-  const makePetal = (col: string) => {
+  // 2. Crisp floating music note sprite
+  const makeMusicNote = (col: string) => {
+    const size = 52;
+    const off = document.createElement("canvas");
+    off.width = size;
+    off.height = size;
+    const c = off.getContext("2d");
+    if (c) {
+      c.translate(26, 26);
+      c.strokeStyle = col;
+      c.fillStyle = col;
+      c.lineWidth = 3.2;
+      c.lineCap = "round";
+      c.lineJoin = "round";
+      c.beginPath();
+      c.moveTo(-6, 10);
+      c.lineTo(-6, -10);
+      c.lineTo(10, -14);
+      c.lineTo(10, 6);
+      c.stroke();
+      c.beginPath();
+      c.ellipse(-10, 11, 5.2, 4, -0.3, 0, Math.PI * 2);
+      c.fill();
+      c.beginPath();
+      c.ellipse(6, 7, 5.2, 4, -0.3, 0, Math.PI * 2);
+      c.fill();
+    }
+    return off;
+  };
+
+  // 3. Graphic confetti pill / kinetic ring sprite
+  const makeConfetti = (col: string, isRing: boolean) => {
     const size = 40;
     const off = document.createElement("canvas");
     off.width = size;
@@ -197,42 +193,49 @@ function createFlowerSprites(timeOfDay: TimeOfDay): HTMLCanvasElement[] {
     const c = off.getContext("2d");
     if (c) {
       c.translate(20, 20);
-      c.fillStyle = col;
-      c.beginPath();
-      c.moveTo(0, -14);
-      c.quadraticCurveTo(11, -2, 0, 14);
-      c.quadraticCurveTo(-11, -2, 0, -14);
-      c.fill();
+      if (isRing) {
+        c.strokeStyle = col;
+        c.lineWidth = 2.8;
+        c.beginPath();
+        c.arc(0, 0, 11, 0, Math.PI * 2);
+        c.stroke();
+      } else {
+        c.rotate(-0.4);
+        c.fillStyle = col;
+        c.beginPath();
+        c.roundRect(-12, -5, 24, 10, 5);
+        c.fill();
+      }
     }
     return off;
   };
 
   if (timeOfDay === "morning") {
     sprites.push(
-      makeRose("#f28b70", "#ffb499", "#ffe2d2"),
-      makeRose("#f5a687", "#ffd0b8", "#fff0e4"),
-      makeHydrangea("#76a7f6", "#a8caff"),
-      makeHydrangea("#8cb8ff", "#c4ddff"),
-      makePetal("#7ea8ac"),
-      makePetal("#ffaa8b")
+      makeSparkle("#ff3b30", "#fff5e4"),
+      makeSparkle("#f59e0b", "#ffffff"),
+      makeMusicNote("#2563eb"),
+      makeMusicNote("#ff3b30"),
+      makeConfetti("#ff5733", false),
+      makeConfetti("#2563eb", true)
     );
   } else if (timeOfDay === "afternoon") {
     sprites.push(
-      makeRose("#f28c74", "#ffb596", "#ffe3cc"),
-      makeRose("#e87a78", "#ffa99c", "#ffd9cc"),
-      makeHydrangea("#88b0fc", "#b8d2ff"),
-      makeHydrangea("#a2befc", "#d2e2ff"),
-      makePetal("#8eb4b8"),
-      makePetal("#ffbe98")
+      makeSparkle("#ffd60a", "#ffffff"),
+      makeSparkle("#ff4d42", "#fff3e0"),
+      makeMusicNote("#7dd3fc"),
+      makeMusicNote("#ffd60a"),
+      makeConfetti("#ff6b4a", false),
+      makeConfetti("#7dd3fc", true)
     );
   } else {
     sprites.push(
-      makeRose("#e88470", "#f8ae94", "#ffe0cc"),
-      makeRose("#f29d80", "#ffc4a8", "#ffead8"),
-      makeHydrangea("#7ea8fa", "#afcaff"),
-      makeHydrangea("#9ac0ff", "#cfe2ff"),
-      makePetal("#7aa4aa"),
-      makePetal("#ffb494")
+      makeSparkle("#ffd60a", "#ffffff"),
+      makeSparkle("#ff3b30", "#ffe4d6"),
+      makeMusicNote("#38bdf8"),
+      makeMusicNote("#ffd60a"),
+      makeConfetti("#ff4d42", false),
+      makeConfetti("#38bdf8", true)
     );
   }
 
@@ -249,17 +252,17 @@ function createHorizonGlowSprite(timeOfDay: TimeOfDay): HTMLCanvasElement {
     const r = size * 0.5;
     const g = octx.createRadialGradient(r, r, 2, r, r, r);
     if (timeOfDay === "morning") {
-      g.addColorStop(0, "rgba(255, 245, 220, 0.72)");
-      g.addColorStop(0.45, "rgba(255, 214, 178, 0.22)");
-      g.addColorStop(1, "rgba(247, 236, 226, 0)");
+      g.addColorStop(0, "rgba(255, 214, 10, 0.36)");
+      g.addColorStop(0.45, "rgba(255, 92, 72, 0.16)");
+      g.addColorStop(1, "rgba(255, 246, 219, 0)");
     } else if (timeOfDay === "afternoon") {
-      g.addColorStop(0, "rgba(255, 178, 114, 0.36)");
-      g.addColorStop(0.45, "rgba(232, 114, 108, 0.15)");
-      g.addColorStop(1, "rgba(28, 26, 54, 0)");
+      g.addColorStop(0, "rgba(255, 84, 72, 0.34)");
+      g.addColorStop(0.45, "rgba(255, 214, 10, 0.14)");
+      g.addColorStop(1, "rgba(33, 16, 40, 0)");
     } else {
-      g.addColorStop(0, "rgba(255, 152, 106, 0.14)");
-      g.addColorStop(0.45, "rgba(96, 152, 245, 0.08)");
-      g.addColorStop(1, "rgba(8, 13, 26, 0)");
+      g.addColorStop(0, "rgba(255, 59, 48, 0.18)");
+      g.addColorStop(0.45, "rgba(56, 189, 248, 0.10)");
+      g.addColorStop(1, "rgba(13, 14, 22, 0)");
     }
     octx.fillStyle = g;
     octx.fillRect(0, 0, size, size);

@@ -79,12 +79,34 @@ input[type="range"].battery-slider::-moz-range-thumb {
   animation: gentleNudge 2.3s ease-in-out infinite;
 }
 
+@keyframes heroConfetti {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(0.6);
+  }
+  25% {
+    opacity: 1;
+    transform: translate3d(calc(var(--dx) * 0.55), calc(var(--dy) * 0.55), 0)
+      rotate(calc(var(--rot) * 0.4)) scale(1.1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--dx), calc(var(--dy) + 46px), 0)
+      rotate(var(--rot)) scale(0.45);
+  }
+}
+
+.animate-hero-confetti {
+  animation: heroConfetti 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html,
   body {
     scroll-behavior: auto;
   }
-  .animate-scroll-nudge {
+  .animate-scroll-nudge,
+  .animate-hero-confetti {
     animation: none;
   }
 }

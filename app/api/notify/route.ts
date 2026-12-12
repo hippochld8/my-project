@@ -26,7 +26,8 @@ export async function POST(request: Request) {
     body.type === "checkin" ||
     body.type === "quiz" ||
     body.type === "weather" ||
-    body.type === "whatsapp"
+    body.type === "whatsapp" ||
+    body.type === "song"
       ? body.type
       : null;
   const rawValue = typeof body.value === "string" ? body.value.trim() : "";
@@ -54,7 +55,9 @@ export async function POST(request: Request) {
           ? "Daily Reminder: Cek Cuaca"
           : type === "whatsapp"
             ? "Daily Reminder: Call Center WA"
-            : "Daily Reminder: Mini Check-in";
+            : type === "song"
+              ? "Daily Reminder: Titip Lagu"
+              : "Daily Reminder: Mini Check-in";
 
   const message =
     type === "battery"
@@ -65,7 +68,9 @@ export async function POST(request: Request) {
           ? `Cek cuaca${recipient}: ${value} [Mode ${timeLabel}]`
           : type === "whatsapp"
             ? `Call Center${recipient}: ${value} [Mode ${timeLabel}]`
-            : `Pilihan check-in${recipient}: "${value}" [Mode ${timeLabel}]`;
+            : type === "song"
+              ? `Titip lagu${recipient}: "${value}" [Mode ${timeLabel}]`
+              : `Isian check-in${recipient}: "${value}" [Mode ${timeLabel}]`;
 
   const tasks: Promise<Response>[] = [];
 

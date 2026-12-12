@@ -12,82 +12,68 @@ interface CardFloralDecorProps {
 }
 
 /**
- * Lightweight static SVG floral accents (sunset roses, blue hydrangea florets,
- * and silver-sage eucalyptus leaves) that frame each card with zero animation overhead.
+ * Lightweight static SVG graphic accents inspired by CORTIS "What You Want"
+ * (Color Outside The Lines): 4-point sparkles, mini vinyl/sound rings,
+ * music notes, and halftone dots framing each card with zero animation cost.
  */
-function RoseCluster({
+function SparkleCluster({
   x,
   y,
   scale = 1,
   rotate = 0,
+  primary = "#ff3b30",
+  secondary = "#ffd60a",
+  accent = "#38bdf8",
 }: {
   x: number;
   y: number;
   scale?: number;
   rotate?: number;
+  primary?: string;
+  secondary?: string;
+  accent?: string;
 }) {
   return (
     <g transform={`translate(${x} ${y}) rotate(${rotate}) scale(${scale})`}>
-      {/* Eucalyptus leaves */}
-      <ellipse
-        cx="-22"
-        cy="6"
-        rx="13"
-        ry="5.5"
-        transform="rotate(-26 -22 6)"
-        fill="#7da8ac"
+      {/* Kinetic dashed arc */}
+      <circle
+        cx="0"
+        cy="0"
+        r="24"
+        fill="none"
+        stroke={secondary}
+        strokeWidth="1.6"
+        strokeDasharray="4 5"
+        strokeOpacity="0.42"
+      />
+      {/* Main 4-point star */}
+      <path
+        d="M0 -13 L3.2 -3.2 L13 0 L3.2 3.2 L0 13 L-3.2 3.2 L-13 0 L-3.2 -3.2 Z"
+        fill={primary}
+        fillOpacity="0.52"
+      />
+      {/* Companion mini sparkles */}
+      <path
+        d="M17 -14 L18.7 -9.7 L23 -8 L18.7 -6.3 L17 -2 L15.3 -6.3 L11 -8 L15.3 -9.7 Z"
+        fill={secondary}
+        fillOpacity="0.58"
+      />
+      <circle cx="-16" cy="14" r="3.4" fill={accent} fillOpacity="0.52" />
+      <rect
+        x="12"
+        y="12"
+        width="8"
+        height="4"
+        rx="2"
+        transform="rotate(-24 16 14)"
+        fill={accent}
         fillOpacity="0.45"
       />
-      <ellipse
-        cx="20"
-        cy="-12"
-        rx="12"
-        ry="5"
-        transform="rotate(34 20 -12)"
-        fill="#6b969c"
-        fillOpacity="0.42"
-      />
-      <ellipse
-        cx="16"
-        cy="18"
-        rx="11"
-        ry="4.8"
-        transform="rotate(18 16 18)"
-        fill="#8cb7ba"
-        fillOpacity="0.38"
-      />
-
-      {/* Sunset rose outer petals */}
-      <circle cx="-7" cy="-5" r="9.5" fill="#f28f76" fillOpacity="0.52" />
-      <circle cx="8" cy="-4" r="9" fill="#f7a88a" fillOpacity="0.5" />
-      <circle cx="0" cy="8" r="9.5" fill="#ea7d6a" fillOpacity="0.5" />
-      <circle cx="-6" cy="5" r="8" fill="#ffb899" fillOpacity="0.52" />
-      <circle cx="7" cy="6" r="8" fill="#f59a7f" fillOpacity="0.48" />
-      {/* Rose inner core */}
-      <circle cx="0" cy="0" r="6.5" fill="#ffd2bc" fillOpacity="0.62" />
-      <circle cx="0" cy="0" r="3.2" fill="#e06f5d" fillOpacity="0.55" />
-
-      {/* Blue periwinkle hydrangea florets */}
-      <g transform="translate(-19 -14) scale(0.85)">
-        <circle cx="-4" cy="0" r="4.2" fill="#89b5fc" fillOpacity="0.58" />
-        <circle cx="4" cy="0" r="4.2" fill="#a8c9ff" fillOpacity="0.58" />
-        <circle cx="0" cy="-4" r="4.2" fill="#78a6f8" fillOpacity="0.55" />
-        <circle cx="0" cy="4" r="4.2" fill="#bdd8ff" fillOpacity="0.58" />
-        <circle cx="0" cy="0" r="1.6" fill="#fff3df" fillOpacity="0.7" />
-      </g>
-
-      <g transform="translate(18 4) scale(0.72)">
-        <circle cx="-4" cy="0" r="4.2" fill="#9bc0ff" fillOpacity="0.55" />
-        <circle cx="4" cy="0" r="4.2" fill="#7ca9fa" fillOpacity="0.52" />
-        <circle cx="0" cy="-4" r="4.2" fill="#bed8ff" fillOpacity="0.55" />
-        <circle cx="0" cy="4" r="4.2" fill="#8bb6fc" fillOpacity="0.52" />
-        <circle cx="0" cy="0" r="1.5" fill="#fff3df" fillOpacity="0.68" />
-      </g>
     </g>
   );
 }
 
-function HydrangeaSprig({
+function MusicVinylAccent({
   x,
   y,
   scale = 1,
@@ -100,66 +86,63 @@ function HydrangeaSprig({
 }) {
   return (
     <g transform={`translate(${x} ${y}) rotate(${rotate}) scale(${scale})`}>
-      <ellipse
-        cx="-14"
-        cy="12"
-        rx="11"
-        ry="4.5"
-        transform="rotate(-35 -14 12)"
-        fill="#7ba6aa"
-        fillOpacity="0.4"
+      {/* Mini vinyl groove rings */}
+      <circle
+        cx="0"
+        cy="0"
+        r="20"
+        fill="#ff3b30"
+        fillOpacity="0.16"
+        stroke="#ff3b30"
+        strokeWidth="1.4"
+        strokeOpacity="0.38"
       />
-      <ellipse
-        cx="14"
-        cy="10"
-        rx="10"
-        ry="4.2"
-        transform="rotate(30 14 10)"
-        fill="#8ab5b8"
-        fillOpacity="0.38"
+      <circle
+        cx="0"
+        cy="0"
+        r="12"
+        fill="none"
+        stroke="#ffd60a"
+        strokeWidth="1.2"
+        strokeDasharray="3 4"
+        strokeOpacity="0.5"
       />
-      {[
-        [-8, -4, 0.9],
-        [7, -6, 0.85],
-        [0, 6, 0.92],
-        [10, 7, 0.72],
-        [-10, 7, 0.72],
-      ].map(([fx, fy, fs], i) => (
-        <g key={i} transform={`translate(${fx} ${fy}) scale(${fs})`}>
-          <circle cx="-3.8" cy="0" r="4" fill="#8cb7ff" fillOpacity="0.55" />
-          <circle cx="3.8" cy="0" r="4" fill="#b3d0ff" fillOpacity="0.55" />
-          <circle cx="0" cy="-3.8" r="4" fill="#79a6f8" fillOpacity="0.52" />
-          <circle cx="0" cy="3.8" r="4" fill="#cadfff" fillOpacity="0.55" />
-          <circle cx="0" cy="0" r="1.4" fill="#fff4e0" fillOpacity="0.65" />
-        </g>
-      ))}
-      {/* Tiny peach bud */}
-      <circle cx="0" cy="-14" r="4.5" fill="#ffa988" fillOpacity="0.55" />
-      <circle cx="0" cy="-14" r="2.2" fill="#ffe0ce" fillOpacity="0.6" />
+      <circle cx="0" cy="0" r="4.5" fill="#ffd60a" fillOpacity="0.52" />
+      {/* Floating music note */}
+      <g transform="translate(18 -18) scale(0.72)">
+        <path
+          d="M4 14V4l10-2v10"
+          fill="none"
+          stroke="#38bdf8"
+          strokeWidth="2.4"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeOpacity="0.65"
+        />
+        <circle cx="1.5" cy="14" r="2.8" fill="#38bdf8" fillOpacity="0.65" />
+        <circle cx="11.5" cy="12" r="2.8" fill="#ffd60a" fillOpacity="0.65" />
+      </g>
     </g>
   );
 }
 
-function MiniBlossom({
+function HalftoneCorner({
   x,
   y,
-  blue = false,
-  scale = 1,
+  color = "#38bdf8",
 }: {
   x: number;
   y: number;
-  blue?: boolean;
-  scale?: number;
+  color?: string;
 }) {
-  const c1 = blue ? "#8db8ff" : "#ff9f82";
-  const c2 = blue ? "#c0daff" : "#ffd0b8";
   return (
-    <g transform={`translate(${x} ${y}) scale(${scale})`}>
-      <circle cx="-3.5" cy="0" r="3.6" fill={c1} fillOpacity="0.46" />
-      <circle cx="3.5" cy="0" r="3.6" fill={c2} fillOpacity="0.46" />
-      <circle cx="0" cy="-3.5" r="3.6" fill={c1} fillOpacity="0.44" />
-      <circle cx="0" cy="3.5" r="3.6" fill={c2} fillOpacity="0.44" />
-      <circle cx="0" cy="0" r="1.5" fill="#fff5e6" fillOpacity="0.65" />
+    <g transform={`translate(${x} ${y})`} fill={color} fillOpacity="0.42">
+      <circle cx="0" cy="0" r="2.2" />
+      <circle cx="10" cy="0" r="1.8" />
+      <circle cx="20" cy="0" r="1.4" />
+      <circle cx="0" cy="10" r="1.8" />
+      <circle cx="10" cy="10" r="1.4" />
+      <circle cx="0" cy="20" r="1.4" />
     </g>
   );
 }
@@ -172,83 +155,76 @@ export default function CardFloralDecor({
       className="pointer-events-none absolute inset-0 overflow-hidden rounded-2xl select-none"
       aria-hidden="true"
     >
-      {/* Top-left floral cluster */}
+      {/* Top-left kinetic graphic accent */}
       <svg
         viewBox="0 0 110 110"
-        className="absolute -top-3 -left-3 h-24 w-24 opacity-60 sm:h-28 sm:w-28"
+        className="absolute -top-3 -left-3 h-20 w-20 opacity-65 sm:h-24 sm:w-24"
       >
         {variant === "top-bloom" || variant === "wreath" ? (
-          <>
-            <HydrangeaSprig x={28} y={28} scale={1.08} rotate={-15} />
-            <MiniBlossom x={72} y={18} scale={0.95} />
-            <MiniBlossom x={18} y={70} blue scale={0.85} />
-          </>
+          <MusicVinylAccent x={24} y={24} scale={0.95} rotate={-12} />
         ) : (
-          <>
-            <RoseCluster x={28} y={28} scale={1.0} rotate={-18} />
-            <MiniBlossom x={74} y={20} blue scale={0.9} />
-            <MiniBlossom x={20} y={72} scale={0.85} />
-          </>
+          <SparkleCluster x={26} y={26} scale={0.92} rotate={-10} />
         )}
+        <HalftoneCorner x={66} y={14} color="#ffd60a" />
       </svg>
 
-      {/* Top-right floral accent */}
+      {/* Top-right accent */}
       <svg
         viewBox="0 0 110 110"
-        className="absolute -top-3 -right-3 h-24 w-24 opacity-55 sm:h-28 sm:w-28"
+        className="absolute -top-3 -right-3 h-20 w-20 opacity-60 sm:h-24 sm:w-24"
       >
         {variant === "diagonal" || variant === "garland" ? (
-          <>
-            <RoseCluster x={82} y={28} scale={0.96} rotate={24} />
-            <MiniBlossom x={38} y={18} blue scale={0.9} />
-            <MiniBlossom x={90} y={72} scale={0.85} />
-          </>
+          <SparkleCluster
+            x={82}
+            y={26}
+            scale={0.88}
+            rotate={18}
+            primary="#38bdf8"
+            secondary="#ff3b30"
+            accent="#ffd60a"
+          />
         ) : (
-          <>
-            <HydrangeaSprig x={82} y={28} scale={1.02} rotate={22} />
-            <MiniBlossom x={38} y={20} scale={0.9} />
-            <MiniBlossom x={88} y={70} blue scale={0.8} />
-          </>
+          <HalftoneCorner x={76} y={18} color="#ff3b30" />
         )}
       </svg>
 
-      {/* Bottom-left floral accent */}
+      {/* Bottom-left accent */}
       <svg
         viewBox="0 0 110 110"
-        className="absolute -bottom-3 -left-3 h-24 w-24 opacity-55 sm:h-28 sm:w-28"
+        className="absolute -bottom-3 -left-3 h-20 w-20 opacity-55 sm:h-24 sm:w-24"
       >
         {variant === "garland" || variant === "corners" ? (
-          <>
-            <HydrangeaSprig x={28} y={82} scale={1.0} rotate={-25} />
-            <MiniBlossom x={74} y={90} scale={0.92} />
-            <MiniBlossom x={20} y={38} blue scale={0.82} />
-          </>
+          <HalftoneCorner x={16} y={76} color="#38bdf8" />
         ) : (
-          <>
-            <RoseCluster x={28} y={82} scale={0.95} rotate={-22} />
-            <MiniBlossom x={74} y={90} blue scale={0.9} />
-            <MiniBlossom x={18} y={38} scale={0.8} />
-          </>
+          <SparkleCluster
+            x={26}
+            y={82}
+            scale={0.84}
+            rotate={-18}
+            primary="#ffd60a"
+            secondary="#38bdf8"
+            accent="#ff3b30"
+          />
         )}
       </svg>
 
-      {/* Bottom-right floral cluster */}
+      {/* Bottom-right kinetic graphic accent */}
       <svg
         viewBox="0 0 110 110"
-        className="absolute -right-3 -bottom-3 h-24 w-24 opacity-60 sm:h-28 sm:w-28"
+        className="absolute -right-3 -bottom-3 h-20 w-20 opacity-65 sm:h-24 sm:w-24"
       >
         {variant === "top-bloom" || variant === "diagonal" ? (
-          <>
-            <HydrangeaSprig x={82} y={82} scale={1.06} rotate={28} />
-            <MiniBlossom x={36} y={92} scale={0.9} />
-            <MiniBlossom x={90} y={38} blue scale={0.85} />
-          </>
+          <SparkleCluster
+            x={82}
+            y={82}
+            scale={0.94}
+            rotate={14}
+            primary="#ff3b30"
+            secondary="#ffd60a"
+            accent="#38bdf8"
+          />
         ) : (
-          <>
-            <RoseCluster x={82} y={82} scale={1.02} rotate={18} />
-            <MiniBlossom x={36} y={90} blue scale={0.92} />
-            <MiniBlossom x={90} y={40} scale={0.82} />
-          </>
+          <MusicVinylAccent x={82} y={82} scale={0.92} rotate={16} />
         )}
       </svg>
     </div>

@@ -12,28 +12,32 @@ interface QuizQuestion {
 
 const QUIZ_QUESTIONS: QuizQuestion[] = [
   {
-    id: "hobby",
-    shortLabel: "Hobi",
-    question: "Hobi kakak ngapain sih?",
-    placeholder: "Misal nonton, dengerin musik, baca, atau rebahan...",
+    id: "escape",
+    shortLabel: "Tiket kabur gratis",
+    question:
+      "Kalau besok tiba-tiba dikasih tiket liburan gratis ke mana aja, Kakak mau kabur ke mana?",
+    placeholder: "Misal ke Jepang, Swiss, pantai sepi, atau ke kasur aja...",
   },
   {
-    id: "color",
-    shortLabel: "Warna favorit",
-    question: "Warna favorit kakak apa?",
-    placeholder: "Misal biru, krem, hitam, pastel...",
+    id: "superpower",
+    shortLabel: "Kekuatan random",
+    question:
+      "Pilih satu: bisa teleportasi ke mana aja, atau bisa ngerti bahasa kucing?",
+    placeholder: "Tulis pilihan sama alasannya kalau ada...",
   },
   {
-    id: "sport",
-    shortLabel: "Olahraga",
-    question: "Suka olahraga ga? kalau suka, olahraga apa?",
-    placeholder: "Misal lari, badminton, gym, atau tim nonton aja...",
+    id: "reward",
+    shortLabel: "Self-reward random",
+    question:
+      "Self-reward paling random yang lagi pengen banget Kakak lakuin minggu ini apa?",
+    placeholder: "Misal jajan brutal, tidur 12 jam, atau marathon film...",
   },
   {
-    id: "food",
-    shortLabel: "Makanan & minuman",
-    question: "Makanan dan minuman favorit kakak apa?",
-    placeholder: "Misal dimsum, mie ayam, es matcha, kopi susu...",
+    id: "weirdhappy",
+    shortLabel: "Hal random hari ini",
+    question:
+      "Satu hal paling random yang bikin Kakak langsung senyum atau ketawa hari ini apa?",
+    placeholder: "Ceritain singkat aja yang paling kepikiran sekarang...",
   },
 ];
 
@@ -59,12 +63,13 @@ export default function QuizWidget({
 }: QuizWidgetProps) {
   const [step, setStep] = useState(0);
   const [answers, setAnswers] = useState<Record<string, string>>({
-    hobby: "",
-    color: "",
-    sport: "",
-    food: "",
+    escape: "",
+    superpower: "",
+    reward: "",
+    weirdhappy: "",
   });
   const [submitted, setSubmitted] = useState(false);
+  const [filledCount, setFilledCount] = useState(0);
   const [hint, setHint] = useState<string | null>(null);
 
   const current = QUIZ_QUESTIONS[step];
@@ -84,12 +89,12 @@ export default function QuizWidget({
       return;
     }
 
-    const filledCount = QUIZ_QUESTIONS.filter(
+    const count = QUIZ_QUESTIONS.filter(
       (q) => (answers[q.id] ?? "").trim().length > 0
     ).length;
 
-    if (filledCount === 0) {
-      setHint("Isi minimal satu jawaban dulu ya, Kak.");
+    if (count === 0) {
+      setHint("Isi minimal satu pertanyaan random dulu ya, Kak.");
       return;
     }
 
@@ -99,6 +104,7 @@ export default function QuizWidget({
     }).join("\n");
 
     onSubmitAnswers(summaryLines);
+    setFilledCount(count);
     setSubmitted(true);
     setHint(null);
   };
@@ -108,6 +114,11 @@ export default function QuizWidget({
     setStep(0);
     setHint(null);
   };
+
+  const feedbackMessage =
+    filledCount === QUIZ_QUESTIONS.length
+      ? "Wih mantap dijawab semua! Seru banget sih baca jawaban random Kakak, semoga harinya makin asik ya!"
+      : "Makasih udah sempetin jawab pertanyaan random ini, Kak! Lumayan banget buat hiburan ringan hari ini.";
 
   return (
     <div
@@ -121,7 +132,9 @@ export default function QuizWidget({
           Iseng nanya dikit ya, Kak
         </p>
         {!submitted && (
-          <span className={`text-xs font-medium tabular-nums ${theme.mutedText}`}>
+          <span
+            className={`text-xs font-medium tabular-nums ${theme.mutedText}`}
+          >
             {step + 1} / {QUIZ_QUESTIONS.length}
           </span>
         )}
@@ -129,7 +142,7 @@ export default function QuizWidget({
 
       {/* Subtle step progress bar */}
       {!submitted && (
-        <div className="mt-3 flex gap-1.5" aria-hidden="true">
+        <div className="relative z-10 mt-3 flex gap-1.5" aria-hidden="true">
           {QUIZ_QUESTIONS.map((q, idx) => {
             const hasVal = (answers[q.id] ?? "").trim().length > 0;
             const isActive = idx === step;
@@ -144,10 +157,10 @@ export default function QuizWidget({
                 aria-label={`Pertanyaan ${idx + 1}: ${q.question}`}
                 className={`h-1.5 flex-1 rounded-full transition-opacity duration-200 ${
                   isActive
-                    ? "bg-current opacity-90"
+                    ? "bg-current opacity-95"
                     : hasVal
-                      ? "bg-current opacity-50"
-                      : "bg-current opacity-15"
+                      ? "bg-current opacity-55"
+                      : "bg-current opacity-20"
                 } ${theme.replyText}`}
               />
             );
@@ -157,8 +170,8 @@ export default function QuizWidget({
 
       {submitted ? (
         <div className="relative z-10 mt-4">
-          <p className={`text-sm leading-relaxed ${theme.replyText}`}>
-            Makasih udah dijawab, Kak! Lumayan banget nih buat bahan update besok biar makin pas.
+          <p className={`text-sm leading-relaxed font-medium ${theme.replyText}`}>
+            {feedbackMessage}
           </p>
 
           <div
@@ -193,7 +206,7 @@ export default function QuizWidget({
         <form onSubmit={handleNextOrSubmit} className="relative z-10 mt-5">
           <label
             htmlFor={`quiz-${current.id}`}
-            className={`block text-base font-medium leading-snug ${theme.heading}`}
+            className={`block text-base leading-snug font-medium ${theme.heading}`}
           >
             {current.question}
           </label>
