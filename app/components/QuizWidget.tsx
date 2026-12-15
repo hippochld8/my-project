@@ -169,7 +169,7 @@ export default function QuizWidget({
       )}
 
       {submitted ? (
-        <div className="relative z-10 mt-4">
+        <div key="quiz-summary" className="animate-flip-in-3d relative z-10 mt-4">
           <p className={`text-sm leading-relaxed font-medium ${theme.replyText}`}>
             {feedbackMessage}
           </p>
@@ -203,7 +203,11 @@ export default function QuizWidget({
           </div>
         </div>
       ) : (
-        <form onSubmit={handleNextOrSubmit} className="relative z-10 mt-5">
+        <form
+          key={`quiz-step-${step}`}
+          onSubmit={handleNextOrSubmit}
+          className="animate-flip-in-3d relative z-10 mt-5"
+        >
           <label
             htmlFor={`quiz-${current.id}`}
             className={`block text-base leading-snug font-medium ${theme.heading}`}

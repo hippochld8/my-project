@@ -81,30 +81,32 @@ interface FireworksCanvasProps {
 }
 
 const NIGHT_BOKEH_COLORS: Array<[number, number, number]> = [
-  [255, 59, 48], // Cortis electric crimson
-  [255, 214, 10], // Acid sunshine yellow
-  [56, 189, 248], // Vivid cobalt sky
-  [255, 138, 101], // Warm coral pop
+  [255, 214, 10], // Luminous golden yellow
+  [56, 189, 248], // Electric sky blue
+  [255, 234, 138], // Soft warm butter yellow
+  [96, 165, 250], // Cobalt periwinkle
 ];
 
 const SUNSET_BOKEH_COLORS: Array<[number, number, number]> = [
-  [255, 84, 72], // Energetic crimson coral
-  [255, 214, 10], // Bright yellow pop
-  [96, 165, 250], // Electric periwinkle
-  [255, 172, 128], // Warm highlight
+  [255, 218, 68], // Rich sunshine gold
+  [59, 152, 246], // Cerulean sky blue
+  [255, 240, 172], // Warm cream yellow
+  [125, 211, 252], // Crisp ice blue
 ];
 
 const MORNING_BOKEH_COLORS: Array<[number, number, number]> = [
-  [255, 72, 66], // Bold red accent
-  [255, 196, 0], // Vibrant sunshine
-  [47, 128, 237], // Crisp cobalt blue
+  [255, 214, 51], // Bright sun yellow
+  [37, 130, 235], // Clear sky blue
+  [255, 245, 190], // Soft sunlit cream
 ];
 
 const SKY_BACKGROUNDS: Record<TimeOfDay, string> = {
-  morning: "linear-gradient(160deg, #fff6db 0%, #ffe6d6 52%, #dceeff 100%)",
+  morning:
+    "linear-gradient(155deg, #2b82e3 0%, #7cc4fa 48%, #ffe58f 85%, #fff3bf 100%)",
   afternoon:
-    "linear-gradient(160deg, #211028 0%, #4b1838 48%, #8f293c 82%, #d9534f 100%)",
-  night: "linear-gradient(160deg, #0d0e16 0%, #17162a 52%, #24182f 100%)",
+    "linear-gradient(155deg, #16489a 0%, #2d76d2 45%, #e8b944 82%, #ffd966 100%)",
+  night:
+    "linear-gradient(155deg, #0b1c40 0%, #153b7a 48%, #285fa8 76%, #d4a638 100%)",
 };
 
 function createBokehSprite(col: [number, number, number]): HTMLCanvasElement {
@@ -128,114 +130,113 @@ function createBokehSprite(col: [number, number, number]): HTMLCanvasElement {
 function createFlowerSprites(timeOfDay: TimeOfDay): HTMLCanvasElement[] {
   const sprites: HTMLCanvasElement[] = [];
 
-  // 1. Crisp 4-point CORTIS sparkle star sprite
-  const makeSparkle = (fill: string, core: string) => {
+  // 1. Crisp filled heart (love) sprite
+  const makeHeart = (fill: string, highlight: string) => {
     const size = 56;
     const off = document.createElement("canvas");
     off.width = size;
     off.height = size;
     const c = off.getContext("2d");
     if (c) {
-      c.translate(28, 28);
+      c.translate(28, 30);
       c.fillStyle = fill;
       c.beginPath();
-      c.moveTo(0, -22);
-      c.quadraticCurveTo(4, -4, 22, 0);
-      c.quadraticCurveTo(4, 4, 0, 22);
-      c.quadraticCurveTo(-4, 4, -22, 0);
-      c.quadraticCurveTo(-4, -4, 0, -22);
+      c.moveTo(0, 16);
+      c.bezierCurveTo(-22, 2, -22, -16, -10, -16);
+      c.bezierCurveTo(-3, -16, 0, -10, 0, -8);
+      c.bezierCurveTo(0, -10, 3, -16, 10, -16);
+      c.bezierCurveTo(22, -16, 22, 2, 0, 16);
       c.closePath();
       c.fill();
-      c.fillStyle = core;
+
+      // Tiny soft sheen on upper-left lobe
+      c.fillStyle = highlight;
       c.beginPath();
-      c.arc(0, 0, 4.5, 0, Math.PI * 2);
+      c.ellipse(-8.5, -9, 3.8, 2.2, -0.5, 0, Math.PI * 2);
       c.fill();
     }
     return off;
   };
 
-  // 2. Crisp floating music note sprite
-  const makeMusicNote = (col: string) => {
+  // 2. Delicate outlined heart sprite
+  const makeOutlineHeart = (stroke: string) => {
     const size = 52;
     const off = document.createElement("canvas");
     off.width = size;
     off.height = size;
     const c = off.getContext("2d");
     if (c) {
-      c.translate(26, 26);
-      c.strokeStyle = col;
-      c.fillStyle = col;
-      c.lineWidth = 3.2;
-      c.lineCap = "round";
+      c.translate(26, 28);
+      c.strokeStyle = stroke;
+      c.lineWidth = 2.6;
       c.lineJoin = "round";
       c.beginPath();
-      c.moveTo(-6, 10);
-      c.lineTo(-6, -10);
-      c.lineTo(10, -14);
-      c.lineTo(10, 6);
+      c.moveTo(0, 14);
+      c.bezierCurveTo(-19, 1, -19, -14, -8.5, -14);
+      c.bezierCurveTo(-2.5, -14, 0, -8.5, 0, -7);
+      c.bezierCurveTo(0, -8.5, 2.5, -14, 8.5, -14);
+      c.bezierCurveTo(19, -14, 19, 1, 0, 14);
+      c.closePath();
       c.stroke();
-      c.beginPath();
-      c.ellipse(-10, 11, 5.2, 4, -0.3, 0, Math.PI * 2);
-      c.fill();
-      c.beginPath();
-      c.ellipse(6, 7, 5.2, 4, -0.3, 0, Math.PI * 2);
-      c.fill();
     }
     return off;
   };
 
-  // 3. Graphic confetti pill / kinetic ring sprite
-  const makeConfetti = (col: string, isRing: boolean) => {
-    const size = 40;
+  // 3. Cute double mini-hearts sprite
+  const makeDoubleHeart = (colA: string, colB: string) => {
+    const size = 56;
     const off = document.createElement("canvas");
     off.width = size;
     off.height = size;
     const c = off.getContext("2d");
     if (c) {
-      c.translate(20, 20);
-      if (isRing) {
-        c.strokeStyle = col;
-        c.lineWidth = 2.8;
-        c.beginPath();
-        c.arc(0, 0, 11, 0, Math.PI * 2);
-        c.stroke();
-      } else {
-        c.rotate(-0.4);
+      const drawMini = (ox: number, oy: number, s: number, col: string) => {
+        c.save();
+        c.translate(ox, oy);
+        c.scale(s, s);
         c.fillStyle = col;
         c.beginPath();
-        c.roundRect(-12, -5, 24, 10, 5);
+        c.moveTo(0, 12);
+        c.bezierCurveTo(-16, 1, -16, -12, -7.5, -12);
+        c.bezierCurveTo(-2, -12, 0, -7, 0, -6);
+        c.bezierCurveTo(0, -7, 2, -12, 7.5, -12);
+        c.bezierCurveTo(16, -12, 16, 1, 0, 12);
+        c.closePath();
         c.fill();
-      }
+        c.restore();
+      };
+      drawMini(20, 32, 0.72, colA);
+      drawMini(36, 20, 0.56, colB);
     }
     return off;
   };
 
   if (timeOfDay === "morning") {
     sprites.push(
-      makeSparkle("#ff3b30", "#fff5e4"),
-      makeSparkle("#f59e0b", "#ffffff"),
-      makeMusicNote("#2563eb"),
-      makeMusicNote("#ff3b30"),
-      makeConfetti("#ff5733", false),
-      makeConfetti("#2563eb", true)
+      makeHeart("#ffd43b", "rgba(255,255,255,0.65)"),
+      makeHeart("#3b82f6", "rgba(224,242,254,0.65)"),
+      makeHeart("#ff8fb1", "rgba(255,240,245,0.65)"),
+      makeOutlineHeart("#2563eb"),
+      makeOutlineHeart("#eab308"),
+      makeDoubleHeart("#60a5fa", "#fde047")
     );
   } else if (timeOfDay === "afternoon") {
     sprites.push(
-      makeSparkle("#ffd60a", "#ffffff"),
-      makeSparkle("#ff4d42", "#fff3e0"),
-      makeMusicNote("#7dd3fc"),
-      makeMusicNote("#ffd60a"),
-      makeConfetti("#ff6b4a", false),
-      makeConfetti("#7dd3fc", true)
+      makeHeart("#ffe066", "rgba(255,255,255,0.65)"),
+      makeHeart("#7dd3fc", "rgba(255,255,255,0.65)"),
+      makeHeart("#fda4af", "rgba(255,245,247,0.65)"),
+      makeOutlineHeart("#ffe066"),
+      makeOutlineHeart("#93c5fd"),
+      makeDoubleHeart("#93c5fd", "#ffe066")
     );
   } else {
     sprites.push(
-      makeSparkle("#ffd60a", "#ffffff"),
-      makeSparkle("#ff3b30", "#ffe4d6"),
-      makeMusicNote("#38bdf8"),
-      makeMusicNote("#ffd60a"),
-      makeConfetti("#ff4d42", false),
-      makeConfetti("#38bdf8", true)
+      makeHeart("#ffd84d", "rgba(255,255,255,0.6)"),
+      makeHeart("#38bdf8", "rgba(224,242,254,0.6)"),
+      makeHeart("#f9a8d4", "rgba(255,240,248,0.6)"),
+      makeOutlineHeart("#ffd84d"),
+      makeOutlineHeart("#7dd3fc"),
+      makeDoubleHeart("#7dd3fc", "#ffd84d")
     );
   }
 
@@ -252,17 +253,17 @@ function createHorizonGlowSprite(timeOfDay: TimeOfDay): HTMLCanvasElement {
     const r = size * 0.5;
     const g = octx.createRadialGradient(r, r, 2, r, r, r);
     if (timeOfDay === "morning") {
-      g.addColorStop(0, "rgba(255, 214, 10, 0.36)");
-      g.addColorStop(0.45, "rgba(255, 92, 72, 0.16)");
-      g.addColorStop(1, "rgba(255, 246, 219, 0)");
+      g.addColorStop(0, "rgba(255, 224, 102, 0.44)");
+      g.addColorStop(0.45, "rgba(125, 211, 252, 0.22)");
+      g.addColorStop(1, "rgba(255, 243, 191, 0)");
     } else if (timeOfDay === "afternoon") {
-      g.addColorStop(0, "rgba(255, 84, 72, 0.34)");
-      g.addColorStop(0.45, "rgba(255, 214, 10, 0.14)");
-      g.addColorStop(1, "rgba(33, 16, 40, 0)");
+      g.addColorStop(0, "rgba(255, 216, 77, 0.36)");
+      g.addColorStop(0.45, "rgba(56, 189, 248, 0.16)");
+      g.addColorStop(1, "rgba(22, 72, 154, 0)");
     } else {
-      g.addColorStop(0, "rgba(255, 59, 48, 0.18)");
-      g.addColorStop(0.45, "rgba(56, 189, 248, 0.10)");
-      g.addColorStop(1, "rgba(13, 14, 22, 0)");
+      g.addColorStop(0, "rgba(255, 214, 68, 0.22)");
+      g.addColorStop(0.45, "rgba(56, 189, 248, 0.14)");
+      g.addColorStop(1, "rgba(11, 28, 64, 0)");
     }
     octx.fillStyle = g;
     octx.fillRect(0, 0, size, size);

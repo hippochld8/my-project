@@ -1,5 +1,8 @@
 "use client";
 
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import Lenis from "lenis";
 import {
   useCallback,
   useEffect,
@@ -19,10 +22,17 @@ import {
 import { SurpriseAudioPlayer } from "../lib/musicEngine";
 import CallCenterWidget from "./CallCenterWidget";
 import CardFloralDecor from "./CardFloralDecor";
+import CareCheckWidget from "./CareCheckWidget";
+import CheerButtonWidget from "./CheerButtonWidget";
 import FireworksCanvas from "./FireworksCanvas";
 import Hero3DShowcase, { type Hero3DController } from "./Hero3DShowcase";
+import HopeCapsuleWidget from "./HopeCapsuleWidget";
+import MoodColorWidget from "./MoodColorWidget";
+import QuickNavSidebar from "./QuickNavSidebar";
 import QuizWidget from "./QuizWidget";
+import SecretEnvelopeWidget from "./SecretEnvelopeWidget";
 import SongRequestWidget from "./SongRequestWidget";
+import Tilt3DCard from "./Tilt3DCard";
 import WeatherWidget from "./WeatherWidget";
 
 const subscribeNoop = () => () => {};
@@ -52,67 +62,67 @@ interface ThemeStyleTokens {
 
 const THEME_STYLES: Record<TimeOfDay, ThemeStyleTokens> = {
   morning: {
-    mainBg: "bg-[#fff4d6] text-[#171722]",
-    heading: "text-[#171722]",
-    subtext: "text-[#3f3d52]",
-    mutedText: "text-[#636078]",
-    closingText: "text-[#e53935]",
-    signText: "text-[#1e64c8]",
+    mainBg: "bg-[#2b82e3] text-[#0f2447]",
+    heading: "text-[#0f2447]",
+    subtext: "text-[#1e3a68]",
+    mutedText: "text-[#35568a]",
+    closingText: "text-[#b87300]",
+    signText: "text-[#164b9e]",
     controlBtn:
-      "border-[#171722]/15 bg-white/88 text-[#171722] hover:bg-white",
+      "border-[#0f2447]/15 bg-white/88 text-[#0f2447] hover:bg-white",
     resetBtn:
-      "border-[#171722]/15 bg-white/88 text-[#3f3d52] hover:bg-white",
-    cardBg: "border-[#171722]/12 bg-white/84 shadow-sm",
+      "border-[#0f2447]/15 bg-white/88 text-[#1e3a68] hover:bg-white",
+    cardBg: "border-[#0f2447]/12 bg-white/86 shadow-sm",
     optionIdle:
-      "border-[#171722]/12 bg-white/75 text-[#1f1e2e] hover:border-[#e53935]/40 hover:bg-white",
+      "border-[#0f2447]/14 bg-white/80 text-[#0f2447] hover:border-[#2563eb]/45 hover:bg-white",
     optionSelected:
-      "border-[#e53935]/70 bg-[#ff3b30]/14 text-[#171722]",
-    divider: "border-[#171722]/12",
-    replyText: "text-[#d93025]",
-    batteryFrame: "border-[#171722]/22 bg-white/70",
-    sliderTrackBg: "rgba(23, 23, 34, 0.14)",
+      "border-[#eab308]/80 bg-[#fde047]/35 text-[#0f2447]",
+    divider: "border-[#0f2447]/12",
+    replyText: "text-[#b46900]",
+    batteryFrame: "border-[#0f2447]/22 bg-white/75",
+    sliderTrackBg: "rgba(15, 36, 71, 0.14)",
   },
   afternoon: {
-    mainBg: "bg-[#211028] text-[#fff8f0]",
-    heading: "text-[#fff8f0]",
-    subtext: "text-[#f0d8df]",
-    mutedText: "text-[#d4b6c4]",
-    closingText: "text-[#ffd60a]",
-    signText: "text-[#7dd3fc]",
+    mainBg: "bg-[#16489a] text-[#fffdf5]",
+    heading: "text-[#fffdf5]",
+    subtext: "text-[#e6f0ff]",
+    mutedText: "text-[#c4daf8]",
+    closingText: "text-[#ffe066]",
+    signText: "text-[#93d5ff]",
     controlBtn:
-      "border-white/18 bg-[#311738]/88 text-[#fff8f0] hover:bg-[#411e4a]",
+      "border-white/20 bg-[#102c60]/85 text-[#fffdf5] hover:bg-[#173c7e]",
     resetBtn:
-      "border-white/18 bg-[#311738]/88 text-[#f0d8df] hover:bg-[#411e4a]",
-    cardBg: "border-white/16 bg-[#2a1432]/84 shadow-sm",
+      "border-white/20 bg-[#102c60]/85 text-[#e6f0ff] hover:bg-[#173c7e]",
+    cardBg: "border-white/18 bg-[#0e2754]/82 shadow-sm",
     optionIdle:
-      "border-white/14 bg-white/[0.06] text-[#f7e7ec] hover:border-[#ffd60a]/45 hover:bg-white/[0.12]",
+      "border-white/16 bg-white/[0.08] text-[#f2f7ff] hover:border-[#ffe066]/55 hover:bg-white/[0.14]",
     optionSelected:
-      "border-[#ffd60a]/75 bg-[#ff3b30]/28 text-[#fff8f0]",
-    divider: "border-white/14",
-    replyText: "text-[#ffd60a]",
-    batteryFrame: "border-white/24 bg-white/[0.07]",
-    sliderTrackBg: "rgba(255, 255, 255, 0.18)",
+      "border-[#ffe066]/80 bg-[#ffd60a]/24 text-[#fffdf5]",
+    divider: "border-white/16",
+    replyText: "text-[#ffe066]",
+    batteryFrame: "border-white/26 bg-white/[0.08]",
+    sliderTrackBg: "rgba(255, 255, 255, 0.2)",
   },
   night: {
-    mainBg: "bg-[#0d0e16] text-[#f8f7f2]",
-    heading: "text-[#f8f7f2]",
-    subtext: "text-[#c7cadb]",
-    mutedText: "text-[#959ab2]",
-    closingText: "text-[#ffd60a]",
-    signText: "text-[#38bdf8]",
+    mainBg: "bg-[#0b1c40] text-[#f7f9ff]",
+    heading: "text-[#f7f9ff]",
+    subtext: "text-[#cddcf5]",
+    mutedText: "text-[#9cb4dc]",
+    closingText: "text-[#ffd84d]",
+    signText: "text-[#7dd3fc]",
     controlBtn:
-      "border-white/16 bg-[#181928]/88 text-[#f8f7f2] hover:bg-[#23253a]",
+      "border-white/16 bg-[#0d1f45]/88 text-[#f7f9ff] hover:bg-[#152e63]",
     resetBtn:
-      "border-white/16 bg-[#181928]/88 text-[#c7cadb] hover:bg-[#23253a]",
-    cardBg: "border-white/14 bg-[#161726]/86 shadow-sm",
+      "border-white/16 bg-[#0d1f45]/88 text-[#cddcf5] hover:bg-[#152e63]",
+    cardBg: "border-white/14 bg-[#0c1d3e]/84 shadow-sm",
     optionIdle:
-      "border-white/12 bg-white/[0.04] text-[#e2e5f2] hover:border-[#ffd60a]/45 hover:bg-white/[0.10]",
+      "border-white/14 bg-white/[0.05] text-[#e6f0ff] hover:border-[#ffd84d]/50 hover:bg-white/[0.11]",
     optionSelected:
-      "border-[#ff4d42]/75 bg-[#ff3b30]/24 text-[#f8f7f2]",
-    divider: "border-white/12",
-    replyText: "text-[#ffd60a]",
-    batteryFrame: "border-white/24 bg-white/[0.06]",
-    sliderTrackBg: "rgba(255, 255, 255, 0.15)",
+      "border-[#ffd84d]/75 bg-[#ffd60a]/20 text-[#f7f9ff]",
+    divider: "border-white/14",
+    replyText: "text-[#ffd84d]",
+    batteryFrame: "border-white/24 bg-white/[0.07]",
+    sliderTrackBg: "rgba(255, 255, 255, 0.16)",
   },
 };
 
@@ -131,13 +141,16 @@ export default function SurpriseExperience() {
   const [hasAdjustedBattery, setHasAdjustedBattery] = useState(false);
 
   const playerRef = useRef<SurpriseAudioPlayer | null>(null);
+  const lenisRef = useRef<Lenis | null>(null);
   const progressRef = useRef(0);
   const parallaxRef = useRef({ x: 0, y: 0 });
   const heroRef = useRef<Hero3DController | null>(null);
   const lastNotifiedBatteryRef = useRef<number | null>(null);
   const batteryNotifyTimerRef = useRef<number | null>(null);
 
-  // Direct DOM refs for 60/120fps zero-rerender scroll parallax
+  // Direct DOM refs for GSAP ScrollTrigger + Lenis 3D parallax
+  const mainRef = useRef<HTMLElement | null>(null);
+  const section1Ref = useRef<HTMLElement | null>(null);
   const introElRef = useRef<HTMLDivElement | null>(null);
   const bouquetWrapRef = useRef<HTMLDivElement | null>(null);
   const msgLine1Ref = useRef<HTMLHeadingElement | null>(null);
@@ -151,6 +164,11 @@ export default function SurpriseExperience() {
   const quizCardRef = useRef<HTMLDivElement | null>(null);
   const songCardRef = useRef<HTMLDivElement | null>(null);
   const callCardRef = useRef<HTMLDivElement | null>(null);
+  const envelopeCardRef = useRef<HTMLDivElement | null>(null);
+  const careCardRef = useRef<HTMLDivElement | null>(null);
+  const capsuleCardRef = useRef<HTMLDivElement | null>(null);
+  const moodCardRef = useRef<HTMLDivElement | null>(null);
+  const cheerCardRef = useRef<HTMLDivElement | null>(null);
 
   const search = useSyncExternalStore(
     subscribeNoop,
@@ -179,7 +197,19 @@ export default function SurpriseExperience() {
 
   const sendNotification = useCallback(
     (
-      type: "battery" | "checkin" | "quiz" | "weather" | "whatsapp" | "song",
+      type:
+        | "visit"
+        | "battery"
+        | "checkin"
+        | "quiz"
+        | "weather"
+        | "whatsapp"
+        | "song"
+        | "cheer"
+        | "envelope"
+        | "capsule"
+        | "care"
+        | "mood",
       value: string
     ) => {
       try {
@@ -241,6 +271,41 @@ export default function SurpriseExperience() {
     [sendNotification]
   );
 
+  const handleCheerTap = useCallback(
+    (summary: string) => {
+      sendNotification("cheer", summary);
+    },
+    [sendNotification]
+  );
+
+  const handleOpenEnvelope = useCallback(
+    (summary: string) => {
+      sendNotification("envelope", summary);
+    },
+    [sendNotification]
+  );
+
+  const handleUpdateCare = useCallback(
+    (summary: string) => {
+      sendNotification("care", summary);
+    },
+    [sendNotification]
+  );
+
+  const handleSelectMood = useCallback(
+    (moodLabel: string) => {
+      sendNotification("mood", moodLabel);
+    },
+    [sendNotification]
+  );
+
+  const handleSaveHope = useCallback(
+    (hopeText: string) => {
+      sendNotification("capsule", hopeText);
+    },
+    [sendNotification]
+  );
+
   const commitBatteryNotification = useCallback(
     (level: number) => {
       if (batteryNotifyTimerRef.current !== null) {
@@ -276,6 +341,18 @@ export default function SurpriseExperience() {
       }
     };
   }, []);
+
+  // Send a single notification per session when she opens the web page
+  useEffect(() => {
+    try {
+      const key = "daily-reminder-visit-notified";
+      if (window.sessionStorage.getItem(key)) return;
+      window.sessionStorage.setItem(key, "1");
+    } catch {
+      // Proceed even if sessionStorage is restricted
+    }
+    sendNotification("visit", "Web dibuka");
+  }, [sendNotification]);
 
   // Sync browser chrome theme-color & body background with active time of day
   useEffect(() => {
@@ -335,97 +412,221 @@ export default function SurpriseExperience() {
     };
   }, []);
 
-  // Scroll & tilt parallax directly via DOM refs (blur-to-sharp rise text reveal)
+  // Lenis smooth scroll + GSAP ScrollTrigger 3D parallax (frame-locked, zero jitter)
   useEffect(() => {
     const cleanName = recipientName.trim();
     document.title = cleanName
       ? `Daily Reminder · Kak ${cleanName}`
       : "Daily Reminder";
 
-    const easeOut = (t: number) => 1 - Math.pow(1 - t, 3);
+    gsap.registerPlugin(ScrollTrigger);
 
-    const riseLine = (
-      el: HTMLElement | null,
-      p: number,
-      start: number,
-      end: number,
-      fromY: number
-    ) => {
-      if (!el) return;
-      const raw = Math.max(0, Math.min(1, (p - start) / (end - start)));
-      const e = easeOut(raw);
-      const y = (1 - e) * fromY;
-      el.style.opacity = e.toFixed(3);
-      el.style.transform = `translate3d(0, ${y.toFixed(1)}px, 0)`;
+    const reducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+
+    const lenis = reducedMotion
+      ? null
+      : new Lenis({
+          duration: 1.1,
+          easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+          smoothWheel: true,
+          syncTouch: false,
+        });
+
+    const onLenisScroll = () => {
+      ScrollTrigger.update();
+    };
+    const onGsapTick = (time: number) => {
+      lenis?.raf(time * 1000);
     };
 
-    const applyParallaxDom = (p: number) => {
-      const introOpacity = Math.max(0, 1 - p * 1.6);
-      const introY = -p * 74;
-      const introScale = 1 - p * 0.06;
-      if (introElRef.current) {
-        introElRef.current.style.opacity = introOpacity.toFixed(3);
-        introElRef.current.style.transform = `translate3d(0, ${introY.toFixed(1)}px, 0) scale(${introScale.toFixed(3)})`;
+    if (lenis) {
+      lenisRef.current = lenis;
+      lenis.on("scroll", onLenisScroll);
+      gsap.ticker.add(onGsapTick);
+      gsap.ticker.lagSmoothing(0);
+    }
+
+    const ctx = gsap.context(() => {
+      // Master scroll progress tracker synced with Lenis for 3D bouquet & background canvas
+      ScrollTrigger.create({
+        trigger: mainRef.current,
+        start: "top top",
+        end: () => `+=${Math.max(window.innerHeight * 0.92, 540)}`,
+        scrub: true,
+        onUpdate: (self) => {
+          progressRef.current = self.progress;
+        },
+      });
+
+      if (reducedMotion) {
+        const allEls = [
+          introElRef.current,
+          bouquetWrapRef.current,
+          msgLine1Ref.current,
+          msgLine2Ref.current,
+          msgLine3Ref.current,
+          msgNoteRef.current,
+          msgSignRef.current,
+          card1Ref.current,
+          card2Ref.current,
+          card3Ref.current,
+          quizCardRef.current,
+          songCardRef.current,
+          callCardRef.current,
+          envelopeCardRef.current,
+          careCardRef.current,
+          capsuleCardRef.current,
+          moodCardRef.current,
+          cheerCardRef.current,
+        ].filter(Boolean);
+        gsap.set(allEls, { opacity: 1, y: 0, rotateX: 0, scale: 1 });
+        progressRef.current = 1;
+        return;
       }
 
-      const bouquetReveal = Math.max(0, Math.min(1, (p - 0.04) / 0.52));
-      const bouquetY = (1 - bouquetReveal) * 56;
-      const bouquetScale = 0.92 + bouquetReveal * 0.08;
+      // Section 1 Intro: 3D parallax lift-out on scroll (initial load reveal handled by CSS animate-flip-in-3d)
+      if (introElRef.current && section1Ref.current) {
+        gsap.fromTo(
+          introElRef.current,
+          {
+            y: 0,
+            rotateX: 0,
+            scale: 1,
+            opacity: 1,
+            transformPerspective: 1000,
+          },
+          {
+            y: -82,
+            rotateX: 16,
+            scale: 0.9,
+            opacity: 0,
+            transformPerspective: 1000,
+            ease: "none",
+            scrollTrigger: {
+              trigger: section1Ref.current,
+              start: "top top",
+              end: "bottom 25%",
+              scrub: 0.6,
+            },
+          }
+        );
+      }
+
+      // 3D Bouquet Stage: smooth scrubbed 3D perspective entrance
       if (bouquetWrapRef.current) {
-        bouquetWrapRef.current.style.opacity = Math.min(
-          1,
-          bouquetReveal * 1.45
-        ).toFixed(3);
-        bouquetWrapRef.current.style.transform = `translate3d(0, ${bouquetY.toFixed(1)}px, 0) scale(${bouquetScale.toFixed(3)})`;
+        gsap.fromTo(
+          bouquetWrapRef.current,
+          {
+            y: 56,
+            rotateX: 14,
+            scale: 0.9,
+            opacity: 0,
+            transformPerspective: 1100,
+          },
+          {
+            y: 0,
+            rotateX: 0,
+            scale: 1,
+            opacity: 1,
+            ease: "power2.out",
+            scrollTrigger: {
+              trigger: bouquetWrapRef.current,
+              start: "top 95%",
+              end: "top 35%",
+              scrub: 0.65,
+            },
+          }
+        );
       }
 
-      riseLine(msgLine1Ref.current, p, 0.36, 0.7, 26);
-      riseLine(msgLine2Ref.current, p, 0.46, 0.78, 24);
-      riseLine(msgLine3Ref.current, p, 0.56, 0.86, 20);
-      riseLine(msgNoteRef.current, p, 0.6, 0.88, 18);
-      riseLine(msgSignRef.current, p, 0.64, 0.9, 18);
-
-      // Staggered wave entrance for Row 1 + Row 2 interactive cards
-      riseLine(card1Ref.current, p, 0.68, 0.92, 28);
-      riseLine(card2Ref.current, p, 0.74, 0.96, 32);
-      riseLine(card3Ref.current, p, 0.8, 1.0, 36);
-      riseLine(quizCardRef.current, p, 0.82, 1.0, 34);
-      riseLine(songCardRef.current, p, 0.84, 1.0, 36);
-      riseLine(callCardRef.current, p, 0.86, 1.0, 38);
-    };
-
-    let ticking = false;
-    let cachedBouquetSpan = 540;
-
-    const measureScrollSpan = () => {
-      const totalScrollable = Math.max(
-        1,
-        document.documentElement.scrollHeight - window.innerHeight
+      // Message lines: staggered 3D perspective rise
+      const messageEls = [
+        msgLine1Ref.current,
+        msgLine2Ref.current,
+        msgLine3Ref.current,
+        msgNoteRef.current,
+        msgSignRef.current,
+      ].filter((el): el is HTMLHeadingElement | HTMLParagraphElement =>
+        Boolean(el)
       );
-      cachedBouquetSpan = Math.min(
-        totalScrollable,
-        Math.max(window.innerHeight * 0.92, 540)
-      );
-    };
 
-    const updateScroll = () => {
-      const p = Math.max(0, Math.min(1, window.scrollY / cachedBouquetSpan));
-      progressRef.current = p;
-      applyParallaxDom(p);
-      ticking = false;
-    };
+      messageEls.forEach((el, idx) => {
+        gsap.fromTo(
+          el,
+          {
+            y: 34 + idx * 4,
+            rotateX: 18,
+            scale: 0.94,
+            opacity: 0,
+            transformPerspective: 1000,
+          },
+          {
+            y: 0,
+            rotateX: 0,
+            scale: 1,
+            opacity: 1,
+            duration: 0.75,
+            ease: "power3.out",
+            scrollTrigger: {
+              trigger: el,
+              start: "top 90%",
+              end: "bottom 8%",
+              toggleActions: "play reverse play reverse",
+            },
+          }
+        );
+      });
 
-    const onScroll = () => {
-      if (!ticking) {
-        ticking = true;
-        window.requestAnimationFrame(updateScroll);
-      }
-    };
+      // All 6 interactive cards: pronounced 3D perspective flip-in entrance
+      const cardEls = [
+        card1Ref.current,
+        card2Ref.current,
+        card3Ref.current,
+        quizCardRef.current,
+        songCardRef.current,
+        callCardRef.current,
+        envelopeCardRef.current,
+        careCardRef.current,
+        capsuleCardRef.current,
+        moodCardRef.current,
+        cheerCardRef.current,
+      ].filter((el): el is HTMLDivElement => Boolean(el));
 
-    const onResize = () => {
-      measureScrollSpan();
-      onScroll();
-    };
+      cardEls.forEach((el, idx) => {
+        const colOffset = (idx % 3) - 1; // -1 left, 0 center, +1 right
+        gsap.fromTo(
+          el,
+          {
+            y: 70,
+            rotateX: 26,
+            rotateY: colOffset * -12,
+            scale: 0.88,
+            opacity: 0,
+            transformPerspective: 1000,
+          },
+          {
+            y: 0,
+            rotateX: 0,
+            rotateY: 0,
+            scale: 1,
+            opacity: 1,
+            duration: 0.85,
+            delay: (idx % 3) * 0.09,
+            ease: "back.out(1.2)",
+            scrollTrigger: {
+              trigger: el,
+              start: "top 88%",
+              end: "bottom 8%",
+              toggleActions: "play reverse play reverse",
+            },
+          }
+        );
+      });
+
+      ScrollTrigger.refresh();
+    }, mainRef);
 
     const onMouseMove = (e: MouseEvent) => {
       const nx = (e.clientX / Math.max(1, window.innerWidth)) * 2 - 1;
@@ -442,20 +643,21 @@ export default function SurpriseExperience() {
       parallaxRef.current.y = ny;
     };
 
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onResize, { passive: true });
     window.addEventListener("mousemove", onMouseMove, { passive: true });
     window.addEventListener("deviceorientation", onDeviceOrientation, {
       passive: true,
     });
-    measureScrollSpan();
-    updateScroll();
 
     return () => {
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onResize);
       window.removeEventListener("mousemove", onMouseMove);
       window.removeEventListener("deviceorientation", onDeviceOrientation);
+      ctx.revert();
+      if (lenis) {
+        lenisRef.current = null;
+        gsap.ticker.remove(onGsapTick);
+        lenis.off("scroll", onLenisScroll);
+        lenis.destroy();
+      }
     };
   }, [recipientName]);
 
@@ -478,11 +680,21 @@ export default function SurpriseExperience() {
     setHasInteractedHero(true);
   }, []);
 
+  const handleNavigateSection = useCallback((targetId: string) => {
+    const el = document.getElementById(targetId);
+    if (!el) return;
+    if (lenisRef.current) {
+      lenisRef.current.scrollTo(el, { offset: -76, duration: 1.0 });
+    } else {
+      el.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  }, []);
+
   const displayName = recipientName.trim();
   const batteryColor = getBatteryColor(batteryLevel);
 
   return (
-    <main className={`relative min-h-[100dvh] w-full ${theme.mainBg}`}>
+    <main ref={mainRef} className={`relative min-h-[100dvh] w-full ${theme.mainBg}`}>
       {/* Adaptive Sage Matcha / Honey Butter / Forest Pine Sky Canvas */}
       <FireworksCanvas
         active={true}
@@ -490,6 +702,9 @@ export default function SurpriseExperience() {
         progressRef={progressRef}
         parallaxRef={parallaxRef}
       />
+
+      {/* Top-left Quick Navigation Sidebar Menu */}
+      <QuickNavSidebar theme={theme} onNavigate={handleNavigateSection} />
 
       {/* Top-right Quiet Adaptive Controls */}
       <div className="fixed top-[max(1rem,env(safe-area-inset-top))] right-[max(1rem,env(safe-area-inset-right))] z-20 flex items-center gap-2">
@@ -563,35 +778,40 @@ export default function SurpriseExperience() {
       {/* Scrollable Parallax Content */}
       <div className="relative z-10">
         {/* Section 1: Time-Aware Opening Screen */}
-        <section className="flex min-h-[100svh] flex-col items-center justify-center px-6 text-center">
+        <section
+          ref={section1Ref}
+          className="flex min-h-[100svh] flex-col items-center justify-center px-6 text-center"
+        >
           <div ref={introElRef} className="max-w-sm will-change-transform">
-            <h1
-              className={`font-serif text-[clamp(2.5rem,9vw,4.25rem)] leading-[1.06] tracking-[-0.02em] ${theme.heading}`}
-            >
-              {preset.introHeadline}
-            </h1>
-            <p
-              className={`mt-4 text-base leading-relaxed sm:text-lg ${theme.subtext}`}
-            >
-              {preset.introSubtext}
-            </p>
-
-            <div
-              className={`mt-12 flex flex-col items-center ${theme.mutedText}`}
-              aria-hidden="true"
-            >
-              <svg
-                className="animate-scroll-nudge h-5 w-5"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
+            <div className="animate-flip-in-3d">
+              <h1
+                className={`font-serif text-[clamp(2.5rem,9vw,4.25rem)] leading-[1.06] tracking-[-0.02em] ${theme.heading}`}
               >
-                <path d="M12 5v14" />
-                <path d="m19 12-7 7-7-7" />
-              </svg>
+                {preset.introHeadline}
+              </h1>
+              <p
+                className={`mt-4 text-base leading-relaxed sm:text-lg ${theme.subtext}`}
+              >
+                {preset.introSubtext}
+              </p>
+
+              <div
+                className={`mt-12 flex flex-col items-center ${theme.mutedText}`}
+                aria-hidden="true"
+              >
+                <svg
+                  className="animate-scroll-nudge h-5 w-5"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M12 5v14" />
+                  <path d="m19 12-7 7-7-7" />
+                </svg>
+              </div>
             </div>
           </div>
         </section>
@@ -599,11 +819,12 @@ export default function SurpriseExperience() {
         {/* Section 2: 3D Mini Sunflower & Baby's Breath Bouquet + Message + Interactive Cards */}
         <section className="flex min-h-[100svh] flex-col items-center justify-center px-4 pt-6 pb-[max(4rem,env(safe-area-inset-bottom))] text-center sm:px-6">
           <div
+            id="sec-hero"
             ref={bouquetWrapRef}
             className="flex w-full max-w-md flex-col items-center will-change-transform"
-            style={{ opacity: 0 }}
           >
             <Hero3DShowcase
+              progressRef={progressRef}
               parallaxRef={parallaxRef}
               controllerRef={heroRef}
               onInteract={handleHeroInteract}
@@ -617,7 +838,7 @@ export default function SurpriseExperience() {
                 transitionDuration: "450ms",
               }}
             >
-              Geser buat putar 3D, ketuk buat efek konfeti perayaan
+              Geser buat putar 3D, ketuk buat ganti warna buket & efek love
             </p>
           </div>
 
@@ -625,28 +846,24 @@ export default function SurpriseExperience() {
             <h2
               ref={msgLine1Ref}
               className={`font-serif text-[clamp(2rem,7.2vw,3.25rem)] leading-[1.12] tracking-[-0.02em] will-change-transform ${theme.heading}`}
-              style={{ opacity: 0 }}
             >
               {preset.bouquetHeadline}
             </h2>
             <p
               ref={msgLine2Ref}
               className={`mt-4 text-base leading-relaxed will-change-transform sm:text-lg ${theme.subtext}`}
-              style={{ opacity: 0 }}
             >
               {preset.bouquetSubtext}
             </p>
             <p
               ref={msgLine3Ref}
               className={`mt-3 font-serif text-xl italic leading-relaxed will-change-transform sm:text-2xl ${theme.closingText}`}
-              style={{ opacity: 0 }}
             >
               {preset.bouquetClosing}
             </p>
             <p
               ref={msgNoteRef}
               className={`mt-2.5 text-xs italic leading-relaxed will-change-transform sm:text-sm ${theme.mutedText}`}
-              style={{ opacity: 0 }}
             >
               {preset.bouquetNote}
             </p>
@@ -655,7 +872,6 @@ export default function SurpriseExperience() {
               <p
                 ref={msgSignRef}
                 className={`mt-5 font-serif text-xl italic will-change-transform sm:text-2xl ${theme.signText}`}
-                style={{ opacity: 0 }}
               >
                 Buat Kak {displayName}
               </p>
@@ -666,13 +882,14 @@ export default function SurpriseExperience() {
           <div className="mt-10 grid w-full max-w-md grid-cols-1 items-stretch gap-4 sm:mt-12 lg:max-w-5xl lg:grid-cols-3 lg:gap-5">
             {/* Card 1: Battery Energy Slider */}
             <div
+              id="sec-battery"
               ref={card1Ref}
               className="will-change-transform"
-              style={{ opacity: 0 }}
             >
-              <div
-                className={`relative flex h-full w-full flex-col justify-between overflow-hidden rounded-2xl border px-5 py-6 text-center transition-transform duration-300 lg:hover:-translate-y-1 sm:px-6 ${theme.cardBg}`}
-              >
+              <Tilt3DCard>
+                <div
+                  className={`relative flex h-full w-full flex-col justify-between overflow-hidden rounded-2xl border px-5 py-6 text-center sm:px-6 ${theme.cardBg}`}
+                >
                 <CardFloralDecor variant="corners" />
                 <div className="relative z-10">
                   <p
@@ -740,7 +957,10 @@ export default function SurpriseExperience() {
                   className={`relative z-10 mt-4 min-h-[2.75rem] border-t pt-3.5 text-center ${theme.divider}`}
                 >
                   {hasAdjustedBattery ? (
-                    <p className={`text-sm leading-relaxed ${theme.replyText}`}>
+                    <p
+                      key={Math.floor(batteryLevel / 20)}
+                      className={`animate-flip-in-3d text-sm leading-relaxed ${theme.replyText}`}
+                    >
                       {getBatteryFeedback(batteryLevel)}
                     </p>
                   ) : (
@@ -750,29 +970,33 @@ export default function SurpriseExperience() {
                   )}
                 </div>
               </div>
+              </Tilt3DCard>
             </div>
 
             {/* Card 2: Weather Forecast & Advice */}
             <div
+              id="sec-weather"
               ref={card2Ref}
               className="will-change-transform"
-              style={{ opacity: 0 }}
             >
-              <WeatherWidget
-                theme={theme}
-                onWeatherChecked={handleWeatherChecked}
-              />
+              <Tilt3DCard>
+                <WeatherWidget
+                  theme={theme}
+                  onWeatherChecked={handleWeatherChecked}
+                />
+              </Tilt3DCard>
             </div>
 
             {/* Card 3: Mini Check-in */}
             <div
+              id="sec-checkin"
               ref={card3Ref}
               className="will-change-transform"
-              style={{ opacity: 0 }}
             >
-              <div
-                className={`relative flex h-full w-full flex-col justify-between overflow-hidden rounded-2xl border px-5 py-6 text-left transition-transform duration-300 lg:hover:-translate-y-1 sm:px-6 ${theme.cardBg}`}
-              >
+              <Tilt3DCard>
+                <div
+                  className={`relative flex h-full w-full flex-col justify-between overflow-hidden rounded-2xl border px-5 py-6 text-left sm:px-6 ${theme.cardBg}`}
+                >
                 <CardFloralDecor variant="diagonal" />
                 <div className="relative z-10">
                   <p
@@ -809,7 +1033,10 @@ export default function SurpriseExperience() {
                   className={`relative z-10 mt-4 min-h-[2.75rem] border-t pt-3.5 text-center ${theme.divider}`}
                 >
                   {submittedCheckIn ? (
-                    <div className="space-y-1">
+                    <div
+                      key={submittedCheckIn}
+                      className="animate-flip-in-3d space-y-1"
+                    >
                       <p className={`text-xs ${theme.mutedText}`}>
                         Terkirim: &ldquo;{submittedCheckIn}&rdquo;
                       </p>
@@ -824,39 +1051,94 @@ export default function SurpriseExperience() {
                   )}
                 </div>
               </div>
+              </Tilt3DCard>
             </div>
           </div>
 
           {/* Row 2: 4-Question Quiz + Titip Lagu + Call Center Cerita */}
           <div className="mt-4 grid w-full max-w-md grid-cols-1 items-stretch gap-4 lg:mt-5 lg:max-w-5xl lg:grid-cols-3 lg:gap-5">
             <div
+              id="sec-quiz"
               ref={quizCardRef}
               className="will-change-transform"
-              style={{ opacity: 0 }}
             >
-              <QuizWidget theme={theme} onSubmitAnswers={handleSubmitQuiz} />
+              <Tilt3DCard>
+                <QuizWidget theme={theme} onSubmitAnswers={handleSubmitQuiz} />
+              </Tilt3DCard>
             </div>
 
             <div
+              id="sec-song"
               ref={songCardRef}
               className="will-change-transform"
-              style={{ opacity: 0 }}
             >
-              <SongRequestWidget
-                theme={theme}
-                onSubmitSong={handleSubmitSong}
-              />
+              <Tilt3DCard>
+                <SongRequestWidget
+                  theme={theme}
+                  onSubmitSong={handleSubmitSong}
+                />
+              </Tilt3DCard>
             </div>
 
             <div
+              id="sec-call"
               ref={callCardRef}
               className="will-change-transform"
-              style={{ opacity: 0 }}
             >
-              <CallCenterWidget
-                theme={theme}
-                onAction={handleWhatsAppAction}
-              />
+              <Tilt3DCard>
+                <CallCenterWidget
+                  theme={theme}
+                  onAction={handleWhatsAppAction}
+                />
+              </Tilt3DCard>
+            </div>
+          </div>
+
+          {/* Row 3: Personal Care Row (Amplop Surat 3D + Mini Care Check + Kapsul Harapan) */}
+          <div className="mt-4 grid w-full max-w-md grid-cols-1 items-stretch gap-4 lg:mt-5 lg:max-w-5xl lg:grid-cols-3 lg:gap-5">
+            <div id="sec-envelope" ref={envelopeCardRef} className="will-change-transform">
+              <Tilt3DCard>
+                <SecretEnvelopeWidget
+                  theme={theme}
+                  onOpenEnvelope={handleOpenEnvelope}
+                />
+              </Tilt3DCard>
+            </div>
+
+            <div id="sec-care" ref={careCardRef} className="will-change-transform">
+              <Tilt3DCard>
+                <CareCheckWidget
+                  theme={theme}
+                  onUpdateCare={handleUpdateCare}
+                />
+              </Tilt3DCard>
+            </div>
+
+            <div id="sec-capsule" ref={capsuleCardRef} className="will-change-transform">
+              <Tilt3DCard>
+                <HopeCapsuleWidget
+                  theme={theme}
+                  onSaveHope={handleSaveHope}
+                />
+              </Tilt3DCard>
+            </div>
+          </div>
+
+          {/* Row 4: Warna Mood Hari Ini + Tombol Butuh Semangat! */}
+          <div className="mt-4 grid w-full max-w-md grid-cols-1 items-stretch gap-4 lg:mt-5 lg:max-w-4xl lg:grid-cols-2 lg:gap-5">
+            <div id="sec-mood" ref={moodCardRef} className="will-change-transform">
+              <Tilt3DCard>
+                <MoodColorWidget
+                  theme={theme}
+                  onSelectMood={handleSelectMood}
+                />
+              </Tilt3DCard>
+            </div>
+
+            <div id="sec-cheer" ref={cheerCardRef} className="will-change-transform">
+              <Tilt3DCard>
+                <CheerButtonWidget theme={theme} onCheerTap={handleCheerTap} />
+              </Tilt3DCard>
             </div>
           </div>
         </section>

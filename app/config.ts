@@ -26,44 +26,44 @@ export interface SurpriseConfig {
   presets: Record<TimeOfDay, TimeOfDayPreset>;
 }
 
-const SHARED_KOLOKIUM_MESSAGE = {
-  bouquetHeadline: "Akhirnya kelar juga kolokiumnya!",
+const SHARED_BOUQUET_MESSAGE = {
+  bouquetHeadline: "Pelan-pelan aja, pasti kelar kok.",
   bouquetSubtext:
-    "Ciee udah beres kolokium! Jangan seneng dulu ya, penelitiannya masih nungguin tuh. Bercanda kok, santai dulu hari ini.",
-  bouquetClosing: "Selamat ya, Kak!",
-  bouquetNote: "*note: coba ketuk fotonya deh, ada yang berubah.",
+    "Semangat ya Kak ngerjain deadline, penelitian, sama magangnya. Kerjain satu-satu aja, jangan lupa makan sama istirahat biar ga tumbang.",
+  bouquetClosing: "You got this, Kak!",
+  bouquetNote: "*note: ketuk buketnya ya, warnanya bisa berubah-ubah.",
 };
 
 export const SURPRISE_CONFIG: SurpriseConfig = {
   recipientName: "",
   audioUrl: "/music.mp3",
-  audioStartSeconds: 45, // 00:45 (Chorus & Reff "What You Want" - CORTIS)
-  audioLoopEndSeconds: 89, // 01:29 (Akhir reff "1, 2, 3, FOUR!")
+  audioStartSeconds: 7, // 00:07 (Andai Dia Tahu)
+  audioLoopEndSeconds: 40, // 00:40
   presets: {
     morning: {
       id: "morning",
-      themeColor: "#fff4d6",
-      introHeadline: "Halo Kak, pagi ini udah lega dong?",
+      themeColor: "#2b82e3",
+      introHeadline: "Halo Kak, pagi ini aman?",
       introSubtext: "Scroll pelan-pelan ke bawah dulu ya",
-      ...SHARED_KOLOKIUM_MESSAGE,
+      ...SHARED_BOUQUET_MESSAGE,
       batteryPrompt: "Baterai pagi ini berapa persen, Kak?",
       checkInPrompt: "Pagi ini lagi butuh apa, Kak?",
     },
     afternoon: {
       id: "afternoon",
-      themeColor: "#231229",
-      introHeadline: "Wih Kak, udah lega banget nih?",
-      introSubtext: "Scroll ke bawah bentar yuk",
-      ...SHARED_KOLOKIUM_MESSAGE,
+      themeColor: "#16489a",
+      introHeadline: "Halo Kak, hari ini aman?",
+      introSubtext: "Break bentar yuk, scroll ke bawah ya",
+      ...SHARED_BOUQUET_MESSAGE,
       batteryPrompt: "Baterai hari ini sisa berapa persen, Kak?",
       checkInPrompt: "Sore ini lagi butuh apa, Kak?",
     },
     night: {
       id: "night",
-      themeColor: "#11121c",
-      introHeadline: "Halo Kak, hari ini aman?",
-      introSubtext: "Scroll pelan-pelan ke bawah dulu ya",
-      ...SHARED_KOLOKIUM_MESSAGE,
+      themeColor: "#0b1c40",
+      introHeadline: "Halo Kak, hari ini gimana?",
+      introSubtext: "Tarik napas dulu, scroll pelan-pelan ya",
+      ...SHARED_BOUQUET_MESSAGE,
       batteryPrompt: "Baterai hari ini sisa berapa persen, Kak?",
       checkInPrompt: "Malam ini lagi butuh apa, Kak?",
     },

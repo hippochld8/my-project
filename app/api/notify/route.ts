@@ -22,12 +22,19 @@ export async function POST(request: Request) {
   }
 
   const type =
+    body.type === "visit" ||
     body.type === "battery" ||
     body.type === "checkin" ||
     body.type === "quiz" ||
     body.type === "weather" ||
     body.type === "whatsapp" ||
-    body.type === "song"
+    body.type === "song" ||
+    body.type === "cheer" ||
+    body.type === "envelope" ||
+    body.type === "help" ||
+    body.type === "capsule" ||
+    body.type === "care" ||
+    body.type === "mood"
       ? body.type
       : null;
   const rawValue = typeof body.value === "string" ? body.value.trim() : "";
@@ -47,30 +54,58 @@ export async function POST(request: Request) {
       : "";
 
   const title =
-    type === "battery"
-      ? "Daily Reminder: Baterai Energi"
-      : type === "quiz"
-        ? "Daily Reminder: Jawaban Quiz"
-        : type === "weather"
-          ? "Daily Reminder: Cek Cuaca"
-          : type === "whatsapp"
-            ? "Daily Reminder: Call Center WA"
-            : type === "song"
-              ? "Daily Reminder: Titip Lagu"
-              : "Daily Reminder: Mini Check-in";
+    type === "visit"
+      ? "Daily Reminder: Web Dibuka!"
+      : type === "battery"
+        ? "Daily Reminder: Baterai Energi"
+        : type === "quiz"
+          ? "Daily Reminder: Jawaban Quiz"
+          : type === "weather"
+            ? "Daily Reminder: Cek Cuaca"
+            : type === "whatsapp"
+              ? "Daily Reminder: Call Center WA"
+              : type === "song"
+                ? "Daily Reminder: Titip Lagu"
+                : type === "cheer"
+                  ? "Daily Reminder: Butuh Semangat!"
+                  : type === "envelope"
+                    ? "Daily Reminder: Amplop Dibuka"
+                    : type === "help"
+                      ? "Daily Reminder: Minta Tolong"
+                      : type === "capsule"
+                        ? "Daily Reminder: Kapsul Harapan"
+                        : type === "care"
+                          ? "Daily Reminder: Cek Diri"
+                          : type === "mood"
+                            ? "Daily Reminder: Warna Mood"
+                            : "Daily Reminder: Mini Check-in";
 
   const message =
-    type === "battery"
-      ? `Baterai hari ini${recipient}: ${value} [Mode ${timeLabel}]`
-      : type === "quiz"
-        ? `Jawaban quiz${recipient} [Mode ${timeLabel}]:\n${value}`
-        : type === "weather"
-          ? `Cek cuaca${recipient}: ${value} [Mode ${timeLabel}]`
-          : type === "whatsapp"
-            ? `Call Center${recipient}: ${value} [Mode ${timeLabel}]`
-            : type === "song"
-              ? `Titip lagu${recipient}: "${value}" [Mode ${timeLabel}]`
-              : `Isian check-in${recipient}: "${value}" [Mode ${timeLabel}]`;
+    type === "visit"
+      ? `Kakak baru aja buka web Daily Reminder${recipient}! [Mode ${timeLabel}]`
+      : type === "battery"
+        ? `Baterai hari ini${recipient}: ${value} [Mode ${timeLabel}]`
+        : type === "quiz"
+          ? `Jawaban quiz${recipient} [Mode ${timeLabel}]:\n${value}`
+          : type === "weather"
+            ? `Cek cuaca${recipient}: ${value} [Mode ${timeLabel}]`
+            : type === "whatsapp"
+              ? `Call Center${recipient}: ${value} [Mode ${timeLabel}]`
+              : type === "song"
+                ? `Titip lagu${recipient}: "${value}" [Mode ${timeLabel}]`
+                : type === "cheer"
+                  ? `${value}${recipient} [Mode ${timeLabel}]`
+                  : type === "envelope"
+                    ? `${value}${recipient} [Mode ${timeLabel}]`
+                    : type === "help"
+                      ? `Boleh minta tolong${recipient}: "${value}" [Mode ${timeLabel}]`
+                      : type === "capsule"
+                        ? `Kapsul harapan${recipient}: "${value}" [Mode ${timeLabel}]`
+                        : type === "care"
+                          ? `Cek diri${recipient}: ${value} [Mode ${timeLabel}]`
+                          : type === "mood"
+                            ? `Warna mood${recipient}: ${value} [Mode ${timeLabel}]`
+                            : `Isian check-in${recipient}: "${value}" [Mode ${timeLabel}]`;
 
   const tasks: Promise<Response>[] = [];
 
@@ -85,7 +120,7 @@ export async function POST(request: Request) {
           method: "POST",
           headers: {
             Title: title,
-            Priority: "default",
+            Priority: type === "cheer" ? "high" : "default",
           },
           body: message,
         })

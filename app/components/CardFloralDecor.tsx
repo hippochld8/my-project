@@ -11,19 +11,21 @@ interface CardFloralDecorProps {
   variant?: FloralVariant;
 }
 
+const HEART_PATH =
+  "M0 9 C-12 1 -12 -9 -5.5 -9 C-1.5 -9 0 -5.5 0 -4.5 C0 -5.5 1.5 -9 5.5 -9 C12 -9 12 1 0 9 Z";
+
 /**
- * Lightweight static SVG graphic accents inspired by CORTIS "What You Want"
- * (Color Outside The Lines): 4-point sparkles, mini vinyl/sound rings,
- * music notes, and halftone dots framing each card with zero animation cost.
+ * Lightweight static SVG love/heart corner accents harmonized with the
+ * blue-yellow gradient theme (zero animation cost).
  */
-function SparkleCluster({
+function HeartCluster({
   x,
   y,
   scale = 1,
   rotate = 0,
-  primary = "#ff3b30",
-  secondary = "#ffd60a",
-  accent = "#38bdf8",
+  primary = "#ffd84d",
+  secondary = "#38bdf8",
+  blush = "#fda4af",
 }: {
   x: number;
   y: number;
@@ -31,118 +33,62 @@ function SparkleCluster({
   rotate?: number;
   primary?: string;
   secondary?: string;
-  accent?: string;
+  blush?: string;
 }) {
   return (
     <g transform={`translate(${x} ${y}) rotate(${rotate}) scale(${scale})`}>
-      {/* Kinetic dashed arc */}
-      <circle
-        cx="0"
-        cy="0"
-        r="24"
-        fill="none"
-        stroke={secondary}
-        strokeWidth="1.6"
-        strokeDasharray="4 5"
-        strokeOpacity="0.42"
-      />
-      {/* Main 4-point star */}
-      <path
-        d="M0 -13 L3.2 -3.2 L13 0 L3.2 3.2 L0 13 L-3.2 3.2 L-13 0 L-3.2 -3.2 Z"
-        fill={primary}
-        fillOpacity="0.52"
-      />
-      {/* Companion mini sparkles */}
-      <path
-        d="M17 -14 L18.7 -9.7 L23 -8 L18.7 -6.3 L17 -2 L15.3 -6.3 L11 -8 L15.3 -9.7 Z"
-        fill={secondary}
-        fillOpacity="0.58"
-      />
-      <circle cx="-16" cy="14" r="3.4" fill={accent} fillOpacity="0.52" />
-      <rect
-        x="12"
-        y="12"
-        width="8"
-        height="4"
-        rx="2"
-        transform="rotate(-24 16 14)"
-        fill={accent}
-        fillOpacity="0.45"
-      />
-    </g>
-  );
-}
-
-function MusicVinylAccent({
-  x,
-  y,
-  scale = 1,
-  rotate = 0,
-}: {
-  x: number;
-  y: number;
-  scale?: number;
-  rotate?: number;
-}) {
-  return (
-    <g transform={`translate(${x} ${y}) rotate(${rotate}) scale(${scale})`}>
-      {/* Mini vinyl groove rings */}
-      <circle
-        cx="0"
-        cy="0"
-        r="20"
-        fill="#ff3b30"
-        fillOpacity="0.16"
-        stroke="#ff3b30"
-        strokeWidth="1.4"
-        strokeOpacity="0.38"
-      />
-      <circle
-        cx="0"
-        cy="0"
-        r="12"
-        fill="none"
-        stroke="#ffd60a"
-        strokeWidth="1.2"
-        strokeDasharray="3 4"
-        strokeOpacity="0.5"
-      />
-      <circle cx="0" cy="0" r="4.5" fill="#ffd60a" fillOpacity="0.52" />
-      {/* Floating music note */}
-      <g transform="translate(18 -18) scale(0.72)">
+      {/* Main filled heart */}
+      <path d={HEART_PATH} fill={primary} fillOpacity="0.52" />
+      {/* Secondary medium heart */}
+      <g transform="translate(15 -11) rotate(18) scale(0.68)">
+        <path d={HEART_PATH} fill={secondary} fillOpacity="0.54" />
+      </g>
+      {/* Outlined romantic heart */}
+      <g transform="translate(-14 11) rotate(-20) scale(0.75)">
         <path
-          d="M4 14V4l10-2v10"
+          d={HEART_PATH}
           fill="none"
-          stroke="#38bdf8"
-          strokeWidth="2.4"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          strokeOpacity="0.65"
+          stroke={primary}
+          strokeWidth="1.8"
+          strokeOpacity="0.58"
         />
-        <circle cx="1.5" cy="14" r="2.8" fill="#38bdf8" fillOpacity="0.65" />
-        <circle cx="11.5" cy="12" r="2.8" fill="#ffd60a" fillOpacity="0.65" />
+      </g>
+      {/* Tiny warm blush accent heart */}
+      <g transform="translate(12 14) rotate(12) scale(0.46)">
+        <path d={HEART_PATH} fill={blush} fillOpacity="0.58" />
       </g>
     </g>
   );
 }
 
-function HalftoneCorner({
+function FloatingMiniHearts({
   x,
   y,
-  color = "#38bdf8",
+  color = "#7dd3fc",
+  accent = "#ffd84d",
 }: {
   x: number;
   y: number;
   color?: string;
+  accent?: string;
 }) {
   return (
-    <g transform={`translate(${x} ${y})`} fill={color} fillOpacity="0.42">
-      <circle cx="0" cy="0" r="2.2" />
-      <circle cx="10" cy="0" r="1.8" />
-      <circle cx="20" cy="0" r="1.4" />
-      <circle cx="0" cy="10" r="1.8" />
-      <circle cx="10" cy="10" r="1.4" />
-      <circle cx="0" cy="20" r="1.4" />
+    <g transform={`translate(${x} ${y})`}>
+      <g transform="translate(0 0) rotate(-14) scale(0.62)">
+        <path d={HEART_PATH} fill={color} fillOpacity="0.46" />
+      </g>
+      <g transform="translate(14 8) rotate(16) scale(0.45)">
+        <path d={HEART_PATH} fill={accent} fillOpacity="0.52" />
+      </g>
+      <g transform="translate(-4 16) rotate(-8) scale(0.42)">
+        <path
+          d={HEART_PATH}
+          fill="none"
+          stroke={color}
+          strokeWidth="2"
+          strokeOpacity="0.5"
+        />
+      </g>
     </g>
   );
 }
@@ -155,76 +101,88 @@ export default function CardFloralDecor({
       className="pointer-events-none absolute inset-0 overflow-hidden rounded-2xl select-none"
       aria-hidden="true"
     >
-      {/* Top-left kinetic graphic accent */}
+      {/* Top-left hearts */}
       <svg
         viewBox="0 0 110 110"
-        className="absolute -top-3 -left-3 h-20 w-20 opacity-65 sm:h-24 sm:w-24"
+        className="absolute -top-2 -left-2 h-20 w-20 opacity-70 sm:h-24 sm:w-24"
       >
         {variant === "top-bloom" || variant === "wreath" ? (
-          <MusicVinylAccent x={24} y={24} scale={0.95} rotate={-12} />
+          <HeartCluster
+            x={26}
+            y={26}
+            scale={1.0}
+            rotate={-12}
+            primary="#38bdf8"
+            secondary="#ffd84d"
+          />
         ) : (
-          <SparkleCluster x={26} y={26} scale={0.92} rotate={-10} />
+          <HeartCluster x={26} y={26} scale={1.0} rotate={-14} />
         )}
-        <HalftoneCorner x={66} y={14} color="#ffd60a" />
+        <FloatingMiniHearts x={68} y={16} color="#ffd84d" accent="#7dd3fc" />
       </svg>
 
-      {/* Top-right accent */}
+      {/* Top-right hearts */}
       <svg
         viewBox="0 0 110 110"
-        className="absolute -top-3 -right-3 h-20 w-20 opacity-60 sm:h-24 sm:w-24"
+        className="absolute -top-2 -right-2 h-20 w-20 opacity-65 sm:h-24 sm:w-24"
       >
         {variant === "diagonal" || variant === "garland" ? (
-          <SparkleCluster
+          <HeartCluster
             x={82}
             y={26}
-            scale={0.88}
+            scale={0.92}
             rotate={18}
-            primary="#38bdf8"
-            secondary="#ff3b30"
-            accent="#ffd60a"
+            primary="#7dd3fc"
+            secondary="#ffd84d"
           />
         ) : (
-          <HalftoneCorner x={76} y={18} color="#ff3b30" />
+          <FloatingMiniHearts x={74} y={20} color="#7dd3fc" accent="#fda4af" />
         )}
       </svg>
 
-      {/* Bottom-left accent */}
+      {/* Bottom-left hearts */}
       <svg
         viewBox="0 0 110 110"
-        className="absolute -bottom-3 -left-3 h-20 w-20 opacity-55 sm:h-24 sm:w-24"
+        className="absolute -bottom-2 -left-2 h-20 w-20 opacity-60 sm:h-24 sm:w-24"
       >
         {variant === "garland" || variant === "corners" ? (
-          <HalftoneCorner x={16} y={76} color="#38bdf8" />
+          <FloatingMiniHearts x={18} y={76} color="#ffd84d" accent="#7dd3fc" />
         ) : (
-          <SparkleCluster
+          <HeartCluster
             x={26}
             y={82}
-            scale={0.84}
+            scale={0.88}
             rotate={-18}
-            primary="#ffd60a"
-            secondary="#38bdf8"
-            accent="#ff3b30"
+            primary="#fda4af"
+            secondary="#7dd3fc"
+            blush="#ffd84d"
           />
         )}
       </svg>
 
-      {/* Bottom-right kinetic graphic accent */}
+      {/* Bottom-right hearts */}
       <svg
         viewBox="0 0 110 110"
-        className="absolute -right-3 -bottom-3 h-20 w-20 opacity-65 sm:h-24 sm:w-24"
+        className="absolute -right-2 -bottom-2 h-20 w-20 opacity-70 sm:h-24 sm:w-24"
       >
         {variant === "top-bloom" || variant === "diagonal" ? (
-          <SparkleCluster
+          <HeartCluster
+            x={82}
+            y={82}
+            scale={0.96}
+            rotate={14}
+            primary="#ffd84d"
+            secondary="#7dd3fc"
+          />
+        ) : (
+          <HeartCluster
             x={82}
             y={82}
             scale={0.94}
-            rotate={14}
-            primary="#ff3b30"
-            secondary="#ffd60a"
-            accent="#38bdf8"
+            rotate={16}
+            primary="#7dd3fc"
+            secondary="#ffd84d"
           />
-        ) : (
-          <MusicVinylAccent x={82} y={82} scale={0.92} rotate={16} />
         )}
       </svg>
     </div>

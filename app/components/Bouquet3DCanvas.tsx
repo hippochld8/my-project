@@ -74,6 +74,7 @@ interface Bouquet3DCanvasProps {
   parallaxRef: React.MutableRefObject<{ x: number; y: number }>;
   controllerRef?: React.MutableRefObject<Bouquet3DController | null>;
   onInteract?: () => void;
+  onTap?: () => void;
   variant?: BouquetVariant;
 }
 
@@ -660,16 +661,19 @@ export default function Bouquet3DCanvas({
   parallaxRef,
   controllerRef,
   onInteract,
+  onTap,
   variant = "center",
 }: Bouquet3DCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const hitZoneRef = useRef<HTMLDivElement | null>(null);
   const onInteractRef = useRef(onInteract);
-  const isSide = variant !== "center";
+  const onTapRef = useRef(onTap);
+  const isSide = false;
 
   useEffect(() => {
     onInteractRef.current = onInteract;
-  }, [onInteract]);
+    onTapRef.current = onTap;
+  }, [onInteract, onTap]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -791,7 +795,9 @@ export default function Bouquet3DCanvas({
     const handlePointerDown = (e: PointerEvent) => {
       if (e.button !== 0 && e.pointerType === "mouse") return;
       e.stopPropagation();
-      hitZone.setPointerCapture(e.pointerId);
+      if (e.pointerType === "mouse") {
+        hitZone.setPointerCapture(e.pointerId);
+      }
       pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
 
       if (pointers.size === 1) {
@@ -851,10 +857,16 @@ export default function Bouquet3DCanvas({
       if (pointers.size === 0) {
         const elapsed = performance.now() - downTime;
         const distFromDown = Math.hypot(e.clientX - downX, e.clientY - downY);
-        if (elapsed < 280 && movedDist < 12 && distFromDown < 12) {
+        if (
+          e.type === "pointerup" &&
+          elapsed < 280 &&
+          movedDist < 12 &&
+          distFromDown < 12
+        ) {
           rippleStart = performance.now();
           spawnBreezePetals();
           markInteracted();
+          onTapRef.current?.();
         }
       } else if (pointers.size === 1) {
         const remaining = Array.from(pointers.values())[0];
@@ -1337,7 +1349,7 @@ export default function Bouquet3DCanvas({
             : "Buket bunga hydrangea biru dan mawar sunset 3D interaktif, geser untuk memutar, cubit untuk zoom, atau ketuk untuk hembusan kelopak"
         }
         aria-hidden={isSide ? true : undefined}
-        className="absolute translate-y-2 h-[240px] w-[215px] rounded-full touch-none select-none cursor-grab active:cursor-grabbing sm:h-[280px] sm:w-[255px]"
+        className="absolute translate-y-2 h-[260px] w-[240px] rounded-full touch-pan-y select-none cursor-grab active:cursor-grabbing sm:h-[300px] sm:w-[270px]"
         style={{ pointerEvents: "none" }}
       />
     </div>

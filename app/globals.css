@@ -20,7 +20,6 @@ body {
   overflow-x: clip;
   background: var(--background);
   color: var(--foreground);
-  scroll-behavior: smooth;
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -100,13 +99,30 @@ input[type="range"].battery-slider::-moz-range-thumb {
   animation: heroConfetti 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
+@keyframes flipIn3D {
+  0% {
+    opacity: 0;
+    transform: perspective(900px) rotateX(-22deg) translate3d(0, 14px, -18px)
+      scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(900px) rotateX(0deg) translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.animate-flip-in-3d {
+  animation: flipIn3D 0.46s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html,
   body {
     scroll-behavior: auto;
   }
   .animate-scroll-nudge,
-  .animate-hero-confetti {
+  .animate-hero-confetti,
+  .animate-flip-in-3d {
     animation: none;
   }
 }

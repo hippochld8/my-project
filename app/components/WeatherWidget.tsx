@@ -331,8 +331,9 @@ export default function WeatherWidget({
 
       {weather ? (
         <div
+          key={weather.location + weather.temp}
           aria-live="polite"
-          className={`relative z-10 mt-4 border-t pt-3.5 text-center ${theme.divider}`}
+          className={`animate-flip-in-3d relative z-10 mt-4 border-t pt-3.5 text-center ${theme.divider}`}
         >
           <p className={`text-sm leading-relaxed ${theme.replyText}`}>
             {weather.advice}

@@ -114,7 +114,7 @@ export default function SongRequestWidget({
         className={`relative z-10 mt-4 min-h-[2.75rem] border-t pt-3.5 text-center ${theme.divider}`}
       >
         {submittedSong ? (
-          <div className="space-y-1">
+          <div key={submittedSong} className="animate-flip-in-3d space-y-1">
             <p className={`text-xs ${theme.mutedText}`}>
               Masuk antrean: &ldquo;{submittedSong}&rdquo;
             </p>
